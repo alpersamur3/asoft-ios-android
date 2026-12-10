@@ -11,6 +11,9 @@
     <string name="common_home_back">‹ Home</string>
     <string name="common_cancel">Cancel</string>
     <string name="common_close">Close</string>
+    <string name="common_ok">OK</string>
+    <string name="common_turn_on">Turn on</string>
+    <string name="common_turn_off">Turn off</string>
 
     <!-- Credits -->
     <string name="credits_title">Credits</string>
@@ -74,4 +77,74 @@
     <string name="logs_nothing_title">Nothing to report</string>
     <string name="logs_nothing_message">This log holds only routine lines: no error, no stop. If something went wrong anyway, describe it in words.</string>
     <string name="logs_describe_button">Describe it</string>
+
+    <!-- Settings: the home screen's own settings, the rows and the dialogs behind them.
+         What a system's own panel shows stays in its panel, and stays English for now. -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_free_memory_title">Free memory for iOS</string>
+    <string name="settings_keep_screen_title">Keep screen on during setup</string>
+    <string name="settings_wadb_title">Wireless debugging</string>
+    <string name="settings_setup_window_title">Small window during setup</string>
+    <string name="settings_updates_title">Check for updates</string>
+    <string name="settings_setup_system_title">Set up or add a system</string>
+    <string name="settings_logs_title">Logs</string>
+    <string name="settings_credits_title">Credits</string>
+    <string name="settings_engine_test_title">Engine test</string>
+
+    <!-- The state each row shows after its name. -->
+    <string name="settings_toggle_on">On</string>
+    <string name="settings_toggle_off">Off</string>
+    <string name="settings_free_memory_pair_first">Pair first</string>
+    <plurals name="settings_logs_records">
+        <item quantity="one">1 record</item>
+        <item quantity="other">%1$d records</item>
+    </plurals>
+    <string name="settings_wadb_pairing">Pairing…</string>
+    <string name="settings_wadb_not_paired">Not paired</string>
+    <string name="settings_wadb_pair_again">Pair again</string>
+    <string name="settings_wadb_connected">Connected</string>
+    <string name="settings_wadb_paired_off">Paired, off now</string>
+    <string name="settings_wadb_paired">Paired</string>
+
+    <!-- Free memory for iOS -->
+    <string name="settings_free_memory_confirm_title">Free memory while iOS runs?</string>
+    <string name="settings_free_memory_confirm_message">While iOS runs, and only then, this app ends the background processes of your other apps every 90 s, as Android does itself when memory runs short (and once before a setup step that needs the memory). iOS needs 4 to 8 GB, and a save 3 GB more; without the room Android may close this app, iOS with it.\n\nYour other apps are not force-stopped: their alarms and notifications stay. But an app you left in the background starts again from its first screen when you open it, and music or a call keeps running only if it shows a notification.</string>
+
+    <!-- The setup's screen wake lock, and its small window -->
+    <string name="settings_keep_screen_confirm_title">Keep the screen on during a setup?</string>
+    <string name="settings_keep_screen_confirm_message">While a setup runs, the app holds a screen wake lock: the display stays on even if another screen is showing, so Android keeps the boot on its fast cores. It does not change the brightness. The screen and the phone use more power and get warmer: turn the brightness down and keep the phone on its charger. With this off, the setup screen still keeps the display on while it is open.</string>
+    <!-- %1$s: the small window's state, on or off -->
+    <string name="settings_setup_window_confirm_title">Small window during setup: %1$s</string>
+
+    <!-- The setups' wait for heat -->
+    <string name="settings_heat_wait_confirm_title">Keep a setup running when the phone is hot?</string>
+    <string name="settings_heat_wait_confirm_message">While a setup runs, the app pauses it when Android reports the phone\'s heat as \"severe\" or worse, and goes on when the phone has cooled down. Some phones report severe while they are barely warm, and their setup crawls for it.\n\nWith this off, a setup never pauses for heat, however hot Android says the phone is: the phone gets hotter, Android slows it down, and on a phone that is really hot a step can fail or the phone can switch itself off. Take it out of its case, keep it out of the sun, and pause the setup yourself if the phone gets too hot to hold.</string>
+
+    <!-- Wireless debugging: the pairing, its code, and the test -->
+    <string name="settings_wadb_pairing_title">Pairing</string>
+    <string name="settings_wadb_pair_title">Pair with Wireless debugging</string>
+    <string name="settings_wadb_pair_message">Android 14 and later let an app end only its own background processes. Paired with this phone\'s Wireless debugging, the app can ask Android to end those of your other apps while iOS runs, so Android does not close iOS for lack of memory.\n\n1. Tap Pair: Developer options open.\n2. Wireless debugging (needs Wi-Fi): on, then \"Pair device with pairing code\".\n3. A notification of this app asks for the six digits: type them there, without leaving that screen. (No reply field? Put this app and Settings side by side in split screen, then here: Wireless debugging > Type the code here.)\n\nOnly this app, on this phone, uses the pairing. After a restart of the phone Wireless debugging is off until you turn it on again.</string>
+    <!-- %1$s: Wireless debugging's status, as WirelessAdb reports it -->
+    <string name="settings_wadb_status_message">%1$s.\n\nWhile iOS runs, the app asks Android through it to end the background processes of other apps (Free memory while iOS runs).\n\nAfter a restart of the phone Wireless debugging is off until you turn it on again (Developer options, on Wi-Fi); the pairing stays.</string>
+    <string name="settings_wadb_open_developer_options_button">Open Developer options</string>
+    <string name="settings_wadb_type_code_button">Type the code here</string>
+    <string name="settings_wadb_test_button">Test now</string>
+    <string name="settings_wadb_unpair_button">Unpair</string>
+    <string name="settings_wadb_pair_button">Pair</string>
+    <string name="settings_wadb_unpaired_toast">Unpaired. Settings still lists the key under Wireless debugging > Paired devices: remove it there too.</string>
+    <string name="settings_wadb_not_running_toast">The pairing is not running: tap Pair first.</string>
+    <string name="settings_wadb_notifications_toast">The pairing code is typed into a notification of this app: allow its notifications first.</string>
+    <string name="settings_wadb_developer_options_toast">Developer options are off: Settings > About phone > Software information, tap Build number seven times, then open Developer options.</string>
+    <string name="settings_wadb_testing_toast">Asking Android…</string>
+    <!-- %1$d: memory available before, in MB; %2$d: the same after, in MB -->
+    <string name="settings_wadb_test_ok_message">It works: available memory %1$d MB before, %2$d MB after.</string>
+    <!-- %1$s: the error -->
+    <string name="settings_wadb_test_failed_message">It did not work: %1$s.</string>
+
+    <!-- The pairing code typed in the app, for a phone whose notification has no reply field -->
+    <string name="settings_wadb_code_title">Pairing code</string>
+    <string name="settings_wadb_code_message">Type the six digits Settings shows in its pairing dialog.</string>
+    <string name="settings_wadb_code_port_message">Type the six digits Settings shows in its pairing dialog, and the port next to the IP address (as in 192.168.1.5:37215, the port is 37215).</string>
+    <string name="settings_wadb_code_hint">Six digits</string>
+    <string name="settings_wadb_port_hint">Port (the number after the colon)</string>
 </resources>
