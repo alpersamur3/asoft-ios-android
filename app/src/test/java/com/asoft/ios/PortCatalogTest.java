@@ -71,9 +71,14 @@ public class PortCatalogTest {
         assertEquals("950,1050", s23.conf.get("thermal.soc"));
         assertTrue(s23.conf.bytes().length <= PortConf.MAX_BYTES);
         assertEquals(10, s23.status.size());
-        for (String value : s23.status.values()) {
-            assertEquals("untested", value);
-        }
+        assertEquals("partial", s23.status.get("boot"));
+        assertEquals("partial", s23.status.get("gpu3d"));
+        assertEquals("no", s23.status.get("return"));
+        assertEquals("untested", s23.status.get("touch"));
+        PortFlags flags = PortFlags.of(s23, 34);
+        assertTrue("the failed return must prevent another start", flags.blocked());
+        assertFalse(flags.sdkOutside);
+        assertTrue(flags.needsUpdate.contains("black screen"));
         assertNotNull(RootedDevice.whyNot(phone("SM-S911B", "dm1q", "SM8650")));
         assertNotNull(RootedDevice.whyNot(phone("SM-S911B", "dm3q", "SM8550")));
         assertNotNull(RootedDevice.whyNot(phone("SM-S916B", "dm2q", "SM8550")));

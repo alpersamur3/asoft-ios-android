@@ -93,6 +93,8 @@ public class PortCatalogMergeTest {
         assertNotNull(s23);
         assertTrue(s23.fromGithub());
         assertEquals("", s23.conf.get("back.zygote_extra"));
+        assertTrue("the hold must reach an existing app too", PortFlags.of(s23, 34).blocked());
+        assertEquals(2, s23.revision);
         assertFalse(c.find(phone("SM-S918B", "dm3q", "SM8550")).fromGithub());
     }
 

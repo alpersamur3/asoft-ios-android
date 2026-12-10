@@ -1,18 +1,22 @@
 # Galaxy S23: read-only root probe on SM-S911B, S911BXXU8CYB4, Android 14 (SDK 34),
-# kernel 5.15.211-Qkernel, KernelSU 3.3.0 (2026-12-10). No rooted iOS session tested yet.
+# kernel 5.15.211-Qkernel, KernelSU 3.3.0 (2026-12-10).
 # dm1q, SM8550/kalama, 4 KB pages, cpu0-2 / cpu3-6 / cpu7, Adreno740v2 (10 power levels).
 # Panel: 1080x2340, 120 Hz. sec_touchscreen reports KEY_WAKEUP; als_rear and
 # sec_vibrator_inputff are present. All status rows describe this phone, not the S23 Ultra.
 # Loaded through the cached ports bundle into the existing app 0.1.9: setup and
-# preflight passed. Android kept running; no rooted iOS boot or return was attempted.
+# preflight passed. A subsequent user-run session booted with a small top-left image;
+# return left Android black and required a reboot. Android child processes repeatedly
+# crashed in Treat Wheel v0.0.11 through ReZygisk 515. This interaction needs diagnosis.
 
 [port]
 format     = 1
+revision   = 2
 name       = "Galaxy S23"
 maintainer = "Gabarsolon"
 tier       = "experimental"
 runtime    = "bfdc036caa18"
-tested_sdk = []
+tested_sdk = [34, 34]
+needs_update = "Android 14 return left a black screen and required a reboot; diagnosis pending."
 uses       = ["vendor/samsung-oneui/rom", "soc/qcom/_family"]
 
 [match]
@@ -27,21 +31,21 @@ hz     = 120
 scale  = 3
 
 [status]
-boot   = "untested"
+boot   = "partial"
 touch  = "untested"
-gpu3d  = "untested"
+gpu3d  = "partial"
 audio  = "untested"
 wifi   = "untested"
 calls  = "untested"
 sms    = "untested"
 data   = "untested"
 camera = "untested"
-return = "untested"
+return = "no"
 
 [notes]
-boot   = "hardware probed on Android SDK 34; rooted iOS boot not tested"
-gpu3d  = "performance untested here; the S23 Ultra's SM8550 port reports lag"
-return = "return to Android not tested on this phone"
+boot   = "iOS launched, but the image occupied the top-left part of the panel"
+gpu3d  = "720x1560 frame on a 1080x2340 panel; enlargement failed in the copy path"
+return = "black screen; app forks crashed in Treat Wheel/ReZygisk; reboot required"
 calls  = "the modem bridge was found on the SM8750 only"
 sms    = "the modem bridge was found on the SM8750 only"
 data   = "the modem bridge was found on the SM8750 only"
