@@ -68,13 +68,13 @@ final class HostedBar {
         bar.addView(handle);
         items = new LinearLayout(a);
         items.setOrientation(LinearLayout.VERTICAL);
-        items.addView(button(R.drawable.ic_bar_home, "Home", actions::home));
-        items.addView(button(R.drawable.ic_bar_power, "Side button: lock or wake iOS", actions::sideButton));
-        touchLockButton = button(R.drawable.ic_bar_touch, "Touch lock: touches do not reach iOS", this::toggleTouchLock);
+        items.addView(button(R.drawable.ic_bar_home, activity.getString(R.string.hosted_bar_home_desc), actions::home));
+        items.addView(button(R.drawable.ic_bar_power, activity.getString(R.string.hosted_bar_side_desc), actions::sideButton));
+        touchLockButton = button(R.drawable.ic_bar_touch, activity.getString(R.string.hosted_bar_touch_desc), this::toggleTouchLock);
         items.addView(touchLockButton);
-        pinButton = button(R.drawable.ic_bar_pin, "Pin the app: Android's edge swipes stay away from iOS", this::togglePin);
+        pinButton = button(R.drawable.ic_bar_pin, activity.getString(R.string.hosted_bar_pin_desc), this::togglePin);
         items.addView(pinButton);
-        items.addView(button(R.drawable.ic_bar_off, "Turn iOS 27 off", this::askTurnOff));
+        items.addView(button(R.drawable.ic_bar_off, activity.getString(R.string.hosted_bar_off_desc), this::askTurnOff));
         bar.addView(items);
         items.setVisibility(prefs().getBoolean("bar-open", false) ? View.VISIBLE : View.GONE);
         showToggles();
@@ -172,7 +172,7 @@ final class HostedBar {
                         prefs().edit().putFloat("bar-y", (float) lp.topMargin / h).apply();
                     }
                 } else if (android.os.SystemClock.uptimeMillis() - downAt >= ViewConfiguration.getLongPressTimeout()) {
-                    toast("Tap: show or hide the buttons. Drag: move the bar up or down.");
+                    toast(activity.getString(R.string.hosted_bar_handle_toast));
                 } else {
                     boolean open = items.getVisibility() != View.VISIBLE;
                     items.setVisibility(open ? View.VISIBLE : View.GONE);
@@ -223,7 +223,7 @@ final class HostedBar {
         actions.touchLock(touchLocked);
         touchLockButton.setImageResource(touchLocked ? R.drawable.ic_bar_touch_off : R.drawable.ic_bar_touch);
         showToggles();
-        toast(touchLocked ? "Touch lock on: touches do not reach iOS" : "Touch lock off");
+        toast(activity.getString(touchLocked ? R.string.hosted_bar_touch_on_toast : R.string.hosted_bar_touch_off_toast));
     }
 
     boolean pinned() {
@@ -243,7 +243,7 @@ final class HostedBar {
                 activity.startLockTask();
             }
         } catch (RuntimeException e) {
-            toast("Android did not pin the app: " + e.getMessage());
+            toast(activity.getString(R.string.hosted_bar_pin_failed_toast, e.getMessage()));
         }
         // the state changes after Android's question: shown when the window gets its focus back, and here
         pinButton.postDelayed(this::showToggles, 1_500);
@@ -252,11 +252,10 @@ final class HostedBar {
     /** iOS 27 ends the way a TERM ends it (its tasks end, the Data store is synced): behind a question. */
     private void askTurnOff() {
         new AlertDialog.Builder(activity)
-                .setTitle("Turn iOS 27 off?")
-                .setMessage("iOS 27 is ended the way a power-off ends it: its apps close and its storage is synced. "
-                        + "What is open in iOS is lost; the next start boots.")
-                .setNegativeButton("Cancel", null)
-                .setPositiveButton("Turn off", (d, w) -> HostedService.stop(activity))
+                .setTitle(R.string.hosted_bar_off_title)
+                .setMessage(R.string.hosted_bar_off_message)
+                .setNegativeButton(R.string.common_cancel, null)
+                .setPositiveButton(R.string.hosted_bar_off_confirm_button, (d, w) -> HostedService.stop(activity))
                 .show();
     }
 

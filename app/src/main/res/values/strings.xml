@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  User-facing text. English is the default and the only language so far.
+  Not here on purpose: AppLog lines, crash / GPU / "Works on this phone" reports, the helper VM's ASOFT: markers,
+  log patterns, and anything a JVM unit test asserts on.
+  Keys: <screen>_<part>_<role>, snake_case. Roles: _title, _message, _body, _button, _desc (content description),
+  _toast. Placeholders are always numbered (%1$s, %1$d).
+-->
+<resources>
+    <!-- Common -->
+    <string name="common_home_back">‹ Home</string>
+    <string name="common_cancel">Cancel</string>
+
+    <!-- Credits -->
+    <string name="credits_title">Credits</string>
+    <!-- %1$s: the URL of the CREDITS.md page on GitHub -->
+    <string name="credits_fallback_body">They are on GitHub: [CREDITS.md](%1$s).</string>
+
+    <!-- iOS 27 side bar. The _desc texts are content descriptions, tooltips and long-press toasts. -->
+    <string name="hosted_bar_home_desc">Home</string>
+    <string name="hosted_bar_side_desc">Side button: lock or wake iOS</string>
+    <string name="hosted_bar_touch_desc">Touch lock: touches do not reach iOS</string>
+    <string name="hosted_bar_pin_desc">Pin the app: Android\'s edge swipes stay away from iOS</string>
+    <string name="hosted_bar_off_desc">Turn iOS 27 off</string>
+    <string name="hosted_bar_handle_toast">Tap: show or hide the buttons. Drag: move the bar up or down.</string>
+    <string name="hosted_bar_touch_on_toast">Touch lock on: touches do not reach iOS</string>
+    <string name="hosted_bar_touch_off_toast">Touch lock off</string>
+    <!-- %1$s: the system's error message -->
+    <string name="hosted_bar_pin_failed_toast">Android did not pin the app: %1$s</string>
+    <string name="hosted_bar_off_title">Turn iOS 27 off?</string>
+    <string name="hosted_bar_off_message">iOS 27 is ended the way a power-off ends it: its apps close and its storage is synced. What is open in iOS is lost; the next start boots.</string>
+    <string name="hosted_bar_off_confirm_button">Turn off</string>
+</resources>

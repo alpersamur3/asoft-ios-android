@@ -47,13 +47,13 @@ public class CreditsActivity extends Activity {
 
         LinearLayout top = new LinearLayout(this);
         top.setOrientation(LinearLayout.HORIZONTAL);
-        top.addView(Ui.link(this, "‹ Home", Ui.LINK, v -> finish()));
+        top.addView(Ui.link(this, getString(R.string.common_home_back), Ui.LINK, v -> finish()));
         box.addView(top, new LinearLayout.LayoutParams(-1, -2));
 
         String md = read();
         if (md == null) {
-            title("Credits");
-            TextView t = text(CreditsText.inline("They are on GitHub: [CREDITS.md](" + CreditsText.PAGE + ")."), 14.5f, Ui.DIM);
+            title(getString(R.string.credits_title));
+            TextView t = text(CreditsText.inline(getString(R.string.credits_fallback_body, CreditsText.PAGE)), 14.5f, Ui.DIM);
             t.setPadding(dp(4), dp(12), dp(4), 0);
             return;
         }
