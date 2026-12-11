@@ -435,25 +435,26 @@ public class MainActivity extends Activity {
                 top(new LinearLayout.LayoutParams(-1, -2), dp(12)));
         box.addView(buildPanel(pWatch, "watchOS", DeviceView.WATCH, null), top(new LinearLayout.LayoutParams(-1, -2), dp(12)));
 
-        heading(box, "Settings");
+        heading(box, getString(R.string.settings_title));
         LinearLayout settings = group(box, 0);
-        freeRamValue = row(settings, "Free memory for iOS", v -> toggleFreeRam());
-        setupScreenValue = row(settings, "Keep screen on during setup", v -> toggleSetupScreen());
+        freeRamValue = row(settings, getString(R.string.settings_free_memory_title), v -> toggleFreeRam());
+        setupScreenValue = row(settings, getString(R.string.settings_keep_screen_title), v -> toggleSetupScreen());
+        // (HoldRule.SWITCH_LABEL is a shared label, not this screen's: it stays as it is)
         heatWaitValue = row(settings, HoldRule.SWITCH_LABEL, v -> toggleHeatWait());
-        wadbValue = row(settings, "Wireless debugging", v -> wirelessDebugging());
+        wadbValue = row(settings, getString(R.string.settings_wadb_title), v -> wirelessDebugging());
         ((View) wadbValue.getParent()).setVisibility(WirelessAdb.supported() ? View.VISIBLE : View.GONE);
         // (a system's own settings, its small window among them, are in its panel's menu; the setup's are here)
-        setupWindowValue = row(settings, "Small window during setup", v -> toggleSetupWindow());
+        setupWindowValue = row(settings, getString(R.string.settings_setup_window_title), v -> toggleSetupWindow());
         ((View) setupWindowValue.getParent()).setVisibility(hasSmallWindow() ? View.VISIBLE : View.GONE);
-        updateValue = row(settings, "Check for updates", v -> {
+        updateValue = row(settings, getString(R.string.settings_updates_title), v -> {
             UpdateCheck.setEnabled(this, !UpdateCheck.enabled(this));
             showUpdate();
             UpdateCheck.check(this, this::showUpdate);
         });
-        row(settings, "Set up or add a system", v -> startActivity(new Intent(this, SetupActivity.class)));
-        logsValue = row(settings, "Logs", v -> startActivity(new Intent(this, LogsActivity.class)));
-        row(settings, "Credits", v -> startActivity(new Intent(this, CreditsActivity.class)));
-        row(settings, "Engine test", v -> advanced.setVisibility(advanced.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE));
+        row(settings, getString(R.string.settings_setup_system_title), v -> startActivity(new Intent(this, SetupActivity.class)));
+        logsValue = row(settings, getString(R.string.settings_logs_title), v -> startActivity(new Intent(this, LogsActivity.class)));
+        row(settings, getString(R.string.settings_credits_title), v -> startActivity(new Intent(this, CreditsActivity.class)));
+        row(settings, getString(R.string.settings_engine_test_title), v -> advanced.setVisibility(advanced.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE));
 
         advanced = new LinearLayout(this);
         advanced.setOrientation(LinearLayout.VERTICAL);
@@ -1614,16 +1615,18 @@ public class MainActivity extends Activity {
 
     private void showSettings() {
         boolean can = MemoryCleaner.supported(this);
-        freeRamValue.setText(can ? MemoryCleaner.enabled(this) ? "On" : "Off" : "Pair first");
-        setupScreenValue.setText(SetupService.keepScreen(this) ? "On" : "Off");
-        heatWaitValue.setText(SetupService.heatWait(this) ? "On" : "Off");
+        freeRamValue.setText(can ? MemoryCleaner.enabled(this) ? getString(R.string.settings_toggle_on) : getString(R.string.settings_toggle_off)
+                : getString(R.string.settings_free_memory_pair_first));
+        setupScreenValue.setText(SetupService.keepScreen(this) ? getString(R.string.settings_toggle_on) : getString(R.string.settings_toggle_off));
+        heatWaitValue.setText(SetupService.heatWait(this) ? getString(R.string.settings_toggle_on) : getString(R.string.settings_toggle_off));
+        // (SmallWindow.label is shared with each system's own panel: it stays as it is)
         setupWindowValue.setText(SmallWindow.label(SetupService.smallWindow(this)));
         int records = CrashReport.files(this).size();
-        logsValue.setText(records == 0 ? "" : records == 1 ? "1 record" : records + " records");
+        logsValue.setText(records == 0 ? "" : getResources().getQuantityString(R.plurals.settings_logs_records, records, records));
         String pairing = WadbPairService.state;
-        wadbValue.setText(pairing != null ? "Pairing…" : !WirelessAdb.paired(this) ? "Not paired"
-                : WirelessAdb.refused(this) ? "Pair again" : WirelessAdb.connected() ? "Connected"
-                : WirelessAdb.switchedOn(this) == 0 ? "Paired, off now" : "Paired");
+        wadbValue.setText(pairing != null ? getString(R.string.settings_wadb_pairing) : !WirelessAdb.paired(this) ? getString(R.string.settings_wadb_not_paired)
+                : WirelessAdb.refused(this) ? getString(R.string.settings_wadb_pair_again) : WirelessAdb.connected() ? getString(R.string.settings_wadb_connected)
+                : WirelessAdb.switchedOn(this) == 0 ? getString(R.string.settings_wadb_paired_off) : getString(R.string.settings_wadb_paired));
     }
 
     private void toggleFreeRam() {
@@ -1637,19 +1640,13 @@ public class MainActivity extends Activity {
             return;
         }
         new AlertDialog.Builder(this)
-                .setTitle("Free memory while iOS runs?")
-                .setMessage("While iOS runs, and only then, this app ends the background processes of your other apps "
-                        + "every 90 s, as Android does itself when memory runs short (and once before a setup step that "
-                        + "needs the memory). iOS needs 4 to 8 GB, and a save "
-                        + "3 GB more; without the room Android may close this app, iOS with it.\n\n"
-                        + "Your other apps are not force-stopped: their alarms and notifications stay. But an app "
-                        + "you left in the background starts again from its first screen when you open it, and "
-                        + "music or a call keeps running only if it shows a notification.")
-                .setPositiveButton("Turn on", (d, w) -> {
+                .setTitle(getString(R.string.settings_free_memory_confirm_title))
+                .setMessage(getString(R.string.settings_free_memory_confirm_message))
+                .setPositiveButton(getString(R.string.common_turn_on), (d, w) -> {
                     MemoryCleaner.setEnabled(this, true);
                     showSettings();
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(getString(R.string.common_cancel), null)
                 .show();
     }
 
@@ -1678,13 +1675,13 @@ public class MainActivity extends Activity {
     private void toggleSetupWindow() {
         boolean on = SetupService.smallWindow(this);
         new AlertDialog.Builder(this)
-                .setTitle("Small window during setup: " + SmallWindow.label(on))
+                .setTitle(getString(R.string.settings_setup_window_confirm_title, SmallWindow.label(on)))
                 .setMessage(SmallWindow.setupExplain())
-                .setPositiveButton(on ? "Turn off" : "Turn on", (d, w) -> {
+                .setPositiveButton(getString(on ? R.string.common_turn_off : R.string.common_turn_on), (d, w) -> {
                     SetupService.setSmallWindow(this, !on);
                     showSettings();
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(getString(R.string.common_cancel), null)
                 .show();
     }
 
@@ -1700,19 +1697,13 @@ public class MainActivity extends Activity {
             return;
         }
         new AlertDialog.Builder(this)
-                .setTitle("Keep a setup running when the phone is hot?")
-                .setMessage("While a setup runs, the app pauses it when Android reports the phone's heat as \"severe\" or "
-                        + "worse, and goes on when the phone has cooled down. Some phones report severe while they are "
-                        + "barely warm, and their setup crawls for it.\n\n"
-                        + "With this off, a setup never pauses for heat, however hot Android says the phone is: the phone "
-                        + "gets hotter, Android slows it down, and on a phone that is really hot a step can fail or the "
-                        + "phone can switch itself off. Take it out of its case, keep it out of the sun, and pause the "
-                        + "setup yourself if the phone gets too hot to hold.")
-                .setPositiveButton("Turn off", (d, w) -> {
+                .setTitle(getString(R.string.settings_heat_wait_confirm_title))
+                .setMessage(getString(R.string.settings_heat_wait_confirm_message))
+                .setPositiveButton(getString(R.string.common_turn_off), (d, w) -> {
                     SetupService.setHeatWait(this, false);
                     showSettings();
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(getString(R.string.common_cancel), null)
                 .show();
     }
 
@@ -1723,17 +1714,13 @@ public class MainActivity extends Activity {
             return;
         }
         new AlertDialog.Builder(this)
-                .setTitle("Keep the screen on during a setup?")
-                .setMessage("While a setup runs, the app holds a screen wake lock: the display stays on even if another "
-                        + "screen is showing, so Android keeps the boot on its fast cores. It does not change the "
-                        + "brightness. The screen and the phone use more power and get warmer: turn the brightness down "
-                        + "and keep the phone on its charger. With this off, the setup screen still keeps the display on "
-                        + "while it is open.")
-                .setPositiveButton("Turn on", (d, w) -> {
+                .setTitle(getString(R.string.settings_keep_screen_confirm_title))
+                .setMessage(getString(R.string.settings_keep_screen_confirm_message))
+                .setPositiveButton(getString(R.string.common_turn_on), (d, w) -> {
                     SetupService.setKeepScreen(this, true);
                     showSettings();
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(getString(R.string.common_cancel), null)
                 .show();
     }
 
@@ -1747,22 +1734,20 @@ public class MainActivity extends Activity {
         }
         if (WadbPairService.running()) {
             new AlertDialog.Builder(this)
-                    .setTitle("Pairing")
+                    .setTitle(getString(R.string.settings_wadb_pairing_title))
                     .setMessage(WadbPairService.state)
-                    .setPositiveButton("Open Developer options", (d, w) -> openDeveloperOptions())
-                    .setNeutralButton("Type the code here", (d, w) -> typePairingCode())
-                    .setNegativeButton("Close", null)
+                    .setPositiveButton(getString(R.string.settings_wadb_open_developer_options_button), (d, w) -> openDeveloperOptions())
+                    .setNeutralButton(getString(R.string.settings_wadb_type_code_button), (d, w) -> typePairingCode())
+                    .setNegativeButton(getString(R.string.common_close), null)
                     .show();
             return;
         }
         if (WirelessAdb.paired(this) && !WirelessAdb.refused(this)) {
             new AlertDialog.Builder(this)
-                    .setTitle("Wireless debugging")
-                    .setMessage(WirelessAdb.status(this) + ".\n\nWhile iOS runs, the app asks Android through it to end the "
-                            + "background processes of other apps (Free memory while iOS runs).\n\nAfter a restart of the phone "
-                            + "Wireless debugging is off until you turn it on again (Developer options, on Wi-Fi); the pairing stays.")
-                    .setPositiveButton("Test now", (d, w) -> testWirelessAdb())
-                    .setNeutralButton("Unpair", (d, w) -> new Thread(() -> {
+                    .setTitle(getString(R.string.settings_wadb_title))
+                    .setMessage(getString(R.string.settings_wadb_status_message, WirelessAdb.status(this)))
+                    .setPositiveButton(getString(R.string.settings_wadb_test_button), (d, w) -> testWirelessAdb())
+                    .setNeutralButton(getString(R.string.settings_wadb_unpair_button), (d, w) -> new Thread(() -> {
                         // closing the adb connection writes to its TLS socket: never on the main thread (A#110,
                         // NetworkOnMainThreadException from AdbConnection.close)
                         WirelessAdb.unpair(this);
@@ -1771,26 +1756,18 @@ public class MainActivity extends Activity {
                                 return;
                             }
                             showSettings();
-                            Toast.makeText(this, "Unpaired. Settings still lists the key under Wireless debugging > Paired devices: "
-                                    + "remove it there too.", Toast.LENGTH_LONG).show();
+                            Toast.makeText(this, getString(R.string.settings_wadb_unpaired_toast), Toast.LENGTH_LONG).show();
                         });
                     }, "wadb-unpair").start())
-                    .setNegativeButton("Close", null)
+                    .setNegativeButton(getString(R.string.common_close), null)
                     .show();
             return;
         }
         new AlertDialog.Builder(this)
-                .setTitle("Pair with Wireless debugging")
-                .setMessage("Android 14 and later let an app end only its own background processes. Paired with this phone's "
-                        + "Wireless debugging, the app can ask Android to end those of your other apps while iOS runs, so "
-                        + "Android does not close iOS for lack of memory.\n\n"
-                        + "1. Tap Pair: Developer options open.\n"
-                        + "2. Wireless debugging (needs Wi-Fi): on, then \"Pair device with pairing code\".\n"
-                        + "3. A notification of this app asks for the six digits: type them there, without leaving that screen. (No reply field? Put this app and Settings side by side in split screen, then here: Wireless debugging > Type the code here.)\n\n"
-                        + "Only this app, on this phone, uses the pairing. After a restart of the phone Wireless debugging is "
-                        + "off until you turn it on again.")
-                .setPositiveButton("Pair", (d, w) -> startPairing())
-                .setNegativeButton("Cancel", null)
+                .setTitle(getString(R.string.settings_wadb_pair_title))
+                .setMessage(getString(R.string.settings_wadb_pair_message))
+                .setPositiveButton(getString(R.string.settings_wadb_pair_button), (d, w) -> startPairing())
+                .setNegativeButton(getString(R.string.common_cancel), null)
                 .show();
     }
 
@@ -1801,7 +1778,7 @@ public class MainActivity extends Activity {
      */
     private void typePairingCode() {
         if (!WadbPairService.running()) {
-            Toast.makeText(this, "The pairing is not running: tap Pair first.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, getString(R.string.settings_wadb_not_running_toast), Toast.LENGTH_LONG).show();
             return;
         }
         boolean askPort = !WadbPairService.portFound;
@@ -1810,24 +1787,23 @@ public class MainActivity extends Activity {
         int pad = Ui.dp(this, 20);
         box.setPadding(pad, Ui.dp(this, 8), pad, 0);
         android.widget.EditText code = new android.widget.EditText(this);
-        code.setHint("Six digits");
+        code.setHint(getString(R.string.settings_wadb_code_hint));
         code.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
         code.setFilters(new android.text.InputFilter[] {new android.text.InputFilter.LengthFilter(12)});
         box.addView(code);
         android.widget.EditText port = new android.widget.EditText(this);
-        port.setHint("Port (the number after the colon)");
+        port.setHint(getString(R.string.settings_wadb_port_hint));
         port.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
         port.setFilters(new android.text.InputFilter[] {new android.text.InputFilter.LengthFilter(6)});
         if (askPort) {
             box.addView(port);
         }
         AlertDialog dlg = new AlertDialog.Builder(this)
-                .setTitle("Pairing code")
-                .setMessage(askPort ? "Type the six digits Settings shows in its pairing dialog, and the port next to the IP address "
-                        + "(as in 192.168.1.5:37215, the port is 37215)." : "Type the six digits Settings shows in its pairing dialog.")
+                .setTitle(getString(R.string.settings_wadb_code_title))
+                .setMessage(getString(askPort ? R.string.settings_wadb_code_port_message : R.string.settings_wadb_code_message))
                 .setView(box)
-                .setPositiveButton("Pair", null)
-                .setNegativeButton("Cancel", null)
+                .setPositiveButton(getString(R.string.settings_wadb_pair_button), null)
+                .setNegativeButton(getString(R.string.common_cancel), null)
                 .create();
         dlg.show();
         // (the dialog stays open on a wrong entry, so that it can be corrected)
@@ -1843,7 +1819,7 @@ public class MainActivity extends Activity {
             }
             WadbPairService.type(this, in.code, in.port);
             dlg.dismiss();
-            Toast.makeText(this, "Pairing…", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, getString(R.string.settings_wadb_pairing), Toast.LENGTH_SHORT).show();
         });
     }
 
@@ -1868,7 +1844,7 @@ public class MainActivity extends Activity {
         if (results.length > 0 && results[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) {
             startPairing();
         } else {
-            Toast.makeText(this, "The pairing code is typed into a notification of this app: allow its notifications first.",
+            Toast.makeText(this, getString(R.string.settings_wadb_notifications_toast),
                     Toast.LENGTH_LONG).show();
         }
     }
@@ -1877,14 +1853,13 @@ public class MainActivity extends Activity {
         try {
             startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS));
         } catch (RuntimeException e) {
-            Toast.makeText(this, "Developer options are off: Settings > About phone > Software information, tap Build number "
-                    + "seven times, then open Developer options.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, getString(R.string.settings_wadb_developer_options_toast), Toast.LENGTH_LONG).show();
         }
     }
 
     /** One "am kill-all" through the pairing, with the memory before and after. */
     private void testWirelessAdb() {
-        Toast.makeText(this, "Asking Android…", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, getString(R.string.settings_wadb_testing_toast), Toast.LENGTH_SHORT).show();
         new Thread(() -> {
             android.app.ActivityManager am = getSystemService(android.app.ActivityManager.class);
             android.app.ActivityManager.MemoryInfo mi = new android.app.ActivityManager.MemoryInfo();
@@ -1895,9 +1870,10 @@ public class MainActivity extends Activity {
                 WirelessAdb.shell(this, "am kill-all", 30_000);
                 Thread.sleep(1500);
                 am.getMemoryInfo(mi);
-                said = "It works: available memory " + before + " MB before, " + (mi.availMem >> 20) + " MB after.";
+                said = getString(R.string.settings_wadb_test_ok_message, before, (mi.availMem >> 20));
             } catch (IOException e) {
-                said = "It did not work: " + (WirelessAdb.lastError != null ? WirelessAdb.lastError : e.getMessage()) + ".";
+                said = getString(R.string.settings_wadb_test_failed_message,
+                        WirelessAdb.lastError != null ? WirelessAdb.lastError : e.getMessage());
             } catch (InterruptedException e) {
                 return;
             }
@@ -1906,7 +1882,8 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 showSettings();
                 if (!isFinishing()) {
-                    new AlertDialog.Builder(this).setTitle("Wireless debugging").setMessage(text).setPositiveButton("OK", null).show();
+                    new AlertDialog.Builder(this).setTitle(getString(R.string.settings_wadb_title)).setMessage(text)
+                            .setPositiveButton(getString(R.string.common_ok), null).show();
                 }
             });
         }, "wadb-test").start();
