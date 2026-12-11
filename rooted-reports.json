@@ -1,5 +1,91 @@
 {
   "version": 1,
   "phones": [
+    {
+      "maker": "Sony",
+      "model": "XQ-DQ54",
+      "device": "XQ-DQ54",
+      "soc": "SM8550",
+      "android": ["17"],
+      "reports": 1,
+      "status": {"boot": "ok", "touch": "ok", "gpu3d": "ok", "audio": "untested", "wifi": "untested", "calls": "untested", "sms": "untested", "data": "partial", "camera": "untested", "return": "no"},
+      "note": "the reporter calls it very slow"
+    },
+    {
+      "maker": "OnePlus",
+      "model": "CPH2653",
+      "device": "OP5D55L1",
+      "soc": "SM8750",
+      "android": ["16"],
+      "reports": 3,
+      "status": {"boot": "ok", "touch": "ok", "gpu3d": "ok", "audio": "mixed", "wifi": "ok", "calls": "no", "sms": "mixed", "data": "no", "camera": "no", "return": "mixed"},
+      "note": "on crDroid; the reporter says one start in two crashed the phone; the reporter saw picture errors and then a freeze"
+    },
+    {
+      "maker": "Xiaomi",
+      "model": "24122RKC7G",
+      "device": "miro",
+      "soc": "SM8750",
+      "android": ["16"],
+      "reports": 1,
+      "status": {"boot": "ok", "touch": "ok", "gpu3d": "untested", "audio": "ok", "wifi": "ok", "calls": "partial", "sms": "ok", "data": "untested", "camera": "untested", "return": "untested"}
+    },
+    {
+      "maker": "Samsung",
+      "model": "SM-F776U",
+      "device": "b8q",
+      "soc": "SM8850",
+      "android": ["17"],
+      "reports": 1,
+      "status": {"boot": "ok", "touch": "ok", "gpu3d": "ok", "audio": "partial", "wifi": "untested", "calls": "untested", "sms": "untested", "data": "untested", "camera": "untested", "return": "ok"}
+    },
+    {
+      "maker": "Samsung",
+      "model": "SM-S908U1",
+      "device": "b0q",
+      "soc": "SM8450",
+      "android": ["16"],
+      "reports": 1,
+      "status": {"boot": "ok", "touch": "ok", "gpu3d": "ok", "audio": "untested", "wifi": "untested", "calls": "untested", "sms": "untested", "data": "untested", "camera": "untested", "return": "ok"},
+      "note": "the reporter calls it very slow"
+    },
+    {
+      "maker": "Xiaomi",
+      "model": "25010PN30G",
+      "device": "xuanyuan",
+      "soc": "SM8750",
+      "android": ["17"],
+      "reports": 1,
+      "status": {"boot": "ok", "touch": "ok", "gpu3d": "ok", "audio": "untested", "wifi": "partial", "calls": "untested", "sms": "untested", "data": "no", "camera": "no", "return": "partial"},
+      "note": "the way back restarted the phone"
+    },
+    {
+      "maker": "Samsung",
+      "model": "SM-S9010",
+      "device": "r0q",
+      "soc": "SM8450",
+      "android": ["14"],
+      "reports": 1,
+      "status": {"boot": "no", "touch": "untested", "gpu3d": "untested", "audio": "untested", "wifi": "untested", "calls": "untested", "sms": "untested", "data": "untested", "camera": "untested", "return": "untested"}
+    },
+    {
+      "maker": "Samsung",
+      "model": "SM-S937B",
+      "device": "psq",
+      "soc": "SM8750",
+      "android": ["15"],
+      "reports": 2,
+      "status": {"boot": "ok", "touch": "mixed", "gpu3d": "untested", "audio": "no", "wifi": "untested", "calls": "partial", "sms": "partial", "data": "partial", "camera": "no", "return": "ok"},
+      "note": "the reporter calls it very slow"
+    },
+    {
+      "maker": "OnePlus",
+      "model": "CPH2649",
+      "device": "OP5D55L1",
+      "soc": "SM8750",
+      "android": ["16"],
+      "reports": 1,
+      "status": {"boot": "ok", "touch": "ok", "gpu3d": "partial", "audio": "partial", "wifi": "ok", "calls": "untested", "sms": "untested", "data": "untested", "camera": "no", "return": "no"}
+    }
   ]
 }

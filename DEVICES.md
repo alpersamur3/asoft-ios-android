@@ -22,13 +22,23 @@ Runs on the phone's own kernel interfaces, not in QEMU: a Snapdragon phone with 
 </details>
 
 <details>
-<summary><b>iOS 27, rooted mode (experimental)</b>: 0 phones</summary>
+<summary><b>iOS 27, rooted mode (experimental)</b>: 9 phones</summary>
 
 The rooted mode starts iOS 27 on the phone's own kernel while Android is stopped, and it needs root. These are the reports of owners who ran it on a phone that has no port file here, so the app made one up: nobody else has run it on that model, and a model with more than one report shows what they agree on (mixed where they do not).
 
 Read Back to Android before you try. No means the owner had to restart the phone by hand, or it restarted by itself. A dot means nobody tested that part. The phones that start come first, then those whose way back works.
 
-No report yet.
+| Phone | SoC | Android | Boot | Touch | 3D | Sound | Wi-Fi | Calls | SMS | Data | Camera | Back to Android | Note |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Samsung SM-F776U (b8q) | SM8850 | 17 | yes | yes | yes | partly | · | · | · | · | · | yes |  |
+| Samsung SM-S908U1 (b0q) | SM8450 | 16 | yes | yes | yes | · | · | · | · | · | · | yes | The reporter calls it very slow. |
+| Samsung SM-S937B (psq) | SM8750 | 15 | yes | mixed | · | no | · | partly | partly | partly | no | yes | 2 reports. The reporter calls it very slow. |
+| Xiaomi 25010PN30G (xuanyuan) | SM8750 | 17 | yes | yes | yes | · | partly | · | · | no | no | partly | The way back restarted the phone. |
+| OnePlus CPH2653 (OP5D55L1) | SM8750 | 16 | yes | yes | yes | mixed | yes | no | mixed | no | no | mixed | 3 reports. On crDroid; the reporter says one start in two crashed the phone; the reporter saw picture errors and then a freeze. |
+| Xiaomi 24122RKC7G (miro) | SM8750 | 16 | yes | yes | · | yes | yes | partly | yes | · | · | · |  |
+| OnePlus CPH2649 (OP5D55L1) | SM8750 | 16 | yes | yes | partly | partly | yes | · | · | · | no | no |  |
+| Sony XQ-DQ54 | SM8550 | 17 | yes | yes | yes | · | · | · | · | partly | · | no | The reporter calls it very slow. |
+| Samsung SM-S9010 (r0q) | SM8450 | 14 | no | · | · | · | · | · | · | · | · | · |  |
 
 </details>
 
