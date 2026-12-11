@@ -294,4 +294,41 @@ public class HostedCrashTest {
         assertTrue(body.contains("xnuhost's log, its last lines"));
         assertFalse(body.contains("QEMU"));
     }
+
+    @Test
+    public void theEnginesMarkerLinesAreToldByContent() {
+        assertTrue(HostedCrash.marker("[ 7094.980] xnuhost I xnuhost: session ABI 1, mode overlay, pid 20114"));
+        assertTrue(HostedCrash.marker("[ 7094.981] xnuhost I life line: the app's process is gone: shutting the guest down"));
+        assertTrue(HostedCrash.marker("[ 7095.338] xnuhost I placed: entry 0x2003dd0488"));
+        assertTrue(HostedCrash.marker("[ 7095.343] xnuhost I stopping: the app's process is gone (life line) (reason 0, code 0)"));
+        assertTrue(HostedCrash.marker("[ 7095.408] xnuhost I exit 0"));
+        assertFalse(HostedCrash.marker("[ 7095.353] xnuhost I cpu1: never started"));
+        assertTrue(HostedCrash.keyLine("[ 1.0] xnuhost E data: no room"));
+        assertFalse(HostedCrash.keyLine("[ 1.0] xnuhost E drm2kgsl: trace: context 4"));
+        assertTrue(HostedCrash.packKey("[ 1.0] xnuhost E data: no room"));
+        assertFalse(HostedCrash.packKey("[ 1.0] guest     panic(cpu 1 caller 0x1): a guest panic"));
+    }
+
+    @Test
+    public void theLogOfARecordHasTheKeyLinesBeforeItsNewestLines() throws IOException {
+        List<String> lines = new ArrayList<>();
+        lines.add("[ 5.001] xnuhost I xnuhost: session ABI 1, mode overlay, pid 7");
+        lines.add("[ 5.002] xnuhost I life line: the app's process is gone: shutting the guest down");
+        for (int i = 0; i < 60; i++) {
+            lines.add("[ 5." + (100 + i) + "] xnuhost I a line " + i);
+        }
+        lines.add("[ 5.900] xnuhost I stopping: the app's process is gone (life line) (reason 0, code 0)");
+        lines.add("[ 5.999] xnuhost I exit 0");
+        File f = tmp.newFile("xnuhost.log");
+        Files.write(f.toPath(), lines, StandardCharsets.UTF_8);
+        List<String> ev = CrashReport.hostedLog(f, 40);
+        assertEquals("--- xnuhost key lines before the last 40 lines ---", ev.get(0));
+        assertTrue(ev.get(1), ev.get(1).contains("session ABI"));
+        assertTrue(ev.get(2), ev.get(2).contains("life line:"));
+        int tail = ev.indexOf("--- the last 40 lines ---");
+        assertTrue(tail > 2);
+        assertEquals("[ 5.999] xnuhost I exit 0", ev.get(ev.size() - 1));
+        // a log that cannot be read says so
+        assertTrue(CrashReport.hostedLog(new File(tmp.getRoot(), "none"), 40).get(0).contains("could not be read"));
+    }
 }

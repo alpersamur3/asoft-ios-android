@@ -388,12 +388,7 @@ final class CrashReport {
         if (!HostedCrash.recorded(e)) {
             return;
         }
-        List<String> ev;
-        try (BufferedReader in = new BufferedReader(new InputStreamReader(new FileInputStream(log), StandardCharsets.UTF_8))) {
-            ev = CrashText.evidence(in, HostedCrash.TAIL, HostedCrash.MAX_KEPT, HostedCrash::notable, HostedCrash.KIND);
-        } catch (IOException ex) {
-            ev = new ArrayList<>(Collections.singletonList("(" + log.getName() + " could not be read: " + ex.getMessage() + ")"));
-        }
+        List<String> ev = hostedLog(log, HostedCrash.TAIL, HostedCrash.MAX_KEPT, HostedCrash.KIND);
         List<String> app = appLog(c, appLogOffset, -1, 150);
         String fatal = HostedCrash.fatalLine(ev);
         String cause = HostedCrash.cause(e, fatal, HostedCrash.stopLine(ev), HostedCrash.lastLine(ev));
@@ -422,6 +417,24 @@ final class CrashReport {
         AppLog.note(c, said.length() > 300 ? said.substring(0, 300) : said);
         prefs(c).edit().putString("pending." + os, id).putInt("notified", os).commit();
         notify(c, id, HostedCrash.GUEST, crash, cause);
+    }
+
+    /**
+     * What of xnuhost's log goes into a record: its last @tail lines and, before them, the lines HostedCrash.keyLine picks by
+     * content (the engine's start, life line, placement, stop and exit lines, the errors), at most @maxKept distinct ones under
+     * a heading with @kind. A run that lived seconds has a log of 70 lines whose end a plain tail of 34 cuts from its start.
+     */
+    static List<String> hostedLog(File log, int tail, int maxKept, String kind) {
+        try (BufferedReader in = new BufferedReader(new InputStreamReader(new FileInputStream(log), StandardCharsets.UTF_8))) {
+            return CrashText.cutHead(CrashText.evidence(in, tail, maxKept, HostedCrash::keyLine, kind));
+        } catch (IOException ex) {
+            return new ArrayList<>(Collections.singletonList("(" + log.getName() + " could not be read: " + ex.getMessage() + ")"));
+        }
+    }
+
+    /** hostedLog() as the record of the app's end has it: the last 40 lines and 24 key lines before them. */
+    static List<String> hostedLog(File log, int tail) {
+        return hostedLog(log, tail, 24, "xnuhost key");
     }
 
     /** "12 min 4 s" */
@@ -453,7 +466,11 @@ final class CrashReport {
      * (-1: its end), one run's part of it. At most 2 MB are read (the log is never cut).
      */
     static List<String> appLog(Context c, long from, long upTo, int last) {
-        File f = new File(Guest.runDir(c), "app.txt");
+        return appLogLines(new File(Guest.runDir(c), "app.txt"), from, upTo, last);
+    }
+
+    /** appLog() of the log file @f itself. */
+    static List<String> appLogLines(File f, long from, long upTo, int last) {
         long len = upTo >= 0 ? Math.min(upTo, f.length()) : f.length();
         long start = from >= 0 && from <= len ? from : Math.max(0, len - (256 << 10));
         if (len - start > (2 << 20)) {

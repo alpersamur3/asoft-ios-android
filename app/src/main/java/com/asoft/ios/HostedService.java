@@ -351,6 +351,9 @@ public class HostedService extends Service {
 
     /** The run's thread: the checks, spawn xnuhost, follow it until it ends, then let the service go. */
     private void runGuest() {
+        // where this run's part of the app log starts: before the checks, whose notes (the child process limit, the display, the
+        // start command) a record of the run's end should carry
+        long appLogAt = new File(Guest.runDir(this), "app.txt").length();
         String why = refusal();
         if (why != null) {
             startError = why;
@@ -366,8 +369,6 @@ public class HostedService extends Service {
         }
         File root = HostedRun.root(this);
         int pid;
-        // what a record of this run's end and the works report take from its start
-        long appLogAt = new File(Guest.runDir(this), "app.txt").length();
         int ramMiB = HostedPrefs.ramMiB(this);
         // the display (HostedDisplay): the screen the start was asked on (an adb-driven start tells none: the default
         // display's then), or the size the user fixed, with the UI size and the quality
@@ -416,10 +417,12 @@ public class HostedService extends Service {
                 cmd.addAll(HostedPrefs.devArgs(new File(root, HostedPrefs.DEV_ARGS)));
             }
             String[] env = HostedRun.environment(System.getenv());
+            // (the app's clock is the one xnuhost stamps its log with: the two logs line up by it)
             note("start: " + String.join(" ", cmd.subList(1, cmd.size())) + " | MemAvailable " + Helper.available(this) / 1_000_000
-                    + " MB, free " + getFilesDir().getUsableSpace() / 1_000_000 + " MB");
+                    + " MB, free " + getFilesDir().getUsableSpace() / 1_000_000 + " MB, app clock "
+                    + String.format(Locale.ROOT, "%.1f", SystemClock.uptimeMillis() / 1000.0) + " s");
             // the run in flight is marked, so that an app process cut with it is told at the next start (AppExit, HostedExitLine)
-            AppExit.begin(this, AppExit.HOSTED, "iOS 27 was running");
+            AppExit.begin(this, AppExit.HOSTED, "iOS 27 was running", appLogAt);
             // with the life line: the engine ends iOS 27 when this process is gone (render.c)
             pid = Render.spawnLifeLine(cmd.toArray(new String[0]), env, new File(HostedRun.out(root), HostedRun.LOG).getPath(),
                     getFilesDir().getPath(), false);
@@ -453,6 +456,7 @@ public class HostedService extends Service {
         HostedData.Watch watch = new HostedData.Watch();
         long nextWatch = t0, outOfRoom = -1;
         while (Render.alive(pid)) {
+            AppExit.heartbeat(this);           // every 5 s: when the app's process goes, the record says how long before it was last here
             if (!sawReady && ready.exists()) {
                 sawReady = true;
                 if (STARTING.equals(state)) {

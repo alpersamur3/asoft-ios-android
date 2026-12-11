@@ -90,6 +90,30 @@ final class HostedCrash {
         return true;
     }
 
+    /** The engine's own words about a run's start and end: where it began, its life line, where the kernel was placed, the stop, the exit. */
+    private static final String[] MARKERS = {"xnuhost: session ABI", "life line:", "xnuhost I placed: ", "xnuhost I stopping: ",
+            "xnuhost I exit "};
+
+    /** Whether @line is one of the engine's words about the run's start or end (MARKERS). */
+    static boolean marker(String line) {
+        for (String m : MARKERS) {
+            if (line.contains(m)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** The lines kept from before the tail of a record's xnuhost log: the engine's markers, and the notable ones above. */
+    static boolean keyLine(String line) {
+        return marker(line) || notable(line);
+    }
+
+    /** What a packed block keeps of the lines it cuts from the old end of the log (CrashText.packKept): markers and E lines only. */
+    static boolean packKey(String line) {
+        return marker(line) || (line.contains("xnuhost E ") && notable(line));
+    }
+
     /** The " (×N)" CrashText.evidence puts after a line it kept N times. */
     private static final Pattern REPEATS = Pattern.compile(" \\(×\\d+\\)$");
 

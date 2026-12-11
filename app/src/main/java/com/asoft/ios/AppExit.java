@@ -65,8 +65,17 @@ final class AppExit {
 
     /** @what (GUEST, SETUP, IMPORT) begins: @text says it for a record ("the iOS 16 setup was running"). */
     static synchronized void begin(Context c, String what, String text) {
+        begin(c, what, text, appLogLength(c));
+    }
+
+    /**
+     * As above, with the app log's offset the run's part of it starts at: iOS 27's run takes it before its first notes (the child
+     * process limit, the display, the start command), which a record of the run's end should carry.
+     */
+    static synchronized void begin(Context c, String what, String text, long logAt) {
         now.setProperty(what, text);
-        now.setProperty(what + ".logAt", String.valueOf(appLogLength(c)));
+        now.setProperty(what + ".logAt", String.valueOf(logAt));
+        beat(now);
         now.setProperty(what + ".since", String.valueOf(System.currentTimeMillis()));
         now.remove(what + ".detail");
         save(c);
@@ -88,6 +97,8 @@ final class AppExit {
         for (String k : new String[] {what, what + ".logAt", what + ".since", what + ".detail"}) {
             now.remove(k);
         }
+        now.remove(ALIVE);
+        now.remove(ALIVE_UP);
         save(c);
     }
 
@@ -113,6 +124,14 @@ final class AppExit {
 
     /** The marker as @now says, gone when nothing goes on. Written whole and renamed: a death half way leaves the old one. */
     private static void save(Context c) {
+        save(c, true);
+    }
+
+    /**
+     * @sync: on the disk before the rename. The heartbeat does not: its file is in the kernel's cache the moment it is written,
+     * which is where a process that dies is read from; a phone that restarts is told by the boot id, not by the beat.
+     */
+    private static void save(Context c, boolean sync) {
         File f = marker(c);
         boolean any = false;
         for (String w : WHATS) {
@@ -129,18 +148,96 @@ final class AppExit {
         p.setProperty("pid", String.valueOf(android.os.Process.myPid()));
         p.setProperty("version", String.valueOf(versionCode(c)));
         p.setProperty("saved", String.valueOf(System.currentTimeMillis()));
+        // which phone start and which zygote this process belongs to: the next process tells a restart of the phone from a
+        // restart of Android's framework (ExitEvidence.kind) by them
+        String boot = bootId();
+        if (boot != null) {
+            p.setProperty("boot", boot);
+        }
+        p.setProperty("ppid", String.valueOf(zygotePid()));
         File tmp = new File(f.getPath() + ".tmp");
         try (FileOutputStream o = new FileOutputStream(tmp)) {
             p.store(o, "what the app was doing (AppExit)");
             // on the disk before the rename: a phone that restarts 20 s after a start otherwise finds no marker
             // (or a stale one), and then no "phone restarted" record, which is what arms RestartTrace
             o.flush();
-            o.getFD().sync();
+            if (sync) {
+                o.getFD().sync();
+            }
         } catch (IOException e) {
             return;
         }
         tmp.renameTo(f);
-        syncDir(f.getParentFile());
+        if (sync) {
+            syncDir(f.getParentFile());
+        }
+    }
+
+    /** The marker's keys of the last sign of life: the time, and the app's clock (SystemClock.uptimeMillis) then. */
+    private static final String ALIVE = "alive", ALIVE_UP = "alive.up";
+    private static long lastBeat;
+
+    private static void beat(Properties p) {
+        p.setProperty(ALIVE, String.valueOf(System.currentTimeMillis()));
+        p.setProperty(ALIVE_UP, String.valueOf(android.os.SystemClock.uptimeMillis()));
+    }
+
+    /**
+     * Called as often as the caller likes while a run goes on (HostedService's loop): every ExitEvidence.BEAT_MS the marker's
+     * "alive" is renewed, so that a record of the process's end can say how long before the new process the old one was last
+     * there. A small file and a rename, no sync, no wake lock of its own. Nothing when no run is marked.
+     */
+    static synchronized void heartbeat(Context c) {
+        long t = android.os.SystemClock.elapsedRealtime();
+        if (!ExitEvidence.beatDue(lastBeat, t) || !hasWhat()) {
+            return;
+        }
+        lastBeat = t;
+        beat(now);
+        save(c, false);
+    }
+
+    private static boolean hasWhat() {
+        for (String w : WHATS) {
+            if (now.containsKey(w)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static String boot;
+    private static boolean bootRead;
+    private static int zygote = -2;
+
+    /**
+     * The phone's start as the kernel numbers it (/proc/sys/kernel/random/boot_id: one id per boot); null where an app may not
+     * read it (the clock then says whether the phone restarted). Read once.
+     */
+    private static synchronized String bootId() {
+        if (!bootRead) {
+            bootRead = true;
+            try (BufferedReader r = new BufferedReader(new InputStreamReader(new FileInputStream("/proc/sys/kernel/random/boot_id"),
+                    StandardCharsets.US_ASCII))) {
+                String l = r.readLine();
+                boot = l == null || l.trim().isEmpty() ? null : l.trim();
+            } catch (IOException | RuntimeException e) {
+                boot = null;
+            }
+        }
+        return boot;
+    }
+
+    /** This process's parent: zygote, whose pid is new after a restart of Android's framework; -1 when it cannot be read. */
+    private static synchronized int zygotePid() {
+        if (zygote == -2) {
+            try {
+                zygote = android.system.Os.getppid();
+            } catch (RuntimeException | LinkageError e) {
+                zygote = -1;
+            }
+        }
+        return zygote;
     }
 
     /** The directory's entry (the rename) on the disk too; where that fails the marker is as durable as before. */
@@ -371,24 +468,22 @@ final class AppExit {
     // -- the end of the process before
 
     /** ApplicationExitInfo's facts (Android 11 and later). */
-    private static final class Exit {
+    static final class Exit {
         int pid, reason, status, importance;
         long time, pssKb, rssKb;
         String description;
         List<String> trace = new ArrayList<>();
     }
 
-    /** The main process's ends Android kept, newest first; none before Android 11. */
+    /**
+     * The main process's ends Android kept, newest first; none before Android 11. A failed question throws (ExitEvidence.lookup
+     * keeps what it threw: an empty list and a question that failed are told apart in the record).
+     */
     private static List<Exit> exits(Context c) {
         List<Exit> out = new ArrayList<>();
         if (Build.VERSION.SDK_INT >= 30) {
             ActivityManager am = c.getSystemService(ActivityManager.class);
-            List<android.app.ApplicationExitInfo> l;
-            try {
-                l = am.getHistoricalProcessExitReasons(c.getPackageName(), 0, 16);
-            } catch (RuntimeException e) {
-                return out;
-            }
+            List<android.app.ApplicationExitInfo> l = am.getHistoricalProcessExitReasons(c.getPackageName(), 0, 16);
             for (android.app.ApplicationExitInfo i : l) {
                 if (!c.getPackageName().equals(i.getProcessName())) {
                     continue;       // the GPU check's own process (GpuCheckService) says its end itself
@@ -432,7 +527,15 @@ final class AppExit {
         long seen = p.getLong("exits.seen", -1), newest = Math.max(0, seen);
         p.edit().remove("handled.pid").apply();
         int oldPid = old == null ? -1 : (int) number(old.getProperty("pid"), -1);
-        List<Exit> exits = exits(c);
+        // asked a second time after 2 s when Android has no entry for the marker's process yet (ExitEvidence.lookup)
+        ExitEvidence.Lookup look = ExitEvidence.lookup(() -> exits(c), oldPid, ms -> {
+            try {
+                Thread.sleep(ms);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        });
+        List<Exit> exits = look.exits;
         Exit forMarker = null;
         for (Exit x : exits) {
             if (x.pid == oldPid && forMarker == null) {
@@ -440,6 +543,7 @@ final class AppExit {
             }
             newest = Math.max(newest, x.time);
         }
+        String hostedLine = null;
         if (old != null && old.getProperty(HOSTED) != null) {
             // an iOS 27 run was cut with the process: Android's own reason, in the log and for the hosted report made later
             HostedExitLine.Facts f = null;
@@ -457,6 +561,7 @@ final class AppExit {
             String line = HostedExitLine.line(oldPid, Build.VERSION.SDK_INT, f, number(old.getProperty(HOSTED + ".since"), 0));
             AppLog.note(c, line);
             p.edit().putString(HOSTED_EXIT_KEY, line).apply();
+            hostedLine = line;
         }
         String activity = old == null ? null : activity(old);
         if (activity != null && oldPid != handled) {
@@ -467,18 +572,22 @@ final class AppExit {
             // a marker from before the phone's last start: it was switched off or restarted (or its battery ran
             // out) while something went on, which is not the app's end unless Android kept one for that process
             long bootMs = System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime();
-            boolean restarted = number(old.getProperty("saved"), Long.MAX_VALUE) < bootMs;
+            boolean clockRestarted = number(old.getProperty("saved"), Long.MAX_VALUE) < bootMs;
+            // with both boot ids the ids say it (a clock that jumped no longer makes a restart), else the clock
+            ExitEvidence.Extra extra = new ExitEvidence.Extra(look, hostedLine, clockRestarted, bootId(), zygotePid());
+            boolean restarted = ExitEvidence.kind(old.getProperty("boot"), extra.newBoot, (int) number(old.getProperty("ppid"), 0),
+                    extra.newZygote, clockRestarted) == ExitEvidence.Kind.PHONE_RESTARTED;
             if (updated) {
                 AppLog.note(c, "app exit: the app was updated while " + activity + ": no record");
             } else if (restarted && (forMarker == null || Build.VERSION.SDK_INT < 30)) {
                 AppLog.note(c, RestartTrace.restartLine(activity));
                 AppLog.sync(c);
             } else if (Build.VERSION.SDK_INT < 30) {
-                record(c, old, null, CrashText.EXIT_NOT_KEPT, logEnd);
+                record(c, old, null, CrashText.EXIT_NOT_KEPT, logEnd, extra);
             } else if (forMarker == null) {
-                record(c, old, null, CrashText.EXIT_UNKNOWN, logEnd);
+                record(c, old, null, CrashText.EXIT_UNKNOWN, logEnd, extra);
             } else if (CrashText.exitWeight(forMarker.reason, forMarker.description) >= 0) {
-                record(c, old, forMarker, forMarker.reason, logEnd);
+                record(c, old, forMarker, forMarker.reason, logEnd, extra);
             } else {
                 AppLog.note(c, "app exit: " + CrashText.exitName(forMarker.reason) + " (" + forMarker.description + ") while "
                         + activity + ": the user's, no record");
@@ -488,7 +597,7 @@ final class AppExit {
         if (seen >= 0) {
             for (Exit x : exits) {
                 if (x.time > seen && x.pid != oldPid && x.pid != handled && CrashText.exitWeight(x.reason, x.description) == 1) {
-                    record(c, null, x, x.reason, logEnd);
+                    record(c, null, x, x.reason, logEnd, null);
                 }
             }
         }
@@ -500,7 +609,7 @@ final class AppExit {
     }
 
     /** The record of the process before's end: @x Android's facts (null: none), @reason its reason (or EXIT_NOT_KEPT). */
-    private static void record(Context c, Properties old, Exit x, int reason, long logEnd) {
+    private static void record(Context c, Properties old, Exit x, int reason, long logEnd, ExitEvidence.Extra extra) {
         int status = x == null ? 0 : x.status;
         String desc = x == null ? null : x.description;
         String activity = old == null ? null : activity(old);
@@ -513,6 +622,11 @@ final class AppExit {
         h.put("crash", "yes");
         h.put("reason", CrashText.exitName(reason) + (x == null ? "" : ", status " + status + ", importance " + x.importance));
         h.put("ended", x == null ? "before " + date(System.currentTimeMillis()) : date(x.time));
+        if (extra != null) {
+            // how the process ended, what Android answered, when the old process was last there (ExitEvidence)
+            h.putAll(ExitEvidence.cells(old, extra, Build.VERSION.SDK_INT, x != null ? x.pid : (int) number(oldPidOf(old), -1),
+                    System.currentTimeMillis(), java.util.TimeZone.getDefault()));
+        }
         if (x != null) {
             h.put("memory at the end", "PSS " + x.pssKb / 1024 + " MB, RSS " + x.rssKb / 1024 + " MB (the app's own process; QEMU is apart)");
         }
@@ -536,7 +650,9 @@ final class AppExit {
             s.put("the helper VM's QEMU stderr", CrashReport.stderrEvidence(new File(d, "qemu-stderr.txt")));
         }
         if (old != null && old.getProperty(HOSTED) != null) {
-            s.put("xnuhost's log (out/xnuhost.log)", CrashReport.tail(new File(HostedRun.out(HostedRun.root(c)), HostedRun.LOG), 100));
+            // by content first (its start, the life line, the stop, the exit, the errors), then the newest lines: the end of a run
+            // that lived seconds is in the lines a plain tail of 34 cut
+            s.put("xnuhost's log (out/xnuhost.log)", CrashReport.hostedLog(new File(HostedRun.out(HostedRun.root(c)), HostedRun.LOG), 40));
         }
         if (old != null && old.getProperty(GUEST) != null) {
             File run = Guest.runDir(c);
@@ -544,7 +660,13 @@ final class AppExit {
             s.put("the guest's console (serial.txt)", CrashReport.tail(new File(run, "serial.txt"), 100));
         }
         long logAt = old == null ? -1 : logAt(old);
-        s.put("app log of that run", CrashReport.appLog(c, logAt, logEnd, 150));
+        List<String> appLines = CrashReport.appLog(c, logAt, logEnd, 150);
+        if (extra != null && extra.hostedLine != null) {
+            // written by this process after logEnd, so the log of that run does not have it
+            appLines = new ArrayList<>(appLines);
+            appLines.add("(at the next start) " + extra.hostedLine);
+        }
+        s.put("app log of that run", appLines);
         String id = CrashReport.write(c, CrashReport.APP, "exit-" + (x == null ? oldPidOf(old) : x.pid),
                 x == null ? System.currentTimeMillis() : x.time, h, s, "last-app-exit.txt", true);
         AppLog.note(c, "app exit: " + summary + (id == null ? "" : " (record " + id + ")"));

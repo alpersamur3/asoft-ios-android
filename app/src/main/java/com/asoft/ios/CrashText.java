@@ -1237,12 +1237,7 @@ final class CrashText {
                 if (level >= 2 && !ls.isEmpty()) {
                     int keep = (int) Math.max(1, Math.ceil(ls.size() * Math.pow(0.7, level - 1)));
                     if (keep < ls.size()) {
-                        List<String> kept = new ArrayList<>(keep + 1);
-                        for (String l : ls.subList(0, ls.size() - keep)) {
-                            if (l.contains(FATAL)) {
-                                kept.add(l);
-                            }
-                        }
+                        List<String> kept = packKept(ls.subList(0, ls.size() - keep));
                         kept.addAll(ls.subList(ls.size() - keep, ls.size()));
                         notes.add(k.summary + ": all but its newest " + keep + " of " + ls.size() + " lines");
                         ls = kept;
@@ -1258,6 +1253,62 @@ final class CrashText {
             return new ReportPack.Built<>(String.join("\n", wrapped), wrapped);
         });
         return new Packed(f.value, f.notes);
+    }
+
+    /** At most this many of xnuhost's marker lines and of its error lines stay of what a packed block cuts. */
+    static final int PACK_MARKERS = 8, PACK_ERRORS = 6, HEAD_LINE = 160;
+
+    /**
+     * The lines of @cut (the old end of a log that a packed block leaves out) that stay: a reims fatal line always; of xnuhost's
+     * log (HostedCrash.packKey) the first PACK_MARKERS marker lines and the newest PACK_ERRORS error lines, each cut to HEAD_LINE
+     * characters (the "placed:" line is 900 with the boot arguments), in their order. A QEMU guest's log has none of those.
+     */
+    static List<String> packKept(List<String> cut) {
+        int n = cut.size();
+        boolean[] keep = new boolean[n];
+        int markers = 0, errors = 0;
+        for (int i = 0; i < n; i++) {
+            String l = cut.get(i);
+            if (l.contains(FATAL)) {
+                keep[i] = true;
+            } else if (markers < PACK_MARKERS && HostedCrash.marker(l)) {
+                keep[i] = true;
+                markers++;
+            }
+        }
+        for (int i = n - 1; i >= 0 && errors < PACK_ERRORS; i--) {
+            String l = cut.get(i);
+            if (!keep[i] && !HostedCrash.marker(l) && HostedCrash.packKey(l)) {
+                keep[i] = true;
+                errors++;
+            }
+        }
+        List<String> out = new ArrayList<>();
+        for (int i = 0; i < n; i++) {
+            if (keep[i]) {
+                String l = cut.get(i);
+                out.add(l.contains(FATAL) || l.length() <= HEAD_LINE ? l : l.substring(0, HEAD_LINE - 1) + "…");
+            }
+        }
+        return out;
+    }
+
+    /**
+     * evidence()'s lines with the ones above the tail's heading cut to HEAD_LINE characters (an xnuhost marker such as "placed:"
+     * carries the boot arguments); the tail itself is left as it is.
+     */
+    static List<String> cutHead(List<String> evidence) {
+        List<String> out = new ArrayList<>(evidence.size());
+        boolean head = true;
+        for (String l : evidence) {
+            if (l.startsWith(TAIL_MARK)) {
+                head = false;
+                out.add(l);
+            } else {
+                out.add(head && l.length() > HEAD_LINE && !l.startsWith("--- ") ? l.substring(0, HEAD_LINE - 1) + "…" : l);
+            }
+        }
+        return out;
     }
 
     /** What one line adds to the issue's link. */

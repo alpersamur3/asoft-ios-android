@@ -1060,4 +1060,116 @@ public class CrashTextTest {
         assertTrue(CrashText.PACKED_SUMMARY.contains("asoft-log-1"));
         assertEquals(null, CrashText.packLogs(Arrays.asList(new CrashText.Block("a", new ArrayList<String>(), 1)), 100));
     }
+
+    // -- the xnuhost log of an app-exit record: lines picked by content, then the newest
+
+    /** A run that lived seconds: 69 lines, as the S22 Ultra reports had them (the engine's start first, the stop near the end). */
+    private static List<String> shortRunLog() {
+        List<String> l = new ArrayList<>();
+        l.add("[ 7094.980] xnuhost I xnuhost: session ABI 1, mode overlay, pid 20114");
+        l.add("[ 7094.981] xnuhost I life line: the app's process is gone: shutting the guest down (storage synced), at the latest after 20 s the process ends");
+        for (int i = 0; i < 28; i++) {
+            l.add("[ 7095." + (100 + i) + "] xnuhost I ram: setup line " + i);
+        }
+        l.add("[ 7095.200] xnuhost E data: a made-up error line");
+        for (int i = 0; i < 20; i++) {
+            l.add("[ 7095." + (210 + i) + "] xnuhost I trust caches: line " + i);
+        }
+        StringBuilder args = new StringBuilder();
+        for (int i = 0; i < 60; i++) {
+            args.append(" boot-arg").append(i).append("=1");
+        }
+        l.add("[ 7095.338] xnuhost I placed: entry 0x2003dd0488, boot_args 0x2005960000, boot-args \"" + args + "\"");
+        l.add("[ 7095.343] xnuhost I stopping: the app's process is gone (life line) (reason 0, code 0)");
+        for (int i = 0; i < 15; i++) {
+            l.add("[ 7095.35" + i % 10 + "] xnuhost I cpu" + i + ": never started");
+        }
+        l.add("[ 7095.408] xnuhost I exit 0");
+        assertEquals(69, l.size());
+        return l;
+    }
+
+    @Test
+    public void aPackedBlockKeepsTheEnginesMarkersAndErrorsOfTheLinesItCuts() {
+        List<String> log = shortRunLog();
+        List<String> kept = CrashText.packKept(log.subList(0, 35));
+        assertEquals(3, kept.size());
+        assertTrue(kept.get(0), kept.get(0).contains("session ABI"));
+        assertTrue(kept.get(1), kept.get(1).contains("life line:"));
+        assertTrue(kept.get(2), kept.get(2).contains("xnuhost E data"));
+        // the long "placed:" line stays, cut
+        List<String> all = CrashText.packKept(log);
+        String placed = null;
+        for (String k : all) {
+            if (k.contains("placed:")) {
+                placed = k;
+            }
+        }
+        assertTrue(placed, placed != null && placed.length() == CrashText.HEAD_LINE && placed.endsWith("…"));
+        // order as in the log, and no line of a QEMU guest's kind is picked
+        assertTrue(CrashText.packKept(Arrays.asList("reims[info] a line", "qemu: another")).isEmpty());
+        assertEquals(Arrays.asList("reims-vgpu: fatal: x"), CrashText.packKept(Arrays.asList("a", "reims-vgpu: fatal: x", "b")));
+    }
+
+    @Test
+    public void theCapsHoldWhenTheLogIsFullOfThem() {
+        List<String> flood = new ArrayList<>();
+        for (int i = 0; i < 40; i++) {
+            flood.add("[ 1.00" + i + "] xnuhost I xnuhost: session ABI " + i);
+            flood.add("[ 2.00" + i + "] xnuhost E drm2kgsl: error " + i);
+        }
+        List<String> kept = CrashText.packKept(flood);
+        assertEquals(CrashText.PACK_MARKERS + CrashText.PACK_ERRORS, kept.size());
+        assertTrue(kept.get(kept.size() - 1), kept.get(kept.size() - 1).contains("error 39"));
+    }
+
+    @Test
+    public void thePackedBlockOfAShortRunHasTheStartAndTheLifeLineLineWithTheNewest() {
+        List<String> log = shortRunLog();
+        List<CrashText.Block> blocks = CrashText.hostedBlocks(log, Collections.<String>emptyList());
+        CrashText.Packed p = CrashText.packLogs(blocks, 700);
+        assertTrue(p != null);
+        List<String> u = p.unpacked();
+        String all = String.join("\n", u);
+        assertTrue(all, all.contains("session ABI 1"));
+        assertTrue(all, all.contains("life line: the app's process is gone"));
+        assertTrue(all, all.contains("xnuhost I exit 0"));
+        assertTrue(all, all.contains("stopping: the app's process is gone (life line)"));
+        assertFalse(all, all.contains("setup line 3"));
+    }
+
+    @Test
+    public void headLinesAreCutAndTheTailIsNot() {
+        String longLine = "[ 1.0] xnuhost I placed: " + "x".repeat(400);
+        List<String> ev = Arrays.asList("--- xnuhost key lines before the last 40 lines ---", longLine, "--- the last 2 lines ---", longLine, "b");
+        List<String> cut = CrashText.cutHead(ev);
+        assertEquals(CrashText.HEAD_LINE, cut.get(1).length());
+        assertEquals(ev.get(0), cut.get(0));
+        assertEquals(longLine, cut.get(3));
+    }
+
+    @Test
+    public void theNewCellsStayInsideTheLinkAndCostFewCharacters() {
+        List<String> log = shortRunLog();
+        List<String> app = Arrays.asList("12-11 03:18:01 hosted: child process limit: MONITOR_OFF (off)",
+                "12-11 03:18:01 hosted: start: --session-abi 1 --mode overlay | app clock 7095.1 s",
+                "(at the next start) app exit during an iOS 27 run: pid 4821 (Android kept no exit reason for it)");
+        LinkedHashMap<String, String> facts = phoneFacts();
+        String plain = CrashText.fitBodyPacked(REPO, TITLE_552, facts, "The app was closed", "Android did not say why",
+                CrashText.hostedBlocks(log, app), ReportPack.MAX_SIGN_IN);
+        LinkedHashMap<String, String> more = new LinkedHashMap<>(facts);
+        more.put("Process end", "Android's framework restarted, the phone did not (boot id: same; zygote pid: 600 -> 4410)");
+        more.put("Exit info", "0 entries, none for pid 4821, asked twice, 2 s apart");
+        more.put("Last sign of life", "4 s after the run began (app clock 7098.4 s, the clock of xnuhost's log), 52 s before this process started");
+        String with = CrashText.fitBodyPacked(REPO, TITLE_552, more, "The app was closed", "Android did not say why",
+                CrashText.hostedBlocks(log, app), ReportPack.MAX_SIGN_IN);
+        assertTrue(signIn(with) + " > " + ReportPack.MAX_SIGN_IN, signIn(with) <= ReportPack.MAX_SIGN_IN);
+        // the cells themselves, as the link carries them (a table row each), a few hundred characters
+        String cells = CrashText.issueUrl(REPO, TITLE_552, text(CrashText.body(more, "w", "c", Collections.<CrashText.Block>emptyList(), false)))
+                + "";
+        String none = CrashText.issueUrl(REPO, TITLE_552, text(CrashText.body(facts, "w", "c", Collections.<CrashText.Block>emptyList(), false)));
+        int cost = ReportPack.signInLength(cells) - ReportPack.signInLength(none);
+        assertTrue("the three cells cost " + cost, cost > 0 && cost < 900);
+        assertTrue(with, with.contains("Process end"));
+    }
 }
