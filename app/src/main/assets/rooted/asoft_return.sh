@@ -1867,6 +1867,20 @@ give_back_store() {
     say "the Data store folder cannot be found (bin/app.path or the folder is missing); the store stays owed to the app"
     return 0
   fi
+  # the .ipa installer's lines of this session (the app's Ipa27 takes them): made here, root's, then moved into the app's
+  # data/ipa under a name of this return, so that nothing of the app's is read or written through
+  if [ -d "$DATA/ipa" ] && [ ! -L "$DATA/ipa" ] && [ -f "$SESS/xnuhost.log" ]; then
+    gb_e=$CTL/ipa.events
+    grep -a -F 'asoft-ipa: @ ' "$SESS/xnuhost.log" 2> /dev/null | tail -n 4000 > "$gb_e" 2> /dev/null
+    if [ -s "$gb_e" ]; then
+      if a_run mv -f "$gb_e" "$DATA_L/ipa/rooted.events.$(now)"; then
+        say "the .ipa installer's lines of this session went to data/ipa"
+      else
+        say "the .ipa installer's lines could not be moved to data/ipa (not fatal)"
+      fi
+    fi
+    rm -f "$gb_e"
+  fi
   gb_ok=1
   a_run chown -R -h "$gb_u:$gb_g" "$DATA_L" || { gb_ok=0; say "chown of the Data store failed (not fatal)"; }
   a_run chcon -R -h "$gb_c" "$DATA_L" || { gb_ok=0; say "chcon of the Data store failed (not fatal)"; }

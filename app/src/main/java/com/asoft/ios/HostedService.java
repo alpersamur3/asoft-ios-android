@@ -42,7 +42,7 @@ import java.util.Locale;
  */
 public class HostedService extends Service {
     private static final String CHANNEL = "hosted";
-    private static final int NOTIFICATION = 3, NOTIFICATION_END = 4;
+    private static final int NOTIFICATION = 3, NOTIFICATION_END = 4, NOTIFICATION_IPA = 5, NOTIFICATION_IPA_DONE = 6;
     static final String ACTION_STOP = "stop";
     /** A start asked for from the warning on the limit's screen (a phone where the child process limit cannot be lifted). */
     static final String EXTRA_WARNED = "warned";
@@ -247,6 +247,79 @@ public class HostedService extends Service {
         startForeground(NOTIFICATION, n.build(), ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
     }
 
+    /** The installer's new lines: the queue keeps each end, the notification and a toast say what happens (Ipa27). */
+    private void followIpa(File root, Ipa27.Follower log) {
+        boolean changed = false;
+        for (String line : log.poll()) {
+            Ipa27.Event e = Ipa27.event(line);
+            if (e == null) {
+                continue;
+            }
+            changed = true;
+            String said = Ipa27.apply(Ipa27.dir(root), e);
+            if (said != null) {
+                note("ipa: " + said);
+                ui.post(() -> Toast.makeText(this, said, Toast.LENGTH_LONG).show());
+                if (e.ends()) {
+                    ipaDone(said, "installed".equals(e.word) || e.rest.startsWith("installed"));
+                }
+            }
+        }
+        if (changed) {
+            ipaProgress();
+        }
+    }
+
+    private String ipaShown = "";
+
+    /** The notification of the install that runs: its app, its step and a bar; gone when none runs. */
+    private void ipaProgress() {
+        Quiet.run(this, "ipa notification", () -> {
+            NotificationManager nm = getSystemService(NotificationManager.class);
+            Ipa27.Live l = Ipa27.LIVE;
+            if (!l.busy || l.id.isEmpty()) {
+                if (!ipaShown.isEmpty()) {
+                    nm.cancel(NOTIFICATION_IPA);
+                    ipaShown = "";
+                }
+                return;
+            }
+            String text = l.text + (l.pct >= 0 ? " (" + l.pct + " %)" : "");
+            if (text.equals(ipaShown)) {
+                return;
+            }
+            ipaShown = text;
+            nm.createNotificationChannel(new NotificationChannel(CHANNEL, "iOS 27", NotificationManager.IMPORTANCE_LOW));
+            PendingIntent open = PendingIntent.getActivity(this, 3, new Intent(this, Ipa27Activity.class), PendingIntent.FLAG_IMMUTABLE);
+            nm.notify(NOTIFICATION_IPA, new Notification.Builder(this, CHANNEL)
+                    .setSmallIcon(android.R.drawable.stat_sys_download)
+                    .setContentTitle("Installing " + l.name + " in iOS 27")
+                    .setContentText(text)
+                    .setProgress(100, Math.max(0, l.pct), l.pct < 0)
+                    .setOnlyAlertOnce(true)
+                    .setOngoing(true)
+                    .setContentIntent(open)
+                    .build());
+        });
+    }
+
+    /** An install's end, as a notification that stays until it is read. */
+    private void ipaDone(String text, boolean ok) {
+        Quiet.run(this, "ipa notification", () -> {
+            NotificationManager nm = getSystemService(NotificationManager.class);
+            nm.createNotificationChannel(new NotificationChannel(CHANNEL, "iOS 27", NotificationManager.IMPORTANCE_LOW));
+            PendingIntent open = PendingIntent.getActivity(this, 4, new Intent(this, Ipa27Activity.class), PendingIntent.FLAG_IMMUTABLE);
+            nm.notify(NOTIFICATION_IPA_DONE, new Notification.Builder(this, CHANNEL)
+                    .setSmallIcon(ok ? android.R.drawable.stat_sys_download_done : android.R.drawable.stat_notify_error)
+                    .setContentTitle(ok ? "App installed in iOS 27" : "App not installed in iOS 27")
+                    .setContentText(text)
+                    .setStyle(new Notification.BigTextStyle().bigText(text))
+                    .setContentIntent(open)
+                    .setAutoCancel(true)
+                    .build());
+        });
+    }
+
     /**
      * A run the room watch turned off leaves a notification that stays: the service's own goes with the run, a toast is two
      * lines, and the user may be in another app when it happens.
@@ -409,6 +482,12 @@ public class HostedService extends Service {
             // the overlay mode's network: the host's nameservers for xnuhost's wifi=user (HostedNet)
             sets.addAll(HostedNet.sets(this));
             note(HostedNet.startNote(sets));
+            // the apps of .ipa files (Ipa27): the kernel's side files with the installer, the inbox while an app waits
+            sets.addAll(Ipa27.startSets(root, () -> {
+                try (java.io.InputStream in = getAssets().open(Ipa27.ADDON_ASSET)) {
+                    return Io.readAll(in);
+                }
+            }, this::note));
             List<String> cmd = HostedRun.command(HostedRun.engineFile(this).getPath(), HostedRun.image(root),
                     HostedRun.data(root), HostedRun.session(root), ramMiB, sets);
             note(HostedRun.audioNote(HostedRun.engineFile(this), HostedRun.runtimeJson(this)));
@@ -455,8 +534,12 @@ public class HostedService extends Service {
         // the room watch: xnuhost's Data store only grows, and a disk that cannot grow breaks the guest's data
         HostedData.Watch watch = new HostedData.Watch();
         long nextWatch = t0, outOfRoom = -1;
+        // the .ipa installer's lines, as the guest's console writes them into xnuhost.log (Ipa27)
+        Ipa27.Follower ipaLog = new Ipa27.Follower(new File(HostedRun.out(root), HostedRun.LOG));
+        Ipa27.LIVE.reset();
         while (Render.alive(pid)) {
             AppExit.heartbeat(this);           // every 5 s: when the app's process goes, the record says how long before it was last here
+            followIpa(root, ipaLog);
             if (!sawReady && ready.exists()) {
                 sawReady = true;
                 if (STARTING.equals(state)) {
@@ -514,6 +597,13 @@ public class HostedService extends Service {
         }
         int status = Render.endStatus(pid);
         boolean asked = STOPPING.equals(state);
+        followIpa(root, ipaLog);
+        if (Ipa27.LIVE.busy) {
+            // cut in the middle: what did not end waits for the next start (the guest marks only what ended)
+            note("ipa: the run ended during an install; " + Ipa27.LIVE.name + " waits for the next start");
+        }
+        Ipa27.LIVE.reset();
+        Quiet.run(this, "ipa notification", () -> getSystemService(NotificationManager.class).cancel(NOTIFICATION_IPA));
         // a SIGKILL nobody here asked for: Android cut the child processes, or the phone ran short of memory (HostedPhantom.killText)
         boolean killed = HostedRun.signalOf(status) == 9 && !asked;
         HostedPhantom.State atStart = limitState;
@@ -584,6 +674,8 @@ public class HostedService extends Service {
     private void finishRun() {
         childPid = 0;
         AppExit.end(this, AppExit.HOSTED);
+        // the .ipa inbox is no disk of a run any more (a start that failed after its sets were made included)
+        Ipa27.runEnded(Ipa27.dir(HostedRun.root(this)));
         HostedOverlay stopping;
         synchronized (LOCK) {
             runThread = false;

@@ -143,6 +143,13 @@
         <!-- iOS 27's display, from its card's menu (HostedDisplay): the screen iOS is drawn for, the size of its interface
              and the quality, for the next start. adjustResize keeps what the next start draws above the keyboard while a
              size is typed. Exported in the debug build only: adb starts it in tests. -->
+        <!-- apps from .ipa files for iOS 27 (Ipa27): the picker, the copy and signing, each app's install state; opened
+             from iOS 27's menu and from the install notifications. Exported in the debug build only: adb opens it in tests. -->
+        <activity
+            android:name=".Ipa27Activity"
+            android:exported="${testExported}"
+            android:screenOrientation="portrait" />
+
         <activity
             android:name=".HostedDisplayActivity"
             android:exported="${testExported}"

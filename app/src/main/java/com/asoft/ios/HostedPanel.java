@@ -261,6 +261,11 @@ final class HostedPanel extends LinearLayout {
             // the phone's checks (the engine's self-check runs once and is kept) and the limit's switch: not on the UI thread
             HostedGate.Verdict gate = HostedDevice.check(activity);
             HostedPhantom.State ls = HostedPhantomAccess.state(activity, false);
+            // what the last rooted session's .ipa installer said (Ipa27): taken into the list once, and told once
+            String ipaSaid = HostedService.running() ? "" : Ipa27.absorbRooted(Ipa27.dir(root), s -> AppLog.note(activity, s));
+            if (!ipaSaid.isEmpty()) {
+                activity.runOnUiThread(() -> Toast.makeText(activity, ipaSaid, Toast.LENGTH_LONG).show());
+            }
             // the store's blocks are a stat of one file, the free room one statfs
             long data = HostedData.bytes(dataDir, SIZER);
             boolean there = HostedData.exists(dataDir);
@@ -944,6 +949,10 @@ final class HostedPanel extends LinearLayout {
         if (StartChoice.offersRam(kept)) {
             m.getMenu().add(0, 12, 0, HostedPrefs.ramMenu(HostedPrefs.ramMiB(activity)));
         }
+        // apps from .ipa files: picked here, installed by iOS 27 at its next start (Ipa27)
+        if (setThere && !setupRuns()) {
+            m.getMenu().add(0, 13, 0, Ipa27Activity.MENU_ITEM);
+        }
         // the works report, whenever a good run of this app version is kept: the quiet line has stricter rules
         if (WorksOffer.menuEntry(WorksReport.run(activity, WorksReport.guestKey(HostedService.OS)), WorksReport.version(activity))) {
             m.getMenu().add(0, 10, 0, WorksOffer.MENU_ITEM);
@@ -966,6 +975,7 @@ final class HostedPanel extends LinearLayout {
                 case 10: WorksReport.show(activity, HostedService.OS, this::showWorks); break;
                 case 11: askRemoveSet(); break;
                 case 12: chooseRam(); break;
+                case 13: activity.startActivity(new Intent(activity, Ipa27Activity.class)); break;
                 default: askErase();
             }
             return true;
@@ -1115,6 +1125,7 @@ final class HostedPanel extends LinearLayout {
                     AppLog.note(activity, "hosted: Data store erased, " + HostedData.size(freed) + " freed");
                     // the device's picture was of that iPhone
                     HostedThumb.file(HostedRun.root(activity)).delete();
+                    Ipa27.erased(Ipa27.dir(HostedRun.root(activity)));
                     result = "iOS 27's iPhone is erased: " + HostedData.size(freed) + " free again";
                 } catch (IOException e) {
                     AppLog.note(activity, "hosted: Data store erase failed: " + e.getMessage());

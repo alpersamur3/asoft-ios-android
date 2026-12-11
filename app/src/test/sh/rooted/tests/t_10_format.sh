@@ -82,6 +82,22 @@ test_T03t() {
 }
 reg T-03t tr_sets_have_no_octal_ranges
 
+# R-1.6.23: Android's regex (bionic, toybox's and busybox's grep, sed and awk on the phone) refuses a repetition count
+# above 255 ("invalid repetition count(s)"), where glibc's takes it: an app's line was left out on the S25 that way
+_rep_over() { grep -onE '(^|[^$])\{[0-9]+(,[0-9]*)?\}' "$1" | awk -F'[{},]' '{ for (i = 2; i <= NF; i++) if ($i + 0 > 255) { print; break } }'; }
+test_T03r() {
+  for _f in $(script_files) "$SCRIPTS/asoft_launcher.sh.in"; do
+    [ -f "$_f" ] || continue
+    _l=$(_rep_over "$_f")
+    [ -z "$_l" ] || fail "$_f gives a regex a repetition count above 255:${EOL}$_l"
+  done
+  printf '%s\n' "  grep -E '^[0-9a-f]{40} app/[A-Za-z0-9.-]{1,200}/[ -~]{1,400}\$' x" > "$TW/rep.bad"
+  [ -n "$(_rep_over "$TW/rep.bad")" ] || fail "the lint does not see {1,400}"
+  printf '%s\n' "  grep -E '^[0-9a-f]{40} [a-z]{1,255}\$' x" '  echo "${10}" ${x}' > "$TW/rep.good"
+  [ -z "$(_rep_over "$TW/rep.good")" ] || fail "the lint refuses counts of 255 and below"
+}
+reg T-03r regex_counts_fit_android portable
+
 test_T04() {
   for _f in $(script_files); do
     _l=$(lint_forbidden "$_f")

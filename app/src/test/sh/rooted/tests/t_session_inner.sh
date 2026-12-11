@@ -442,3 +442,95 @@ test_T125() {
   assert_contains "$OUT" "ram-floor.dev is for development builds only; it is not used"
 }
 reg T-125 inner_dev_ram_floor
+
+# T-126: the apps of .ipa files (ipa_prepare, the app's Ipa27). data/ipa of the app's holds the installer's add-on part
+# (ipa-part.addon here: the app's asset, whose SHA-256 the script pins), the apps' trust lines and, while an app waits, the
+# inbox. The session folder gets a kernel link with the set's add-on + the part and the set's list + the installer's line +
+# the good app lines; the engine takes the link and, with an inbox, the set's disks then the inbox.
+_ipa_le32() {
+  printf "\\$(printf %03o $(($1 & 255)))\\$(printf %03o $((($1 >> 8) & 255)))\\$(printf %03o $((($1 >> 16) & 255)))\\$(printf %03o $((($1 >> 24) & 255)))"
+}
+_ipa_phone() {
+  inner_phone
+  printf 'a fake kernel\n' > "$IMG/kernel.kc"
+  # the set's add-on: one entry (name "a/b", 8 packed bytes): 24 + 24 + 8 + 8 = 64 bytes
+  { printf NGPUADD2; _ipa_le32 1; _ipa_le32 0; _ipa_le32 64; _ipa_le32 0
+    _ipa_le32 4; _ipa_le32 420; _ipa_le32 1; _ipa_le32 0; _ipa_le32 8; _ipa_le32 0
+    printf 'a/b\000\000\000\000\000'; printf '\000\000\000\000\000\000\000\000'; } > "$IMG/kernel.kc.gpuaddon"
+  printf '%s a/b\n' 1111111111111111111111111111111111111111 > "$IMG/kernel.kc.gpuaddon.cdhashes"
+  chmod 600 "$IMG/kernel.kc" "$IMG/kernel.kc.gpuaddon" "$IMG/kernel.kc.gpuaddon.cdhashes"
+  ph_image_sums
+  mkdir -p "$DATA/ipa"
+  cp "$TESTS/ipa-part.addon" "$DATA/ipa/installer.addon"
+  { printf '%s app/com.x.y/Game Name\n' 2222222222222222222222222222222222222222
+    printf '%s app/com.x.y/../../etc\n' 3333333333333333333333333333333333333333
+    printf 'zz app/com.x.y/bad\n'
+    printf '%s other/thing\n' 4444444444444444444444444444444444444444
+    printf '%s app/com.x.y/%0700d\n' 5555555555555555555555555555555555555555 0; } > "$DATA/ipa/rooted.cdhashes"
+}
+test_T126() {
+  # the part is the one the script pins
+  _h=$(sha256sum "$TESTS/ipa-part.addon")
+  assert_grep "$SCRIPTS/asoft_session.sh" "^IPA_ADDON_SHA=${_h%% *}\$"
+  _ipa_phone
+  printf 'inbox\n' > "$DATA/ipa/inbox.img"
+  run_inner
+  assert_rc 0
+  assert_trace_order "--set ram-host-floor=4960M --set kernel=/data/session/ipa/kernel.kc --set disk=/data/image/os.img --set data-store=/data/data/data.img --set disk=/data/data/ipa/inbox.img ENV "
+  assert_eq /data/image/kernel.kc "$(readlink "$STAGE/session/ipa/kernel.kc")"
+  _a=$STAGE/session/ipa/kernel.kc.gpuaddon
+  _n=$((64 + $(stat -c %s "$TESTS/ipa-part.addon") - 24))
+  assert_eq "$_n" "$(stat -c %s "$_a")"
+  assert_eq NGPUADD2 "$(head -c 8 "$_a")"
+  assert_eq 4 "$(od -An -tu4 -j 8 -N4 "$_a" | tr -d ' ')"
+  assert_eq "$_n" "$(od -An -tu4 -j 16 -N4 "$_a" | tr -d ' ')"
+  # the set's entry first, then the part's three, byte for byte
+  assert_eq "$(tail -c +25 "$IMG/kernel.kc.gpuaddon" | od -An -tx1)" "$(head -c 64 "$_a" | tail -c +25 | od -An -tx1)"
+  assert_eq "$(tail -c +25 "$TESTS/ipa-part.addon" | od -An -tx1 | tr -d ' \n')" "$(tail -c +65 "$_a" | od -An -tx1 | tr -d ' \n')"
+  _l=$STAGE/session/ipa/kernel.kc.gpuaddon.cdhashes
+  assert_eq "1111111111111111111111111111111111111111 a/b
+c077fd288395024bb9a8c40c94abf364e183f87f oneios/sapd/asoft-ipa
+2222222222222222222222222222222222222222 app/com.x.y/Game Name" "$(cat "$_l")"
+  assert_contains "$OUT" "1 app line(s), and the inbox as its last disk"
+  # no inbox: the link only (installed apps keep their trust)
+  _ipa_phone
+  run_inner
+  assert_rc 0
+  assert_trace_order "--set ram-host-floor=4960M --set kernel=/data/session/ipa/kernel.kc ENV "
+  assert_no_trace 'ipa/inbox.img'
+  # a seed in the set: the store with it, then the seed itself, then the inbox
+  _ipa_phone
+  printf 'seed\n' > "$IMG/data.seed"
+  chmod 600 "$IMG/data.seed"
+  ph_image_sums
+  printf 'inbox\n' > "$DATA/ipa/inbox.img"
+  run_inner
+  assert_rc 0
+  assert_trace_order "--set kernel=/data/session/ipa/kernel.kc --set disk=/data/image/os.img --set data-store=/data/data/data.img,/data/image/data.seed --set disk=/data/image/data.seed --set disk=/data/data/ipa/inbox.img ENV "
+  # a part that is not this build's: nothing of the apps, the guest starts all the same
+  _ipa_phone
+  printf 'x' >> "$DATA/ipa/installer.addon"
+  printf 'inbox\n' > "$DATA/ipa/inbox.img"
+  run_inner
+  assert_rc 0
+  assert_no_trace 'kernel=/data/session'
+  assert_contains "$OUT" "is not this build's"
+  assert_trace_count '^EXEC ' 1
+  # the part as a link: refused the same way
+  _ipa_phone
+  mv "$DATA/ipa/installer.addon" "$TW/part"
+  ln -s "$TW/part" "$DATA/ipa/installer.addon"
+  run_inner
+  assert_rc 0
+  assert_no_trace 'kernel=/data/session'
+  assert_contains "$OUT" "no installer add-on"
+  # the set without an add-on: left out
+  _ipa_phone
+  rm -f "$IMG/kernel.kc.gpuaddon"
+  ph_image_sums
+  run_inner
+  assert_rc 0
+  assert_no_trace 'kernel=/data/session'
+  assert_contains "$OUT" "has no kernel.kc.gpuaddon"
+}
+reg T-126 inner_ipa_apps

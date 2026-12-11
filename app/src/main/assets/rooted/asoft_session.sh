@@ -2252,6 +2252,99 @@ recheck_set() {
   say "view re-check: runtime, image and Data store as the preflight found them (image hashes not recomputed)"
 }
 
+# ipa_prepare: the apps of .ipa files (the app's Ipa27). Nothing at all when the Data store's folder has no ipa/ of the
+# app's. Else the session folder gets ipa/kernel.kc, a link to the set's kernel as the view shows it, with the two side
+# files the engine reads beside a kernel: the set's add-on with the installer's three entries after its own (the part's
+# bytes pinned by IPA_ADDON_SHA, the set's add-on checked by the preflight's hashes), and the set's list with the
+# installer's line and the apps' lines (each one checked: 40 hex digits, app/BUNDLE/PATH, printable, no /../, at most 646
+# bytes; the phone's regex takes no repetition count above 255, R-1.6.23). While an
+# app waits (ipa/inbox.img, the app's), the inbox goes in as the last disk, after the set's disks in the engine's own
+# order (a disk= replaces its whole list). IPA_SET gets the --set words; any doubt leaves all of them out, and iOS starts
+# as it would without the apps. Every file the engine reads here is root's: the app's files are copied in first.
+IPA_ADDON_SHA=41b93f53561556da7c25e8e86ba8fd33fe11d8ca39907cef8de810121d7988b1
+IPA_CDHASH=c077fd288395024bb9a8c40c94abf364e183f87f
+ipa_le32() {
+  printf "\\$(printf %03o $(($1 & 255)))\\$(printf %03o $((($1 >> 8) & 255)))\\$(printf %03o $((($1 >> 16) & 255)))\\$(printf %03o $((($1 >> 24) & 255)))"
+}
+ipa_u32() {
+  od -An -tu4 -j "$2" -N4 "$1" 2> /dev/null | tr -d ' \n'
+}
+ipa_prepare() {
+  IPA_SET=
+  ip_d=$DATA/ipa
+  { [ -d "$ip_d" ] && [ ! -L "$ip_d" ]; } || return 0
+  is_apps "$ip_d" || { say "ipa: data/ipa is not the app's; the .ipa apps are left out"; return 0; }
+  ip_o=$SESS/ipa
+  rm -rf "$ip_o" 2> /dev/null
+  mkdir -p "$ip_o" 2> /dev/null || { say "ipa: session/ipa cannot be made; the .ipa apps are left out"; return 0; }
+  ip_a=$IMG/kernel.kc.gpuaddon
+  ip_l=$IMG/kernel.kc.gpuaddon.cdhashes
+  for ip_f in "$IMG/kernel.kc" "$ip_a" "$ip_l"; do
+    { [ -f "$ip_f" ] && [ ! -L "$ip_f" ]; } || { say "ipa: the set has no ${ip_f##*/}; the .ipa apps are left out"; return 0; }
+  done
+  ip_p=$ip_d/installer.addon
+  { [ -f "$ip_p" ] && [ ! -L "$ip_p" ] && is_apps "$ip_p"; } || { say "ipa: data/ipa has no installer add-on; the .ipa apps are left out"; return 0; }
+  cp "$ip_p" "$ip_o/part" 2> /dev/null || { say "ipa: the installer add-on cannot be copied; the .ipa apps are left out"; return 0; }
+  ip_h=$(sha256sum "$ip_o/part" 2> /dev/null)
+  ip_h=${ip_h%% *}
+  [ "$ip_h" = "$IPA_ADDON_SHA" ] || { say "ipa: data/ipa/installer.addon is not this build's ($ip_h); the .ipa apps are left out"; return 0; }
+  # the two add-ons: magic, u32 count, u32 0, u64 total (the file's size)
+  ip_n=$(ipa_u32 "$ip_a" 8)
+  ip_t=$(ipa_u32 "$ip_a" 16)
+  ip_th=$(ipa_u32 "$ip_a" 20)
+  ip_s=$(stat -c %s "$ip_a" 2> /dev/null)
+  ip_pn=$(ipa_u32 "$ip_o/part" 8)
+  ip_ps=$(stat -c %s "$ip_o/part" 2> /dev/null)
+  case "$ip_n.$ip_t.$ip_th.$ip_s.$ip_pn.$ip_ps" in
+    *[!0-9.]*|.*|*..*|*.) say "ipa: the set's add-on cannot be read; the .ipa apps are left out"; return 0 ;;
+  esac
+  if [ "$(head -c 8 "$ip_a")" != NGPUADD2 ] || [ "$ip_th" != 0 ] || [ "$ip_t" != "$ip_s" ] || [ "$ip_n" -lt 1 ] || [ "$ip_n" -gt 4000 ] \
+    || [ "$ip_pn" != 3 ] || [ "$ip_s" -gt 67108864 ]; then
+    say "ipa: the set's add-on is not one the engine reads (count $ip_n, total $ip_t of $ip_s bytes); the .ipa apps are left out"
+    return 0
+  fi
+  ip_nn=$((ip_n + ip_pn))
+  ip_tt=$((ip_s + ip_ps - 24))
+  { printf NGPUADD2; ipa_le32 "$ip_nn"; ipa_le32 0; ipa_le32 "$ip_tt"; ipa_le32 0
+    tail -c +25 "$ip_a"; tail -c +25 "$ip_o/part"; } > "$ip_o/kernel.kc.gpuaddon" 2> /dev/null
+  rm -f "$ip_o/part"
+  [ "$(stat -c %s "$ip_o/kernel.kc.gpuaddon" 2> /dev/null)" = "$ip_tt" ] \
+    || { say "ipa: the add-on with the installer came out wrong; the .ipa apps are left out"; rm -rf "$ip_o"; return 0; }
+  # the list: the set's lines, the installer's, then the apps' (their own file is copied first, then checked line by line)
+  ip_c=$ip_d/rooted.cdhashes
+  true > "$ip_o/apps"
+  if [ -f "$ip_c" ] && [ ! -L "$ip_c" ] && is_apps "$ip_c"; then
+    head -n 20000 "$ip_c" 2> /dev/null > "$ip_o/apps"
+  fi
+  { grep -E '^[0-9a-f]{40} ' "$ip_l"
+    printf '%s oneios/sapd/asoft-ipa\n' "$IPA_CDHASH"
+    grep -E '^[0-9a-f]{40} app/[A-Za-z0-9.-]+/[ -~]+$' "$ip_o/apps" | grep -v -F '/../' | awk 'length($0) <= 646'
+  } > "$ip_o/kernel.kc.gpuaddon.cdhashes" 2> /dev/null
+  ip_k=$(grep -c ' app/' "$ip_o/kernel.kc.gpuaddon.cdhashes" 2> /dev/null)
+  rm -f "$ip_o/apps"
+  ln -s /data/image/kernel.kc "$ip_o/kernel.kc" 2> /dev/null || { say "ipa: the kernel link cannot be made; the .ipa apps are left out"; rm -rf "$ip_o"; return 0; }
+  # the inbox: after the set's disks as the engine lists them when it is given none
+  ip_w=
+  ip_i=$ip_d/inbox.img
+  if [ -f "$ip_i" ] && [ ! -L "$ip_i" ] && is_apps "$ip_i"; then
+    if [ -f "$IMG/xnuhost.conf" ] && grep -qE '^[[:space:]]*(disk|data-store)' "$IMG/xnuhost.conf"; then
+      say "ipa: the set lists its own disks; the inbox is left out"
+    else
+      for ip_x in os.img systemos.img app.img; do
+        if [ -f "$IMG/$ip_x" ]; then ip_w="$ip_w --set disk=/data/image/$ip_x"; fi
+      done
+      if [ -f "$IMG/data.seed" ]; then
+        ip_w="$ip_w --set data-store=/data/data/data.img,/data/image/data.seed --set disk=/data/image/data.seed"
+      else
+        ip_w="$ip_w --set data-store=/data/data/data.img"
+      fi
+      ip_w="$ip_w --set disk=/data/data/ipa/inbox.img"
+    fi
+  fi
+  IPA_SET=" --set kernel=/data/session/ipa/kernel.kc$ip_w"
+  say "ipa: the engine takes the kernel's add-on with the installer and ${ip_k:-0} app line(s)$( [ -n "$ip_w" ] && printf ', and the inbox as its last disk')"
+}
+
 # ram_floor: R-6.31 step 15. IN_FLOOR is the engine's ram-host-floor: RAM_HOST_FLOOR, or, in a development build only
 # (the staged app is com.asoft.ios.dev), the first line of the stage's ram-floor.dev when that is a regular file of
 # root's that says <digits>M from 1536M to 8192M (a way to try other floors without a new build). Anything else keeps
@@ -2330,6 +2423,8 @@ mode_inner() {
   done
   STEP=recheck
   recheck_set "$in_xnu"
+  STEP=ipa
+  ipa_prepare
   STEP=state
   [ -f "$CONTROL/state" ] || die "control/state is missing"
   exec 3< "$CONTROL/state"
@@ -2404,6 +2499,8 @@ mode_inner() {
   case $in_render in
     *,cell) in_set="$in_set --set baseband=auto"; say "mobile network: the engine takes --set baseband=auto (iOS gets the modem and the SIM)" ;;
   esac
+  # the .ipa apps (ipa_prepare), last
+  in_set="$in_set$IPA_SET"
   STEP=lastlook
   in_s=$(fd3_state)
   guest_wanted "$in_s" || die "the session gave up while the guest was being prepared (state '$in_s')"
