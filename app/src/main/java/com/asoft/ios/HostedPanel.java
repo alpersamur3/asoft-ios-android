@@ -940,6 +940,10 @@ final class HostedPanel extends LinearLayout {
             m.getMenu().add(0, 3, 0, SmallWindow.menuItem(HostedPrefs.smallWindow(activity)));
         }
         m.getMenu().add(0, 6, 0, HostedData.sizeMenu(HostedPrefs.dataGib(activity)));
+        // the guest RAM of the mode without root: the rooted session sizes its guest itself (ram=auto, R-6.31)
+        if (kept == StartChoice.Mode.ROOTLESS) {
+            m.getMenu().add(0, 12, 0, HostedPrefs.ramMenu(HostedPrefs.ramMiB(activity)));
+        }
         // the works report, whenever a good run of this app version is kept: the quiet line has stricter rules
         if (WorksOffer.menuEntry(WorksReport.run(activity, WorksReport.guestKey(HostedService.OS)), WorksReport.version(activity))) {
             m.getMenu().add(0, 10, 0, WorksOffer.MENU_ITEM);
@@ -961,6 +965,7 @@ final class HostedPanel extends LinearLayout {
                 case 6: chooseDataSize(); break;
                 case 10: WorksReport.show(activity, HostedService.OS, this::showWorks); break;
                 case 11: askRemoveSet(); break;
+                case 12: chooseRam(); break;
                 default: askErase();
             }
             return true;
@@ -1007,6 +1012,35 @@ final class HostedPanel extends LinearLayout {
                     d.dismiss();
                     Toast.makeText(activity, HostedData.sizeChosen(sizes[which],
                             HostedData.storeGib(HostedRun.data(HostedRun.root(activity)))), Toast.LENGTH_LONG).show();
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+
+    /**
+     * iOS 27's guest RAM (HostedPrefs.RAM_CHOICES_MIB), as MainActivity.chooseRam offers it for iOS 16 and 26. The start reads it
+     * (HostedService, the memory sheet's estimate), so a run that is on keeps its own until the next start.
+     */
+    private void chooseRam() {
+        final int[] ch = HostedPrefs.RAM_CHOICES_MIB;
+        int now = HostedPrefs.ramMiB(activity), def = HostedPrefs.ramDefault(activity);
+        String[] labels = new String[ch.length];
+        int pick = 0;
+        for (int i = 0; i < ch.length; i++) {
+            labels[i] = HostedPrefs.ramLabel(ch[i], def);
+            if (ch[i] == now) {
+                pick = i;
+            }
+        }
+        new AlertDialog.Builder(activity)
+                .setTitle(String.format(Locale.ROOT, "iOS 27's memory (this phone: %.1f GB; less leaves Android more)",
+                        GpuCheck.ram(activity) / 1e9))
+                .setSingleChoiceItems(labels, pick, (d, which) -> {
+                    HostedPrefs.setRamMiB(activity, ch[which]);
+                    d.dismiss();
+                    Toast.makeText(activity, "iOS 27 gets " + ch[which] / 1024 + " GB"
+                            + (HostedService.running() ? " from its next start." : "."), Toast.LENGTH_LONG).show();
+                    check();
                 })
                 .setNegativeButton("Cancel", null)
                 .show();
