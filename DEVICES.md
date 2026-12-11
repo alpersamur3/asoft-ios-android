@@ -22,6 +22,17 @@ Runs on the phone's own kernel interfaces, not in QEMU: a Snapdragon phone with 
 </details>
 
 <details>
+<summary><b>iOS 27, rooted mode (experimental)</b>: 0 phones</summary>
+
+The rooted mode starts iOS 27 on the phone's own kernel while Android is stopped, and it needs root. These are the reports of owners who ran it on a phone that has no port file here, so the app made one up: nobody else has run it on that model, and a model with more than one report shows what they agree on (mixed where they do not).
+
+Read Back to Android before you try. No means the owner had to restart the phone by hand, or it restarted by itself. A dot means nobody tested that part. The phones that start come first, then those whose way back works.
+
+No report yet.
+
+</details>
+
+<details>
 <summary><b>iOS 26</b>: 13 chips</summary>
 
 Needs a GPU that passes the app's GPU check.
@@ -147,5 +158,8 @@ the offer, and its report corrects the row.
 iOS 27 is different: a chip on its list is still offered the report, until your phone's model is named
 there, because phones of one chip behave differently.
 
-The app reads `devices.json` (same folder as this file). This page is written from it by
-`tools/devices-md.py`: change the JSON, not this page.
+The rooted mode has its own list: a report is a GitHub issue the app prefills after a session, added to
+`rooted-reports.json` by `tools/rooted-intake.py`.
+
+The app reads `devices.json` (same folder as this file). This page is written from it and from
+`rooted-reports.json` by `tools/devices-md.py`: change the JSON, not this page.

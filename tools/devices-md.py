@@ -27,6 +27,22 @@ every verdict, and the report is offered unless this phone's model is in the row
 "ios27" key keeps the one-report-per-chip rule. The page below shows both as iOS 27 and never the key itself.
 
 tools/works-intake.py turns a works report issue into a row (or a line in a row) and calls render() and dumps() here.
+
+The rooted mode's reports are in their own file, rooted-reports.json (the app does not read it; tools/rooted-intake.py writes it):
+
+    {"version": 1, "phones": [ PHONE, ... ]}
+    PHONE = {"maker", "model", "device", "soc", "android", "reports", "status", ["note"]}
+
+    maker      "Samsung", "OnePlus" ...; "" when the tool does not know it (the page then shows the model alone)
+    model, device, soc   as the report's Phone line has them: "CPH2653 (OP5D55L1, SM8750)"
+    android    the Android versions the reports came from, lowest first: ["15", "16"]
+    reports    how many reports are in the row
+    status     the ten parts of a port's [status] (boot touch gpu3d audio wifi calls sms data camera return), each "ok",
+               "partial", "no" or "untested"; "mixed" when the reports that tested the part disagree
+    note       the maintainer's own words
+
+It becomes a second folding list on DEVICES.md, right after the iOS 27 one. A folder without that file shows the
+repository's, so a copy of devices.json and DEVICES.md alone (the tests) still checks.
 """
 import json
 import os
@@ -44,6 +60,15 @@ GUESTS = [
 ]
 ALL = [g[0] for g in GUESTS]
 OPEN27 = "ios27-open"
+
+
+ROOTED_FILE = "rooted-reports.json"
+ROOTED_PARTS = [("boot", "Boot"), ("touch", "Touch"), ("gpu3d", "3D"), ("audio", "Sound"), ("wifi", "Wi-Fi"), ("calls", "Calls"),
+                ("sms", "SMS"), ("data", "Data"), ("camera", "Camera"), ("return", "Back to Android")]
+ROOTED_WORDS = ["ok", "partial", "no", "untested", "mixed"]
+# how a word reads in the table; a dot is "nobody tested it"
+ROOTED_SHOWN = {"ok": "yes", "partial": "partly", "no": "no", "untested": "\u00b7", "mixed": "mixed"}
+ROOTED_KEYS = ["maker", "model", "device", "soc", "android", "reports", "status", "note"]
 
 
 def guest_of(key):
@@ -74,6 +99,83 @@ def root():
     return os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
+def rooted_check(data):
+    """@data when it is a rooted-reports.json document this page can show; ValueError, saying what is wrong, when not."""
+    if not isinstance(data, dict) or data.get("version") != 1 or not isinstance(data.get("phones"), list):
+        raise ValueError("%s is not {\"version\": 1, \"phones\": [...]}" % ROOTED_FILE)
+    for p in data["phones"]:
+        if not isinstance(p, dict) or not set(ROOTED_KEYS[:-1]) <= set(p) <= set(ROOTED_KEYS):
+            raise ValueError("a phone in %s has other keys than %s" % (ROOTED_FILE, ", ".join(ROOTED_KEYS)))
+        if not all(isinstance(p[k], str) for k in ("maker", "model", "device", "soc", "note") if k in p) or not p["model"]:
+            raise ValueError("a phone in %s has a text that is not text, or no model" % ROOTED_FILE)
+        if not isinstance(p["android"], list) or not all(isinstance(a, str) for a in p["android"]):
+            raise ValueError("%s: android is a list of versions" % p["model"])
+        if not isinstance(p["reports"], int) or isinstance(p["reports"], bool) or p["reports"] < 1:
+            raise ValueError("%s: reports is a number of 1 or more" % p["model"])
+        st = p["status"]
+        if not isinstance(st, dict) or list(st) != [k for k, _ in ROOTED_PARTS] or any(st[k] not in ROOTED_WORDS for k in st):
+            raise ValueError("%s: status has not the ten parts, each with %s" % (p["model"], "/".join(ROOTED_WORDS)))
+    return data
+
+
+def rooted_dumps(data):
+    """rooted-reports.json's own formatting: one key per line, android and status on one line, LF, final newline."""
+    out = ["{", '  "version": 1,', '  "phones": [']
+    for i, p in enumerate(data["phones"]):
+        out.append("    {")
+        keys = [k for k in ROOTED_KEYS if k in p]
+        for j, k in enumerate(keys):
+            out.append("      %s: %s%s" % (json.dumps(k), json.dumps(p[k], ensure_ascii=False), "," if j < len(keys) - 1 else ""))
+        out.append("    }" + ("," if i < len(data["phones"]) - 1 else ""))
+    out += ["  ]", "}"]
+    return "\n".join(out) + "\n"
+
+
+def rooted_load(base=None):
+    """The checked document of @base's rooted-reports.json (none there: the repository's, and none at all: no phones)."""
+    for d in ([base] if base else []) + [root()]:
+        path = os.path.join(d, ROOTED_FILE)
+        if os.path.exists(path):
+            with open(path, "rb") as f:
+                return rooted_check(json.loads(f.read().decode("utf-8")))
+    return {"version": 1, "phones": []}
+
+
+def rooted_rank(p):
+    """Phones that start come first; then the way back (works, partly, mixed, not tested, does not); then maker and model."""
+    back = ["ok", "partial", "mixed", "untested", "no"].index(p["status"]["return"])
+    return (p["status"]["boot"] == "no", back, p["maker"].lower(), p["model"].lower())
+
+
+def rooted_phone(p):
+    name = (p["maker"] + " " if p["maker"] else "") + p["model"]
+    return name + (" (%s)" % p["device"] if p["device"] and p["device"] != p["model"] else "")
+
+
+def rooted_section(rooted):
+    rows = sorted(rooted["phones"], key=rooted_rank)
+    out = ["<details>",
+           "<summary><b>iOS 27, rooted mode (experimental)</b>: %s</summary>" % count(len(rows), "phone", "phones"), "",
+           "The rooted mode starts iOS 27 on the phone's own kernel while Android is stopped, and it needs root. These are the"
+           " reports of owners who ran it on a phone that has no port file here, so the app made one up: nobody else has run it"
+           " on that model, and a model with more than one report shows what they agree on (mixed where they do not).",
+           "",
+           "Read Back to Android before you try. No means the owner had to restart the phone by hand, or it restarted by"
+           " itself. A dot means nobody tested that part. The phones that start come first, then those whose way back works.",
+           ""]
+    if not rows:
+        out.append("No report yet.")
+    else:
+        out.append("| Phone | SoC | Android | " + " | ".join(n for _, n in ROOTED_PARTS) + " | Note |")
+        out.append("| " + " | ".join(["---"] * (4 + len(ROOTED_PARTS))) + " |")
+        for p in rows:
+            note = (("%d reports" % p["reports"] + (". " if p.get("note") else "")) if p["reports"] > 1 else "") + sentence(p.get("note", ""))
+            out.append("| %s | %s | %s | %s | %s |" % (cell(rooted_phone(p)), cell(p["soc"]), cell(", ".join(p["android"])),
+                                                       " | ".join(ROOTED_SHOWN[p["status"][k]] for k, _ in ROOTED_PARTS), cell(note)))
+    out += ["", "</details>", ""]
+    return out
+
+
 def cell(text):
     return text.replace("|", "\\|").replace("\n", " ").strip()
 
@@ -96,8 +198,10 @@ def count(n, one, many):
     return "%d %s" % (n, one if n == 1 else many)
 
 
-def render(data):
+def render(data, rooted=None):
+    """The page; @rooted is rooted-reports.json's document (none given: the repository's, see the top)."""
     rows = data["devices"]
+    rooted = rooted if rooted is not None else rooted_load()
     out = []
     out.append("# Tested phones")
     out.append("")
@@ -131,6 +235,8 @@ def render(data):
         out.append("")
         out.append("</details>")
         out.append("")
+        if key == "ios27":
+            out.extend(rooted_section(rooted))
     fails = [r for r in rows if r["state"] == "fails"]
     if fails:
         titles = dict((g[0], g[1].split(" (")[0]) for g in GUESTS)
@@ -158,8 +264,11 @@ def render(data):
     out.append("iOS 27 is different: a chip on its list is still offered the report, until your phone's model is named")
     out.append("there, because phones of one chip behave differently.")
     out.append("")
-    out.append("The app reads `devices.json` (same folder as this file). This page is written from it by")
-    out.append("`tools/devices-md.py`: change the JSON, not this page.")
+    out.append("The rooted mode has its own list: a report is a GitHub issue the app prefills after a session, added to")
+    out.append("`rooted-reports.json` by `tools/rooted-intake.py`.")
+    out.append("")
+    out.append("The app reads `devices.json` (same folder as this file). This page is written from it and from")
+    out.append("`rooted-reports.json` by `tools/devices-md.py`: change the JSON, not this page.")
     return "\n".join(out) + "\n"
 
 
@@ -174,8 +283,12 @@ def main(argv):
     if len(flags) != len(argv) or len(flags) > 1 or (flags and flags[0] not in ("--check", "--stdout")):
         sys.stderr.write(__doc__)
         return 2
-    with open(os.path.join(base, "devices.json"), "rb") as f:
-        text = render(json.loads(f.read().decode("utf-8")))
+    try:
+        with open(os.path.join(base, "devices.json"), "rb") as f:
+            text = render(json.loads(f.read().decode("utf-8")), rooted_load(base))
+    except ValueError as e:
+        sys.stderr.write("devices-md: %s\n" % e)
+        return 1
     target = os.path.join(base, "DEVICES.md")
     if flags == ["--stdout"]:
         sys.stdout.write(text)
