@@ -2055,10 +2055,27 @@ display_named() {
   done
 }
 
+# panel_logical: "WxH" of the port's [panel] when both are 3 or 4 digits, else nothing. The display helper takes it as
+# --logical: the size it falls back to when surfaceflinger's modes cannot be read (A#908: a Sony on Android 14 has neither
+# DisplayControl nor SurfaceControl.getPhysicalDisplayIds, and the helper assumed 1440x3120)
+panel_logical() {
+  pl_w=$(port_get panel.width)
+  pl_h=$(port_get panel.height)
+  printf '%s\n' "$pl_w" | grep -Eq '^[1-9][0-9]{2,3}$' || return 0
+  printf '%s\n' "$pl_h" | grep -Eq '^[1-9][0-9]{2,3}$' || return 0
+  printf '%sx%s\n' "$pl_w" "$pl_h"
+}
+
 start_display_helper() {
   dh_h=$STAGE/runtime/bin/oneios-display
   if [ -f "$dh_h" ] && [ ! -L "$dh_h" ] && [ -x "$dh_h" ] && is_roots "$dh_h"; then
-    a_spawn display -o "$CONTROL/display.log" -- "$BB" setsid "$dh_h" --session "$STAGE/session" --takeover --wait 60
+    dh_l=$(panel_logical)
+    if [ -n "$dh_l" ]; then
+      a_spawn display -o "$CONTROL/display.log" -- "$BB" setsid "$dh_h" --session "$STAGE/session" --takeover --wait 60 \
+        --logical "$dh_l"
+    else
+      a_spawn display -o "$CONTROL/display.log" -- "$BB" setsid "$dh_h" --session "$STAGE/session" --takeover --wait 60
+    fi
     printf '%s\n' "$SPAWN_PID" > "$CONTROL/display.pid"
     if display_named "$SPAWN_PID"; then
       a_write "/proc/$SPAWN_PID/oom_score_adj" 0

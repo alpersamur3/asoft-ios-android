@@ -489,7 +489,7 @@ test_T46() {
   sess_phone
   run_sess
   assert_rc 0
-  assert_trace_order "^SPAWN display [0-9]+ $STAGE/bin/busybox setsid $STAGE/runtime/bin/oneios-display --session $STAGE/session --takeover --wait 60\$"
+  assert_trace_order "^SPAWN display [0-9]+ $STAGE/bin/busybox setsid $STAGE/runtime/bin/oneios-display --session $STAGE/session --takeover --wait 60 --logical 1440x3120\$"
   _p=$(cat "$STAGE/control/display.pid")
   assert_match '^[0-9]+$' "$_p"
   assert_trace_order "^WRITE /proc/$_p/oom_score_adj 0\$" "^WRITE /sys/fs/cgroup/asoft_session/cgroup.procs $_p\$"
