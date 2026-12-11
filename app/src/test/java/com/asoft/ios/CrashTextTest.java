@@ -581,6 +581,19 @@ public class CrashTextTest {
     }
 
     @Test
+    public void graphicsStopSaysALostDeviceIsAFaultNotAMissingFeature() {
+        // A#892: an SM6475's Adreno faulted during iOS 26's second boot
+        String tail = "reims-vgpu: the Vulkan driver lost the device: ../mesa-src/src/freedreno/vulkan/tu_knl_kgsl.cc:2167: GPU"
+                + " faulted or hung (VK_ERROR_DEVICE_LOST)\nreims-vgpu: fatal: platform call newTextureWithDescriptor:offset:: the"
+                + " Vulkan runtime refused it: the Vulkan device was lost\n";
+        String text = CrashText.graphicsStop(tail, "");
+        assertTrue(text, text.startsWith("the phone's GPU faulted or hung while iOS was drawing"));
+        assertTrue(CrashText.deviceLost(tail));
+        // the driver's own line alone is not the engine's end
+        assertFalse(CrashText.deviceLost("reims-vgpu: the Vulkan driver lost the device: GPU faulted or hung (VK_ERROR_DEVICE_LOST)\n"));
+    }
+
+    @Test
     public void singleOverLongNotableLineIsShortenedNotDropped() {
         String longWarn = "reims[warn] " + "a very long warning that goes on and on ".repeat(60);
         List<String> err = new ArrayList<>();

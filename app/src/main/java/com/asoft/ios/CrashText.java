@@ -665,6 +665,16 @@ final class CrashText {
         return markerExists ? new ImportRefusal(false, BOTH_MODES) : new ImportRefusal(true, TRY_OTHER_MODE);
     }
 
+    /** A "reims-vgpu: fatal" line that says the Vulkan device was lost (one line, as hostMemoryRefused). */
+    static boolean deviceLost(String text) {
+        for (String l : text.split("\n")) {
+            if (l.contains(FATAL) && (l.contains("device was lost") || l.contains("DEVICE_LOST") || l.contains("DeviceLost"))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** A "reims-vgpu: fatal" line that names HostMemory (one line, not a fatal line and a warning elsewhere). */
     static boolean hostMemoryRefused(String text) {
         for (String l : text.split("\n")) {
@@ -693,6 +703,12 @@ final class CrashText {
             return "the phone's GPU driver refused to take the memory iOS draws with (a host-memory import), a wall"
                     + " some GPUs and older kernels hit. Its disk and saves are kept."
                     + (extra == null || extra.isEmpty() ? "" : " " + extra);
+        }
+        if (deviceLost(tail)) {
+            // the driver lost the GPU (a fault or a hang: tu_knl_kgsl's "GPU faulted or hung", VK_ERROR_DEVICE_LOST) and reims
+            // ended QEMU at its next call: not something this version cannot do (A#892)
+            return "the phone's GPU faulted or hung while iOS was drawing (Vulkan: device lost). Start it again: its disk"
+                    + " and saves are kept." + (extra == null || extra.isEmpty() ? "" : " " + extra);
         }
         if (tail.contains("reims-vgpu: fatal")) {
             // metal2vulkan met something it does not translate yet (2026-11-07: a compute kernel's texture
