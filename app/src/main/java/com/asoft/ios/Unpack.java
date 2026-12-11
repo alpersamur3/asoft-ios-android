@@ -744,6 +744,8 @@ final class Unpack {
     static KeySource keySource(File cache, String dbUrl, String dbSha256, java.util.function.Consumer<String> log) {
         return (url, name) -> {
             List<String> tries = new ArrayList<>();
+            // What each address answered: the last error names them, so that a report says which host failed and how.
+            StringBuilder said = new StringBuilder();
             tries.add(url);
             if (url.contains("wkms.sd.apple.com")) {
                 tries.add(url.replace("wkms.sd.apple.com", "wkms-public.apple.com"));
@@ -757,6 +759,7 @@ final class Unpack {
                     }
                 } catch (IOException e) {
                     log.accept("FCS key from " + u + ": " + e.getMessage());
+                    said.append(said.length() > 0 ? "; " : "").append(hostOf(u)).append(": ").append(e);
                 }
             }
             File db = new File(cache, "fcs-keys.json.gz");
@@ -780,8 +783,17 @@ final class Unpack {
             } catch (org.json.JSONException | IllegalArgumentException e) {
                 throw new IOException("the FCS key list: " + e.getMessage());
             }
-            throw new IOException("no FCS key " + name + " (Apple's key service did not answer and ipsw's list lacks it)");
+            throw new IOException("no FCS key " + name + " (Apple's key service did not answer and ipsw's list lacks it)"
+                    + (said.length() > 0 ? ": " + said : ""));
         };
+    }
+
+    private static String hostOf(String u) {
+        try {
+            return new URL(u).getHost();
+        } catch (java.net.MalformedURLException e) {
+            return "?";
+        }
     }
 
     static String sha256(File f) throws IOException {
