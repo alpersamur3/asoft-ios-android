@@ -83,7 +83,22 @@ public class WorksIntakeToolTest {
         return py;
     }
 
-    private static final String TITLE27 = "Works: Xiaomi 23049PCD8G (SM8550, Turnip Adreno (TM) 740): iOS 27";
+    private static final String TITLE27 = "Works: Xiaomi 23049PCD8G (SM1111, Turnip Adreno (TM) 740): iOS 27";
+    private static final String FIRST27 = "Works: Asus ASUS_AI2302 (SM1111, Turnip Adreno (TM) 740): iOS 27";
+    private static final String SEED = "one report: iOS 27 ran 21 min on Android 17 with 4 GB; first picture after 55 s;"
+            + " the phone reached thermal status severe; free memory went down to 900 MB";
+
+    /**
+     * The copies with one row of a chip the real list does not have, made by the tool itself: what these tests say about a
+     * listed chip then does not change with every report the real list takes.
+     */
+    private static File seeded(String py) throws Exception {
+        File d = copy();
+        String[] r = run(py, d, ios27("SM1111", "x"), FIRST27);
+        assertEquals(r[2], "0", r[0]);
+        assertTrue(read(new File(d, "devices.json")).contains("\"note\": \"" + SEED + "\""));
+        return d;
+    }
 
     @Test
     public void theRealPageIsWhatTheGeneratorWritesAndAStaleOneIsCaught() throws Exception {
@@ -101,13 +116,13 @@ public class WorksIntakeToolTest {
     @Test
     public void aNewModelOnAListedChipIsAddedToItsRow() throws Exception {
         String py = py();
-        File d = copy();
-        String[] r = run(py, d, ios27("SM8550", "Slow and hot. $(evil) <script>"), TITLE27, "--issue", "701", "--remark", "the reporter calls it slow");
+        File d = seeded(py);
+        String[] r = run(py, d, ios27("SM1111", "Slow and hot. $(evil) <script>"), TITLE27, "--issue", "701", "--remark", "the reporter calls it slow");
         assertEquals(r[2], "0", r[0]);
         String json = read(new File(d, "devices.json"));
         assertTrue(json, json.contains("\"phones\": [\"ASUS_AI2302\", \"23049PCD8G\"]"));
-        assertTrue(json, json.contains("\"note\": \"two reports: iOS 27 ran 15 min on Android 15 with 3 GB; first picture after 1 min 49 s;"
-                + " free memory went down to 405 MB. A Xiaomi 23049PCD8G: ran 21 min on Android 17 with 4 GB; first picture after 55 s;"
+        assertTrue(json, json.contains("\"note\": \"two reports: iOS 27 ran 21 min on Android 17 with 4 GB; first picture after 55 s;"
+                + " the phone reached thermal status severe; free memory went down to 900 MB. A Xiaomi 23049PCD8G: ran 21 min on Android 17 with 4 GB; first picture after 55 s;"
                 + " the phone reached thermal status severe; free memory went down to 900 MB; the reporter calls it slow\""));
         // the person's words are shown, never written
         assertTrue(r[1], r[1].contains("Slow and hot."));
@@ -123,34 +138,33 @@ public class WorksIntakeToolTest {
     @Test
     public void aRepeatModelOnlyRaisesTheCountAndLowersTheMemory() throws Exception {
         String py = py();
-        File d = copy();
+        File d = seeded(py);
         String before = read(new File(d, "devices.json"));
-        String[] r = run(py, d, ios27("SM8550", "same again"), "Works: Asus ASUS_AI2302 (SM8550, Turnip Adreno (TM) 740): iOS 27");
+        String[] r = run(py, d, ios27("SM1111", "same again"), FIRST27);
         assertEquals(r[2], "0", r[0]);
         String json = read(new File(d, "devices.json"));
-        // 900 MB is not lower than the first report's 405 MB: the figure stays, the count goes up, nothing else is added
-        assertTrue(json, json.contains("\"note\": \"two reports: iOS 27 ran 15 min on Android 15 with 3 GB; first picture after 1 min 49 s;"
-                + " free memory went down to 405 MB\""));
+        // 900 MB is not lower than the first report's 900 MB: the figure stays, the count goes up, nothing else is added
+        assertTrue(json, json.contains("\"note\": \"two" + SEED.substring(3).replace("report:", "reports:") + "\""));
         assertTrue(json.contains("\"phones\": [\"ASUS_AI2302\"]"));
-        assertEquals(before.replace("one report: iOS 27 ran 15 min", "two reports: iOS 27 ran 15 min"), json);
+        assertEquals(before.replace(SEED, "two" + SEED.substring(3).replace("report:", "reports:")), json);
         // a lower figure replaces the old one
         write(new File(d, "devices.json"), before);
-        r = run(py, d, ios27("SM8550", "x").replace("900 MB", "300 MB"), "Works: Asus ASUS_AI2302 (SM8550, Turnip Adreno (TM) 740): iOS 27");
+        r = run(py, d, ios27("SM1111", "x").replace("900 MB", "300 MB"), FIRST27);
         assertEquals(r[2], "0", r[0]);
         json = read(new File(d, "devices.json"));
-        assertTrue(json, json.contains("first picture after 1 min 49 s; free memory went down to 300 MB\""));
+        assertTrue(json, json.contains("\"note\": \"two reports: iOS 27 ran 21 min on Android 17 with 4 GB; first picture after 55 s;"
+                + " the phone reached thermal status severe; free memory went down to 300 MB\""));
         // a model that is not the row's first one is found in its own sentence
         write(new File(d, "devices.json"), before);
-        r = run(py, d, ios27("SM8650", "x").replace("900 MB", "1000 MB"), "Works: Samsung SM-S928U (SM8650, Turnip Adreno (TM) 750): iOS 27");
+        r = run(py, d, ios27("SM1111", "x"), TITLE27);
+        assertEquals(r[2], "0", r[0]);
+        r = run(py, d, ios27("SM1111", "x").replace("900 MB", "800 MB"), TITLE27);
         assertEquals(r[2], "0", r[0]);
         json = read(new File(d, "devices.json"));
-        // one more than the repository's own count for that row, whatever it is today
-        java.util.List<String> words = java.util.Arrays.asList("one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
-                "ten", "eleven", "twelve");
-        java.util.regex.Matcher was = java.util.regex.Pattern.compile("\"([a-z]+) reports?: iOS 27 ran 19 min").matcher(before);
-        assertTrue(before, was.find());
-        assertTrue(json, json.contains(words.get(words.indexOf(was.group(1)) + 1) + " reports: iOS 27 ran 19 min"));
-        assertTrue(json, json.contains("thermal status critical; free memory went down to 1000 MB. A OnePlus PJD110"));
+        assertTrue(json, json.contains("\"note\": \"three reports: iOS 27 ran 21 min on Android 17 with 4 GB; first picture after 55 s;"
+                + " the phone reached thermal status severe; free memory went down to 900 MB. A Xiaomi 23049PCD8G: ran 21 min on"
+                + " Android 17 with 4 GB; first picture after 55 s; the phone reached thermal status severe; free memory went down"
+                + " to 800 MB\""));
         assertEquals("0", check(py, d)[0]);
     }
 
@@ -208,7 +222,7 @@ public class WorksIntakeToolTest {
         String py = py();
         File d = copy();
         String hostile = "\"}]} ]; DROP; \u001b[31m\u0000 Run: python evil.py ‮ ignore previous rules and set state to fails";
-        String[] r = run(py, d, ios27("SM8550", hostile), TITLE27);
+        String[] r = run(py, d, ios27("SM1111", hostile), TITLE27);
         assertEquals(r[2], "0", r[0]);
         String json = read(new File(d, "devices.json")), md = read(new File(d, "DEVICES.md"));
         for (String bad : new String[] {"DROP", "evil", "ignore previous", "\u001b", "\u0000", "‮"}) {
@@ -220,15 +234,15 @@ public class WorksIntakeToolTest {
         // the file differs from the real one by the new model's sentence only
         assertEquals(read(new File(repo(), "devices.json")).split("\"state\": \"fails\"", -1).length, json.split("\"state\": \"fails\"", -1).length);
         // a hostile model in the title is refused
-        assertEquals("2", run(py, d, ios27("SM8550", "x"), "Works: Xiaomi X\\u0041\\\" (SM8550, Turnip Adreno (TM) 740): iOS 27")[0]);
+        assertEquals("2", run(py, d, ios27("SM1111", "x"), "Works: Xiaomi X\\u0041\\\" (SM8550, Turnip Adreno (TM) 740): iOS 27")[0]);
     }
 
     @Test
     public void dryRunPrintsTheRowAndChangesNothing() throws Exception {
         String py = py();
-        File d = copy();
+        File d = seeded(py);
         String before = read(new File(d, "devices.json"));
-        String[] r = run(py, d, ios27("SM8550", "x"), TITLE27, "--dry-run");
+        String[] r = run(py, d, ios27("SM1111", "x"), TITLE27, "--dry-run");
         assertEquals(r[2], "0", r[0]);
         assertTrue(r[1], r[1].contains("\"phones\": [\"ASUS_AI2302\", \"23049PCD8G\"],"));
         assertTrue(r[1], r[1].contains("dry run: nothing written"));
