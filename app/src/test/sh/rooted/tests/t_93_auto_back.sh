@@ -108,28 +108,72 @@ reg T-130 session_home_app_timeout
 _ab_unknown_am() { printf '%s\n' 'Error: Unknown service' > "$TD/am"; }
 
 test_T131() {
-  # the port's launcher wins over the recorded one
+  # the home app recorded at the switch wins over the port's launcher (a third-party home app on a Samsung port)
   ret_session
   pc_set back.launcher com.acme.launcher "$(_rp_ctl)"
   printf 'com.other.home\n' > "$STAGE/control/base/launcher"
   _ab_unknown_am
-  add_proc 1700 com.acme.launcher com.acme.launcher
+  add_proc 1700 com.other.home com.other.home
   ret_run app
   assert_inplace
-  assert_out_contains "launcher check: com.acme.launcher (from the port's back.launcher)"
+  assert_out_contains "launcher check: com.other.home (from the home app recorded at the switch (base/launcher))"
+  assert_out_contains "the port's back.launcher 'com.acme.launcher' is not used"
   assert_out_contains "the launcher runs although the activity service does not answer"
-  # only the recorded one runs: it does not count while the port names another
+  # only the port's runs: it does not count while another home app was recorded
   ret_reset
   ret_session
   pc_set back.launcher com.acme.launcher "$(_rp_ctl)"
   printf 'com.other.home\n' > "$STAGE/control/base/launcher"
   _ab_unknown_am
   ret_unlock_at never
-  add_proc 1700 com.other.home com.other.home
+  add_proc 1700 com.acme.launcher com.acme.launcher
   ret_run app
   assert_failsafe F-24 "$(ret_f_pattern 24)"
+  # the same value in both: one line, no "not used" line
+  ret_reset
+  ret_session
+  pc_set back.launcher com.other.home "$(_rp_ctl)"
+  printf 'com.other.home\n' > "$STAGE/control/base/launcher"
+  _ab_unknown_am
+  add_proc 1700 com.other.home com.other.home
+  ret_run app
+  assert_inplace
+  assert_out_contains "launcher check: com.other.home (from the home app recorded at the switch (base/launcher))"
+  assert_not_contains "$OUT" "is not used"
+  # nothing recorded: the port's launcher is the check
+  ret_reset
+  ret_session
+  pc_set back.launcher com.acme.launcher "$(_rp_ctl)"
+  rm -f "$STAGE/control/base/launcher"
+  _ab_unknown_am
+  add_proc 1700 com.acme.launcher com.acme.launcher
+  ret_run app
+  assert_inplace
+  assert_out_contains "launcher check: com.acme.launcher (from the port's back.launcher)"
+  assert_out_contains "the launcher runs although the activity service does not answer"
+  # an empty recorded file counts as none
+  ret_reset
+  ret_session
+  pc_set back.launcher com.acme.launcher "$(_rp_ctl)"
+  true > "$STAGE/control/base/launcher"
+  _ab_unknown_am
+  add_proc 1700 com.acme.launcher com.acme.launcher
+  ret_run app
+  assert_inplace
+  assert_out_contains "launcher check: com.acme.launcher (from the port's back.launcher)"
+  # a recorded value of a bad shape: the port's launcher is the check, said
+  ret_reset
+  ret_session
+  pc_set back.launcher com.acme.launcher "$(_rp_ctl)"
+  printf 'com.acme.home;reboot\n' > "$STAGE/control/base/launcher"
+  _ab_unknown_am
+  add_proc 1700 com.acme.launcher com.acme.launcher
+  ret_run app
+  assert_inplace
+  assert_out_contains "is not a plain package name; it is left out, the port's back.launcher is used"
+  assert_out_contains "launcher check: com.acme.launcher (from the port's back.launcher)"
 }
-reg T-131 return_launcher_port_wins
+reg T-131 return_launcher_recorded_wins
 
 test_T132() {
   # the port names none (absent or empty, or no port file at all): the recorded home app is the check

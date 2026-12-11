@@ -654,7 +654,8 @@ role     = "service-name"
 default  = ""
 pattern  = "([a-z][A-Za-z0-9._-]{3,79})?"
 
-# the home app's package: its process counts as Android being up when the activity service does not answer
+# the home app's package: its process counts as Android being up when the activity service does not answer. Only the
+# fallback: the home app recorded at the switch is used first when it is a plain package name
 [back.launcher]
 type     = "string"
 role     = "package-name"

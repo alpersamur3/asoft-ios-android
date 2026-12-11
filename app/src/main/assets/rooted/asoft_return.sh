@@ -1365,24 +1365,40 @@ base_running() {
 
 # return_detect: R-15.8a. What the port file does not name, from the baseline: RP_LAUNCHER (the home app the session
 # recorded in base/launcher) and RP_ZEXTRA (one init service whose name starts with zygote, other than zygote and
-# zygote_secondary, that was running at the switch). The port's values win, except a back.zygote_extra that was not
-# running at the switch: that one counts as not named. Needs only the baseline, so it runs with a port file and
+# zygote_secondary, that was running at the switch). For the launcher the recorded home app wins when it is a plain
+# package name, and the port's back.launcher is the fallback; for the zygote the port's value wins, except a
+# back.zygote_extra that was not running at the switch: that one counts as not named. Needs only the baseline, so it runs with a port file and
 # without. Never a reason to stop.
 return_detect() {
   RP_LSRC=
   RP_ZSRC=
-  if [ -n "$RP_LAUNCHER" ]; then
-    RP_LSRC="the port's back.launcher"
-    say "launcher check: $RP_LAUNCHER (from $RP_LSRC)"
-  elif rd1 "$CTL/base/launcher" && [ -n "$RD" ]; then
+  # the home app recorded at the switch comes first (a phone with another home app than the maker's, a third-party one,
+  # would otherwise be checked for a package that never runs); the port's back.launcher is the fallback
+  rd_lport=$RP_LAUNCHER
+  rd_lbad=
+  RP_LAUNCHER=
+  if rd1 "$CTL/base/launcher" && [ -n "$RD" ]; then
     if base_pkg_ok "$RD"; then
       RP_LAUNCHER=$RD
       RP_LSRC="the home app recorded at the switch (base/launcher)"
       say "launcher check: $RP_LAUNCHER (from $RP_LSRC)"
+      if [ -n "$rd_lport" ] && [ "$rd_lport" != "$RD" ]; then
+        say "launcher check: the port's back.launcher '$rd_lport' is not used, the recorded home app is another one"
+      fi
     else
-      say "launcher check: the home app recorded at the switch is not a plain package name; it is left out, no launcher check"
+      rd_lbad=1
+      if [ -n "$rd_lport" ]; then
+        say "launcher check: the home app recorded at the switch is not a plain package name; it is left out, the port's back.launcher is used"
+      else
+        say "launcher check: the home app recorded at the switch is not a plain package name; it is left out, no launcher check"
+      fi
     fi
-  else
+  fi
+  if [ -z "$RP_LAUNCHER" ] && [ -n "$rd_lport" ]; then
+    RP_LAUNCHER=$rd_lport
+    RP_LSRC="the port's back.launcher"
+    say "launcher check: $RP_LAUNCHER (from $RP_LSRC)"
+  elif [ -z "$RP_LAUNCHER" ] && [ -z "$rd_lbad" ]; then
     say "launcher check: the port names no launcher and none was recorded at the switch; no launcher check"
   fi
   rd_named=
@@ -1433,7 +1449,8 @@ RD_EOF
 # return_port: R-15.6. Reads control/port.conf (the session's copy), else bin/port.conf, and sets CK_CPU CK_CAP CK_GPU
 # (the clock nodes to put back) and RP_COMPOSER RP_RESTART RP_ZEXTRA RP_LAUNCHER. It does not stop the return for any
 # reason: a file that is missing or that the reader refuses leaves all of them empty, and one line says so. Then
-# return_detect fills RP_ZEXTRA and RP_LAUNCHER from the baseline where the port gave none (with or without a file).
+# return_detect fills RP_ZEXTRA from the baseline where the port gave none, and takes RP_LAUNCHER from the baseline first, the port's
+# value only as the fallback (with or without a file).
 return_port() {
   rp_ok=
   for rp_f in "$CTL/port.conf" "$STAGE/bin/port.conf"; do
