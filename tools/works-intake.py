@@ -220,9 +220,13 @@ def read_report(facts, t):
             r["fps"] = number(m.group(1), "Live view line", 10000)
         if "Setup" in facts:
             m = re.match(r"^(.+?) in total(?: \((.+)\))?$", facts["Setup"])
-            if not m:
+            cut = None if m else re.match(r"^(.+?) in total \(.*\u2026$", facts["Setup"])
+            if not m and not cut:
                 raise Refuse("cannot read the Setup line: %r" % facts["Setup"][:80])
-            steps = safe(m.group(2) or "", "the Setup line", SAFE_STEPS)
+            # A long list of steps (iOS 26 has 25) is cut by the app with an ellipsis so that the report fits its link:
+            # the total is whole, the steps are not, so only the total is taken.
+            steps = "" if cut else safe(m.group(2) or "", "the Setup line", SAFE_STEPS)
+            m = m or cut
             r["setup"] = (dur(dur_s(m.group(1), "Setup line")), steps)
     return r
 

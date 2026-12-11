@@ -235,6 +235,24 @@ public class WorksIntakeToolTest {
         assertEquals(before, read(new File(d, "devices.json")));
     }
 
+    /** The app cuts a long Setup line with an ellipsis (iOS 26's 25 steps): the total is taken, the cut steps are not. */
+    @Test
+    public void aSetupLineCutByTheAppKeepsItsTotalOnly() throws Exception {
+        String py = py();
+        File d = copy();
+        String b26 = body("Guest: iOS 26, 4096 MiB RAM, screen 2x", "SM1235", "Live view: up to 44 fps (the busiest second of the run)\n"
+                + "Setup: 3 h 32 min in total (Copy iOS onto its disk (helper VM, about 30 min) 1 h 48 min, Apps, dyld cache pa\u2026\n", "x");
+        String[] r = run(py, d, b26, "Works: Foo Bar5 (SM1235, Adreno (TM) 112): iOS 26");
+        assertEquals(r[2], "0", r[0]);
+        String json = read(new File(d, "devices.json"));
+        assertTrue(json, json.contains("up to 44 fps in its busiest second; the setup took 3 h 32 min; the phone reached"));
+        assertFalse(json, json.contains("dyld cache pa"));
+        // a line that is neither whole nor cut by the app is still refused
+        r = run(py, copy(), b26.replace("\u2026", ""), "Works: Foo Bar5 (SM1235, Adreno (TM) 112): iOS 26");
+        assertEquals("2", r[0]);
+        assertTrue(r[2], r[2].contains("cannot read the Setup line"));
+    }
+
     @Test
     public void otherGuestsGetANewRowForANewChipAndAreRefusedForAListedOne() throws Exception {
         String py = py();
