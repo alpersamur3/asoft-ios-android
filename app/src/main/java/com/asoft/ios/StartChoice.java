@@ -71,6 +71,15 @@ final class StartChoice {
         return from == Origin.KEPT ? Mode.ROOTED : Mode.ROOTLESS;
     }
 
+    /**
+     * Whether the corner menu offers iOS 27's guest RAM (HostedPrefs): in the mode without root and before the first Start's
+     * question was answered, so a 3 GB start can be chosen before the first run; not in the rooted mode, whose session sizes
+     * its guest itself (ram=auto, R-6.31).
+     */
+    static boolean offersRam(Mode kept) {
+        return kept != Mode.ROOTED;
+    }
+
     /** The corner menu's entry: to the other mode. */
     static String switchLabel(Mode kept) {
         return kept == Mode.ROOTED ? SWITCH_TO_ROOTLESS : SWITCH_TO_ROOTED;

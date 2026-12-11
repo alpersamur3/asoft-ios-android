@@ -940,8 +940,8 @@ final class HostedPanel extends LinearLayout {
             m.getMenu().add(0, 3, 0, SmallWindow.menuItem(HostedPrefs.smallWindow(activity)));
         }
         m.getMenu().add(0, 6, 0, HostedData.sizeMenu(HostedPrefs.dataGib(activity)));
-        // the guest RAM of the mode without root: the rooted session sizes its guest itself (ram=auto, R-6.31)
-        if (kept == StartChoice.Mode.ROOTLESS) {
+        // the guest RAM of the mode without root, also before the first Start's question (StartChoice.offersRam)
+        if (StartChoice.offersRam(kept)) {
             m.getMenu().add(0, 12, 0, HostedPrefs.ramMenu(HostedPrefs.ramMiB(activity)));
         }
         // the works report, whenever a good run of this app version is kept: the quiet line has stricter rules

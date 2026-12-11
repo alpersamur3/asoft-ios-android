@@ -144,4 +144,12 @@ public class StartChoiceTest {
         assertEquals("Request a port for this phone", StartChoice.REQUEST_PORT);
         assertEquals("Try anyway", StartChoice.TRY_ANYWAY);
     }
+
+    @Test
+    public void theMemoryChoiceIsOfferedUnlessTheRootedModeIsKept() {
+        assertTrue("without root", StartChoice.offersRam(StartChoice.Mode.ROOTLESS));
+        assertTrue("before the first Start's question was answered", StartChoice.offersRam(StartChoice.Mode.UNSET));
+        assertTrue("nothing read yet", StartChoice.offersRam(null));
+        assertFalse("the rooted session sizes its guest itself", StartChoice.offersRam(StartChoice.Mode.ROOTED));
+    }
 }
