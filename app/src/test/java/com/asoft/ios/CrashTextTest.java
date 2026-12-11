@@ -247,6 +247,32 @@ public class CrashTextTest {
     }
 
     @Test
+    public void scrubKeepsTheAppsOwnVersionName() {
+        CrashText.setAppVersionName("0.1.9.1");
+        try {
+            assertEquals("0.1.9.1", CrashText.scrub("0.1.9.1", null));
+            assertEquals("0.1.9.1 (12)", CrashText.scrub("0.1.9.1 (12)", null));
+            assertEquals("app 0.1.9.1 crashed", CrashText.scrub("app 0.1.9.1 crashed", null));
+            assertEquals("ASoftware-iOS-Android-0.1.9.1.apk", CrashText.scrub("ASoftware-iOS-Android-0.1.9.1.apk", null));
+            // a real address next to the version still goes
+            assertEquals("0.1.9.1 (12) dns <ip> and <ip>, 0.1.9.1",
+                    CrashText.scrub("0.1.9.1 (12) dns 192.168.1.20 and 8.8.8.8, 0.1.9.1", null));
+            assertEquals("<ip>", CrashText.scrub("1.2.3.4", null));
+            assertEquals("<ip>", CrashText.scrub("0.1.9.2", null));
+            // the old kept cases hold
+            assertEquals("127.0.0.1 10.0.2.15 0.0.0.0", CrashText.scrub("127.0.0.1 10.0.2.15 0.0.0.0", null));
+            // a "-dev" build's name keeps its numbers
+            CrashText.setAppVersionName("0.1.9.1-dev");
+            assertEquals("0.1.9.1-dev (12) <ip>", CrashText.scrub("0.1.9.1-dev (12) 8.8.8.8", null));
+            // a name that is no four numbers keeps nothing extra
+            CrashText.setAppVersionName("0.2");
+            assertEquals("<ip>", CrashText.scrub("0.1.9.1", null));
+        } finally {
+            CrashText.setAppVersionName("");
+        }
+    }
+
+    @Test
     public void issueUrlEncodesSpacesAndNewlines() {
         String u = CrashText.issueUrl("o/r", "a b", "x\ny+z");
         assertEquals("https://github.com/o/r/issues/new?title=a%20b&body=x%0Ay%2Bz", u);

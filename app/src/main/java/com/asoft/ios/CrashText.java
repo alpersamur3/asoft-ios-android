@@ -1011,14 +1011,26 @@ final class CrashText {
     private static final Pattern EMAIL = Pattern.compile("[A-Za-z0-9._%+-]+@[A-Za-z][A-Za-z0-9-]*(?:\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,}");
     private static final Pattern MAC = Pattern.compile("(?<![0-9A-Fa-f:])[0-9A-Fa-f]{2}(?::[0-9A-Fa-f]{2}){5}(?![0-9A-Fa-f:])");
     private static final Pattern IPV4 = Pattern.compile("(?<![\\w.])(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})(?!\\.?\\d)");
+    /**
+     * The app's own version name ("0.1.9.1" has four numbers like an address), set by CrashReport.appVersion and
+     * prefixes; scrub keeps exactly this token and still replaces every other address.
+     */
+    private static volatile String appVersionName = "";
+
+    /** @versionName the installed version name; only its leading numbers ("0.1.9.1" of "0.1.9.1-dev") are kept */
+    static void setAppVersionName(String versionName) {
+        Matcher v = Pattern.compile("^\\d{1,3}(?:\\.\\d{1,3}){3}").matcher(versionName == null ? "" : versionName);
+        appVersionName = v.find() ? v.group() : "";
+    }
+
     /** "adb-<serial>-<suffix>", not the service types "_adb-tls-connect" and "_adb-tls-pairing" */
     private static final Pattern ADB_ID = Pattern.compile("(?<!\\w)adb-(?!tls-)[A-Za-z0-9]+-[A-Za-z0-9]+");
 
     /**
      * @text without personal data, before anything is shown for sending: the app's own folders as their
      * placeholders (@prefixes: path → "<files>" and so on, longest first), other paths in shared storage or app
-     * data as "<path>", user names in home folders, e-mail, MAC and IP addresses (not QEMU's own 10.0.2.x or
-     * loopback), and adb's mDNS names (they carry the phone's serial number).
+     * data as "<path>", user names in home folders, e-mail, MAC and IP addresses (not QEMU's own 10.0.2.x, loopback or the app's own
+     * version name), and adb's mDNS names (they carry the phone's serial number).
      */
     static String scrub(String text, Map<String, String> prefixes) {
         if (text == null || text.isEmpty()) {
@@ -1047,7 +1059,8 @@ final class CrashText {
             int a = Integer.parseInt(m.group(1)), b = Integer.parseInt(m.group(2)), c = Integer.parseInt(m.group(3)),
                     d = Integer.parseInt(m.group(4));
             boolean ip = a <= 255 && b <= 255 && c <= 255 && d <= 255;
-            boolean keep = !ip || a == 127 || a == 10 && b == 0 && c == 2 || a == 0 && b == 0 && c == 0 && d == 0;
+            boolean keep = !ip || a == 127 || a == 10 && b == 0 && c == 2 || a == 0 && b == 0 && c == 0 && d == 0
+                    || m.group().equals(appVersionName);
             m.appendReplacement(sb, keep ? Matcher.quoteReplacement(m.group()) : "<ip>");
         }
         m.appendTail(sb);

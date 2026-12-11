@@ -493,6 +493,7 @@ final class CrashReport {
     static String appVersion(Context c) {
         try {
             PackageInfo pi = c.getPackageManager().getPackageInfo(c.getPackageName(), 0);
+            CrashText.setAppVersionName(pi.versionName);
             return pi.versionName + " (" + pi.getLongVersionCode() + ")";
         } catch (Exception e) {
             return "unknown";
@@ -802,6 +803,7 @@ final class CrashReport {
     static Map<String, String> prefixes(Context c) {
         Map<String, String> m = new HashMap<>();
         String pkg = c.getPackageName();
+        appVersion(c); // (so scrub knows the version name, which looks like an address)
         m.put("/data/user/0/" + pkg + "/files", "<files>");
         m.put("/data/data/" + pkg + "/files", "<files>");
         m.put("/data/user/0/" + pkg, "<data>");
