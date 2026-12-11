@@ -17,9 +17,9 @@
       "device": "OP5D55L1",
       "soc": "SM8750",
       "android": ["16"],
-      "reports": 3,
-      "status": {"boot": "ok", "touch": "ok", "gpu3d": "ok", "audio": "mixed", "wifi": "ok", "calls": "no", "sms": "mixed", "data": "no", "camera": "no", "return": "mixed"},
-      "note": "on crDroid; the reporter says one start in two crashed the phone; the reporter saw picture errors and then a freeze"
+      "reports": 4,
+      "status": {"boot": "ok", "touch": "ok", "gpu3d": "ok", "audio": "mixed", "wifi": "ok", "calls": "mixed", "sms": "mixed", "data": "no", "camera": "no", "return": "mixed"},
+      "note": "on crDroid; the reporter says one start in two crashed the phone; the reporter saw picture errors and then a freeze; a later report from the same person says the crashes at the start came from a Magisk module (Yet Another Bootloop Protector) and stopped with it off"
     },
     {
       "maker": "Xiaomi",
@@ -86,6 +86,78 @@
       "android": ["16"],
       "reports": 1,
       "status": {"boot": "ok", "touch": "ok", "gpu3d": "partial", "audio": "partial", "wifi": "ok", "calls": "untested", "sms": "untested", "data": "untested", "camera": "no", "return": "no"}
+    },
+    {
+      "maker": "OnePlus",
+      "model": "PJD110",
+      "device": "OP5929L1",
+      "soc": "SM8650",
+      "android": ["16"],
+      "reports": 1,
+      "status": {"boot": "ok", "touch": "ok", "gpu3d": "ok", "audio": "ok", "wifi": "ok", "calls": "untested", "sms": "untested", "data": "untested", "camera": "no", "return": "ok"}
+    },
+    {
+      "maker": "Samsung",
+      "model": "SM-F976U",
+      "device": "q8q",
+      "soc": "SM8850",
+      "android": ["17"],
+      "reports": 1,
+      "status": {"boot": "ok", "touch": "no", "gpu3d": "ok", "audio": "untested", "wifi": "untested", "calls": "untested", "sms": "untested", "data": "ok", "camera": "untested", "return": "ok"}
+    },
+    {
+      "maker": "",
+      "model": "2510DPC44G",
+      "device": "annibale",
+      "soc": "SM8750",
+      "android": ["17"],
+      "reports": 1,
+      "status": {"boot": "ok", "touch": "ok", "gpu3d": "ok", "audio": "ok", "wifi": "partial", "calls": "untested", "sms": "untested", "data": "partial", "camera": "untested", "return": "ok"}
+    },
+    {
+      "maker": "Xiaomi",
+      "model": "24069RA21C",
+      "device": "peridot",
+      "soc": "SM8635",
+      "android": ["17"],
+      "reports": 1,
+      "status": {"boot": "ok", "touch": "ok", "gpu3d": "partial", "audio": "no", "wifi": "ok", "calls": "untested", "sms": "untested", "data": "untested", "camera": "untested", "return": "partial"}
+    },
+    {
+      "maker": "Samsung",
+      "model": "SM-F731B",
+      "device": "b5q",
+      "soc": "SM8550",
+      "android": ["17"],
+      "reports": 1,
+      "status": {"boot": "ok", "touch": "ok", "gpu3d": "untested", "audio": "untested", "wifi": "untested", "calls": "untested", "sms": "untested", "data": "untested", "camera": "untested", "return": "ok"}
+    },
+    {
+      "maker": "Samsung",
+      "model": "SM-S901E",
+      "device": "r0q",
+      "soc": "SM8450",
+      "android": ["16"],
+      "reports": 3,
+      "status": {"boot": "ok", "touch": "partial", "gpu3d": "no", "audio": "ok", "wifi": "no", "calls": "partial", "sms": "untested", "data": "partial", "camera": "untested", "return": "ok"}
+    },
+    {
+      "maker": "Xiaomi",
+      "model": "24129PN74G",
+      "device": "dada",
+      "soc": "SM8750",
+      "android": ["17"],
+      "reports": 1,
+      "status": {"boot": "ok", "touch": "ok", "gpu3d": "no", "audio": "untested", "wifi": "ok", "calls": "untested", "sms": "untested", "data": "ok", "camera": "untested", "return": "ok"}
+    },
+    {
+      "maker": "Xiaomi",
+      "model": "24115RA8EG",
+      "device": "amethyst",
+      "soc": "SM7635",
+      "android": ["16"],
+      "reports": 1,
+      "status": {"boot": "ok", "touch": "ok", "gpu3d": "no", "audio": "no", "wifi": "ok", "calls": "untested", "sms": "untested", "data": "partial", "camera": "untested", "return": "no"}
     }
   ]
 }

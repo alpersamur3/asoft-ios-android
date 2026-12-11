@@ -1,0 +1,66 @@
+# Nothing Phone (3a) Pro: nobody has switched this phone to iOS 27 with this app, so every row is untested.
+# The facts were read over adb (no root) on babyharpsea's A059P, 2026-12-11: Asteroids, SM7635 (Snapdragon 7s Gen 3,
+# platform volcano), Nothing OS 5.0 (C5.0-261106-1007), Android 17 (SDK 37), kernel 6.1; CPUs 0-3 at 1.80 GHz, 4-6 at
+# 2.40 GHz, 7 at 2.50 GHz (Cortex-A520 and A720, PAC); Adreno810v1 on /dev/kgsl-3d0; a 1080x2392 panel at 120/90/60/30
+# Hz, density 420; touch fts_ts. iOS 27 ran on it without root (0.1.9.1, first frame in 92 to 97 s at 1080x2388,
+# the GPU through KGSL).
+
+[port]
+format     = 1
+name       = "Phone (3a) Pro"
+maintainer = "babyharpsea"
+tier       = "experimental"
+runtime    = "bfdc036caa18"
+tested_sdk = []
+uses       = ["soc/qcom/_family"]
+
+[match]
+model_prefix = ["A059"]
+device       = "Asteroids"
+soc          = "SM7635"
+
+[panel]
+width  = 1080
+height = 2392
+hz     = 120
+scale  = 3
+
+[status]
+boot   = "untested"
+touch  = "untested"
+gpu3d  = "untested"
+audio  = "untested"
+wifi   = "untested"
+calls  = "untested"
+sms    = "untested"
+data   = "untested"
+camera = "untested"
+return = "untested"
+
+[notes]
+boot   = "never switched with this app; iOS 27 ran on it without root"
+touch  = "FocalTech fts_ts; how it wakes after the screen sleeps is not known"
+gpu3d  = "Adreno 810 drew iOS 27 without root (KGSL); never run with root"
+return = "the way back to Nothing OS was never run on this phone"
+calls  = "the modem bridge was found on the SM8750 only"
+sms    = "the modem bridge was found on the SM8750 only"
+data   = "the modem bridge was found on the SM8750 only"
+
+# Not One UI: no sec nodes, no cpufreq_limit, no watchdog device, no input device with FF_PERIODIC (no haptics).
+# The family's CPU (cpu-#-#-#, cpuss-#), GPU (gpuss-#), ddr and xo names are this phone's too.
+#
+# The heat steps stay the format's defaults until a rooted run has read the phone. Read without root, 2026-12-11:
+# - the CPU zones trip at 95 C, 110 C and 115 C, gpuss at 95 C and 115 C. Whether 95 C is a passive trip (the kernel holds
+#   the cores by the clock, as at the S25 Ultra's 105 C) was not seen; if it is, the default SoC steps tell iOS "heavy" at
+#   every throttle, and a run should move them above it as the S25 Ultra's port does.
+# - the case temperature is not read: Nothing OS has no case thermistor node, so the case steps never fire. It has thermal
+#   zones of the case (shell_front, shell_back, shell_frame and shell_max, the hottest of them, whose own trip is 43 C):
+#   once a run has checked them, this port goes to format 2 with zone_skin = ["shell_max"].
+# - /sys/kernel/gpu/gpu_max_clock and gpu_freq_table are there but unreadable without root: no clocks.gpu_cap until a rooted
+#   read has seen their values (the family's gpu.sysfs already names the KGSL node).
+
+[touch]
+ic_name = "fts_ts"
+
+[back]
+launcher = "com.nothing.launcher"

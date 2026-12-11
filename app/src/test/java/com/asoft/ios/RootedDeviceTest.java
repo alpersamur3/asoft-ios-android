@@ -11,22 +11,25 @@ import org.junit.Test;
 
 public class RootedDeviceTest {
     private static final String NOT_SUPPORTED_PREFIX =
-            "Not supported on this phone yet: it is made for the Galaxy S23 Ultra, the Galaxy S24 Ultra, the Galaxy S25, the Galaxy S25 Ultra and the Galaxy S26 Ultra, and this is ";
+            "Not supported on this phone yet: it is made for the Galaxy S23 Ultra, the Galaxy S24 Ultra, the Galaxy S25, the Galaxy S25 Ultra, the Galaxy S26 Ultra and the Phone (3a) Pro, and this is ";
 
     private static RootedDevice.Phone phone(String m, String d, String s) {
         return new RootedDevice.Phone(m, d, s);
     }
 
     @Test
-    public void thePortsAreTheTwoPhonesOfTheTableTheTwoFromOneiOSsRecordsAndTheS23Ultra() {
+    public void thePortsAreTheTwoPhonesOfTheTableTheTwoFromOneiOSsRecordsTheS23UltraAndThePhone3aPro() {
         PortCatalog ports = PortCatalog.builtin();
         assertEquals(ports.problems.toString(), 0, ports.problems.size());
-        assertEquals(5, ports.ports.size());
-        PortFile s23 = ports.ports.get(0);
-        PortFile s24 = ports.ports.get(1);
-        PortFile s26 = ports.ports.get(2);
-        PortFile s25base = ports.ports.get(3);
-        PortFile s25 = ports.ports.get(4);
+        assertEquals(6, ports.ports.size());
+        PortFile a3pro = ports.ports.get(0);
+        PortFile s23 = ports.ports.get(1);
+        PortFile s24 = ports.ports.get(2);
+        PortFile s26 = ports.ports.get(3);
+        PortFile s25base = ports.ports.get(4);
+        PortFile s25 = ports.ports.get(5);
+        assertEquals(Arrays.asList("Phone (3a) Pro", "A059", "Asteroids", "SM7635", "experimental"),
+                Arrays.asList(a3pro.name, a3pro.modelPrefixes.get(0), a3pro.device, a3pro.soc, a3pro.tier));
         assertEquals(Arrays.asList("Galaxy S23 Ultra", "SM-S918", "dm3q", "SM8550", "experimental"),
                 Arrays.asList(s23.name, s23.modelPrefixes.get(0), s23.device, s23.soc, s23.tier));
         assertEquals(Arrays.asList("Galaxy S24 Ultra", "SM-S928", "e3q", "SM8650"),
@@ -37,7 +40,7 @@ public class RootedDeviceTest {
                 Arrays.asList(s26.name, s26.modelPrefixes.get(0), s26.device, s26.soc, s26.tier));
         assertEquals(Arrays.asList("Galaxy S25", "SM-S931", "pa1q", "SM8750", "experimental"),
                 Arrays.asList(s25base.name, s25base.modelPrefixes.get(0), s25base.device, s25base.soc, s25base.tier));
-        assertEquals(Arrays.asList("SM-S918 dm3q SM8550", "SM-S928 e3q SM8650", "SM-S948 m3q SM8850", "SM-S931 pa1q SM8750", "SM-S938 pa3q SM8750"),
+        assertEquals(Arrays.asList("A059 Asteroids SM7635", "SM-S918 dm3q SM8550", "SM-S928 e3q SM8650", "SM-S948 m3q SM8850", "SM-S931 pa1q SM8750", "SM-S938 pa3q SM8750"),
                 ports.devicesBlock());
     }
 
@@ -59,6 +62,9 @@ public class RootedDeviceTest {
 
     @Test
     public void everyRowFits() {
+        assertTrue(RootedDevice.fits(phone("A059P", "Asteroids", "SM7635")));
+        assertTrue(RootedDevice.fits(phone("A059", "Asteroids", "SM7635")));
+        assertFalse(RootedDevice.fits(phone("A059P", "asteroids", "SM7635")));
         assertTrue(RootedDevice.fits(phone("SM-S918B", "dm3q", "SM8550")));
         assertFalse(RootedDevice.fits(phone("SM-S918B", "dm3q", "SM8650")));
         assertTrue(RootedDevice.fits(phone("SM-S928", "e3q", "SM8650")));

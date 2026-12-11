@@ -184,7 +184,7 @@ hardware around it (the timer, the interrupt controller and the devices).
   heat limits ([ports/](ports/README.md)). The Galaxy S25 Ultra's is the one that was run; the Galaxy
   S23 Ultra's was run once by its owner (it boots, but is laggy: its port says what was seen); the
   Galaxy S24 Ultra, S25 and S26 Ultra have ports made from other people's records that nobody has run
-  here.
+  here; the Nothing Phone (3a) Pro's was read on a phone without root and has not been run in this mode.
   On any other rooted phone, **Request a port for this phone** shows the phone's own facts and sends
   them, the way you choose, as a pull request under [ports/requests/](ports/requests/README.md) or as
   an issue.

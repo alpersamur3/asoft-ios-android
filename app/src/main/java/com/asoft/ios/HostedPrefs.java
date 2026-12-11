@@ -35,6 +35,11 @@ final class HostedPrefs {
         if (chosen != 0) {
             return clampRam(chosen);
         }
+        return ramDefault(c);
+    }
+
+    /** What this phone's memory gets while none is chosen ({@link HostedGate#ramFor} of ActivityManager's totalMem). */
+    static int ramDefault(Context c) {
         long total = 0;
         android.app.ActivityManager am = (android.app.ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE);
         if (am != null) {
@@ -43,6 +48,23 @@ final class HostedPrefs {
             total = mi.totalMem;
         }
         return HostedGate.ramFor(total);
+    }
+
+    /** The iOS 27 menu's line for the guest RAM: "iOS 27's memory: 4 GB…". */
+    static String ramMenu(int mib) {
+        return "iOS 27's memory: " + clampRam(mib) / 1024 + " GB…";
+    }
+
+    /**
+     * One choice of the memory list: the size, then what sets it apart. Less than this phone's default leaves Android more
+     * (3072 has not been run on any phone: HostedGate.ramFor); more can have Android close iOS.
+     */
+    static String ramLabel(int mib, int defaultMiB) {
+        String size = mib / 1024 + " GB";
+        if (mib == defaultMiB) {
+            return size + " (default for this phone)";
+        }
+        return size + (mib > defaultMiB ? " (Android may close iOS)" : " (leaves Android more)");
     }
 
     static void setRamMiB(Context c, int mib) {
