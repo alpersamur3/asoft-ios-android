@@ -19,5 +19,7 @@
 	<key>com.apple.private.security.no-container</key><true/>
 	<key>com.apple.private.security.disk-device-access</key><true/>
 	<key>com.apple.private.iokit.system-disk-access</key><true/>
+	<key>com.apple.private.InstallCoordination.allowed</key><true/>
+	<key>com.apple.private.InstallCoordination.overridePlaceholderDisposition</key><true/>
 </dict>
 </plist>

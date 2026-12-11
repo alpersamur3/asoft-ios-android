@@ -15,6 +15,8 @@
 //      ipatool's call on iPadOS 27; root's registerApplicationDictionary: was refused). A bundle already unpacked with every
 //      file of the .ipa at its size is kept (its files are written again all the same: they are small, and a file of the same
 //      size may differ).
+//      While it unpacks, the home screen shows the app as the App Store and TestFlight show one they install: its icon,
+//      dimmed, with a ring that fills (InstallCoordination's placeholder; see "the home screen's loading icon").
 //   3. An item that ended is marked (state/done/ID or state/failed/ID, the reason inside) and never tried again: the app that
 //      made the disk drops it from its queue when it reads the result line. Removing the marker is the only way to retry an id.
 //   4. Every app installed this way is registered again at each boot if LaunchServices no longer knows it.
@@ -469,6 +471,350 @@ next_entry(const Central *c, size_t *off, ZEntry *e)
 	return YES;
 }
 
+// ---- the home screen's loading icon (InstallCoordination, private, loaded at run time) ----
+// While an app is unpacked the home screen shows it as the App Store and TestFlight show an app they install: its icon,
+// dimmed, with a ring that fills. installcoordinationd makes that: it has installd put in a placeholder and passes the
+// progress of the app's asset promise on to SpringBoard. This program asks it for a coordinator for the bundle identifier
+// and gives it a placeholder (made by InstallCoordination from a bundle of the app's Info.plist and icons in kState/ph, laid
+// out as an unpacked .ipa: Payload/<app>) and an asset promise whose percentComplete follows the unpack (SpringBoard draws
+// the ring from it: "Waiting..." until installd has put the placeholder in, then "Loading..."). The asset promise is never
+// completed: this program installs the app, not installd (which refuses an ad hoc signed one). When
+// its registration has replaced the placeholder, the coordinator is cancelled with the placeholder disposition "retain",
+// which leaves LaunchServices' record as it is; after a failed install the disposition is "delete" and the placeholder goes.
+// The icon is a view only: when a step of it fails the app installs as before, without it.
+static const unsigned long long kIXClient = 31;     // IXClientIdentifier "IX Tool"
+static const unsigned long long kIXInstall = 1;     // install type of a new app (an initiating coordinator takes 1, 3, 4, 6)
+static const unsigned long long kIXDelete = 2;      // IXPlaceholderDisposition "Delete Placeholder"
+static const unsigned long long kIXRetain = 3;      // IXPlaceholderDisposition "Retain Placeholder"
+static id gIXCoordinator, gIXAsset, gIXObserver;
+static NSString *gIXPlaceholder;                    // the placeholder bundle installd made, when it said where
+static double gIXSent, gIXLast;
+
+@interface AsoftLoadingObserver : NSObject
+@property (nonatomic, strong) dispatch_semaphore_t news;
+@property (atomic, copy) NSString *placedAt;
+@property (atomic) BOOL placedRecord, cancelled;
+@property (atomic) double said;
+@end
+
+@implementation AsoftLoadingObserver
+- (void)coordinatorDidInstallPlaceholder:(id)coordinator atURL:(NSURL *)url
+{
+	self.placedAt = url.path;
+	say(@"loading icon: the placeholder is installed at %@", url.path);
+	dispatch_semaphore_signal(self.news);
+}
+- (void)coordinatorDidInstallPlaceholder:(id)coordinator forApplicationRecord:(id)record
+{
+	self.placedRecord = YES;
+	say(@"loading icon: the placeholder is installed (%@)", NSStringFromClass([record class]));
+	dispatch_semaphore_signal(self.news);
+}
+- (void)coordinator:(id)coordinator canceledWithReason:(NSError *)reason client:(unsigned long long)client
+{
+	self.cancelled = YES;
+	say(@"loading icon: the coordinator was cancelled by client %llu: %@", client, reason.localizedDescription ?: @"no reason");
+	dispatch_semaphore_signal(self.news);
+}
+- (void)coordinatorDidCompleteSuccessfully:(id)coordinator forApplicationRecord:(id)record
+{
+	say(@"loading icon: the coordinator completed");
+}
+- (void)coordinator:(id)coordinator didUpdateProgress:(double)progress forPhase:(unsigned long long)phase overallProgress:(double)overall
+{
+	// what SpringBoard is told, one line in five seconds
+	if (uptime() - self.said >= 5) {
+		self.said = uptime();
+		say(@"loading icon: phase %llu at %.2f, overall %.2f", phase, progress, overall);
+	}
+}
+@end
+
+static NSString *
+real_path(NSString *path)
+{
+	char buf[PATH_MAX];
+	return path && realpath(path.fileSystemRepresentation, buf) ? @(buf) : nil;
+}
+
+// A placeholder bundle (installd's, for the loading icon): an Info.plist whose CFBundleExecutable is not there.
+static BOOL
+is_placeholder(NSString *app)
+{
+	NSDictionary *info = [NSDictionary dictionaryWithContentsOfFile:[app stringByAppendingPathComponent:@"Info.plist"]];
+	NSString *exe = [info isKindOfClass:NSDictionary.class] ? info[@"CFBundleExecutable"] : nil;
+	return [exe isKindOfClass:NSString.class] && exe.length &&
+	    ![NSFileManager.defaultManager fileExistsAtPath:[app stringByAppendingPathComponent:exe]];
+}
+
+// The bundle InstallCoordination makes the placeholder from: dir/Payload/<app>/ with the .ipa's Info.plist, Assets.car, the
+// icon images Info.plist names and, with exe, the main executable (the placeholder carries its entitlements). *bytes: the
+// unpacked size of the whole app, for the asset promise.
+static BOOL
+loading_stub(Disk *d, uint64_t base, uint64_t size, NSString *app, NSString *dir, BOOL exe, unsigned long long *bytes)
+{
+	Central c;
+	if (!central(d, base, size, &c)) {
+		return NO;
+	}
+	NSString *prefix = [NSString stringWithFormat:@"Payload/%@/", app];
+	NSString *to = [[dir stringByAppendingPathComponent:@"Payload"] stringByAppendingPathComponent:app];
+	[NSFileManager.defaultManager removeItemAtPath:dir error:nil];
+	BOOL ok = mkdirs(to, 0755);
+	NSDictionary *info = nil;
+	NSString *program = nil;
+	NSMutableArray *icons = [NSMutableArray array];
+	*bytes = 0;
+	for (int pass = 0; ok && pass < 2; pass++) {
+		size_t off = 0;
+		for (uint64_t i = 0; ok && i < c.entries; i++) {
+			ZEntry e;
+			if (!(ok = next_entry(&c, &off, &e))) {
+				break;
+			}
+			if (!e.name || ![e.name hasPrefix:prefix]) {
+				continue;
+			}
+			NSString *rel = [e.name substringFromIndex:prefix.length];
+			if (pass == 0 && ![rel hasSuffix:@"/"]) {
+				*bytes += e.usize;
+			}
+			if (!rel.length || [rel containsString:@"/"]) {
+				continue;       // the bundle's own top level only
+			}
+			BOOL isProgram = NO, want;
+			if (pass == 0) {
+				want = [rel isEqualToString:@"Info.plist"];
+			} else {
+				isProgram = exe && program && [rel isEqualToString:program];
+				want = isProgram || [rel isEqualToString:@"Assets.car"];
+				if (!want && [rel.pathExtension.lowercaseString isEqualToString:@"png"]) {
+					for (NSString *name in icons) {
+						if ([rel hasPrefix:name]) {
+							want = YES;
+							break;
+						}
+					}
+				}
+			}
+			if (!want || e.usize > (512ull << 20)) {
+				continue;
+			}
+			ok = unpack_entry(d, base, e.local, e.method, e.csize, e.usize, e.crc,
+			    [to stringByAppendingPathComponent:rel].fileSystemRepresentation, isProgram ? 0755 : 0644);
+		}
+		if (ok && pass == 0) {
+			info = [NSDictionary dictionaryWithContentsOfFile:[to stringByAppendingPathComponent:@"Info.plist"]];
+			if (![info isKindOfClass:NSDictionary.class]) {
+				say(@"loading icon: the .ipa has no readable %@Info.plist", prefix);
+				ok = NO;
+				break;
+			}
+			program = [info[@"CFBundleExecutable"] isKindOfClass:NSString.class] ? info[@"CFBundleExecutable"] : nil;
+			// the icon files' names: CFBundleIconFiles at the top and in CFBundleIcons(~ipad)'s CFBundlePrimaryIcon
+			NSMutableArray *lists = [NSMutableArray array];
+			for (NSString *key in @[@"CFBundleIcons", @"CFBundleIcons~ipad"]) {
+				id primary = [info[key] isKindOfClass:NSDictionary.class] ? info[key][@"CFBundlePrimaryIcon"] : nil;
+				if ([primary isKindOfClass:NSDictionary.class] && primary[@"CFBundleIconFiles"]) {
+					[lists addObject:primary[@"CFBundleIconFiles"]];
+				}
+			}
+			if (info[@"CFBundleIconFiles"]) {
+				[lists addObject:info[@"CFBundleIconFiles"]];
+			}
+			if (info[@"CFBundleIconFile"]) {
+				[lists addObject:@[info[@"CFBundleIconFile"]]];
+			}
+			for (id list in lists) {
+				for (id name in [list isKindOfClass:NSArray.class] ? list : @[]) {
+					if ([name isKindOfClass:NSString.class] && [name length]) {
+						[icons addObject:[name stringByDeletingPathExtension]];
+					}
+				}
+			}
+			if (!icons.count) {
+				[icons addObjectsFromArray:@[@"AppIcon", @"Icon"]];
+			}
+		}
+	}
+	free(c.cd);
+	return ok;
+}
+
+// Cancels a coordinator after setting its placeholder disposition (kIXRetain or kIXDelete).
+static BOOL
+loading_cancel(id coordinator, unsigned long long disposition, NSString *why)
+{
+	NSError *__autoreleasing e = nil;
+	if (!((BOOL (*)(id, SEL, unsigned long long, NSError *__autoreleasing *))objc_msgSend)(coordinator,
+	        @selector(setPlaceholderDisposition:error:), disposition, &e)) {
+		say(@"loading icon: placeholder disposition %llu not set: %@", disposition, e.localizedDescription);
+	}
+	e = nil;
+	NSError *reason = [NSError errorWithDomain:@"asoft-ipa" code:1 userInfo:@{NSLocalizedDescriptionKey: why}];
+	BOOL ok = ((BOOL (*)(id, SEL, NSError *, unsigned long long, NSError *__autoreleasing *))objc_msgSend)(coordinator,
+	    @selector(cancelForReason:client:error:), reason, kIXClient, &e);
+	if (!ok) {
+		say(@"loading icon: the coordinator was not cancelled: %@", e.localizedDescription);
+	}
+	return ok;
+}
+
+// The placeholder with its ring, before the unpack; NO (with the reason said) when the home screen will not show one.
+static BOOL
+loading_begin(Disk *d, uint64_t base, uint64_t size, NSString *app, NSString *bundle)
+{
+	gIXCoordinator = gIXAsset = gIXObserver = nil;
+	gIXPlaceholder = nil;
+	gIXSent = gIXLast = 0;
+	if (!dlopen("/System/Library/PrivateFrameworks/InstallCoordination.framework/InstallCoordination", RTLD_NOW)) {
+		say(@"loading icon: InstallCoordination does not load: %s", dlerror());
+		return NO;
+	}
+	Class coordinatorClass = NSClassFromString(@"IXInitiatingAppInstallCoordinator");
+	Class placeholderClass = NSClassFromString(@"IXPlaceholder");
+	SEL make = @selector(placeholderForInstallable:client:installType:metadata:error:);
+	SEL find = @selector(coordinatorForAppWithBundleID:withClientID:createIfNotExisting:created:error:);
+	if (![placeholderClass respondsToSelector:make] || ![coordinatorClass respondsToSelector:find]) {
+		say(@"loading icon: InstallCoordination lacks the calls it needs");
+		return NO;
+	}
+	NSFileManager *fm = NSFileManager.defaultManager;
+	NSString *stub = [kState stringByAppendingPathComponent:@"ph"];
+	unsigned long long bytes = 0;
+	id placeholder = nil;
+	NSError *__autoreleasing e = nil;
+	for (int exe = 0; !placeholder && exe < 2; exe++) {
+		if (!loading_stub(d, base, size, app, stub, exe, &bytes)) {
+			break;
+		}
+		e = nil;
+		placeholder = ((id (*)(Class, SEL, NSURL *, unsigned long long, unsigned long long, id, NSError *__autoreleasing *))
+		    objc_msgSend)(placeholderClass, make, [NSURL fileURLWithPath:stub isDirectory:YES], kIXClient, kIXInstall, nil, &e);
+		say(@"loading icon: placeholder from %@: %@", exe ? @"Info.plist, icons and the executable" : @"Info.plist and icons",
+		    placeholder ? @"made" : e.localizedDescription ?: @"not made");
+	}
+	if (!placeholder) {
+		[fm removeItemAtPath:stub error:nil];
+		return NO;
+	}
+	// The asset promise first, on a coordinator of its own: installcoordinationd cancels a coordinator whose asset it cannot
+	// find, so each kind of promise is tried on a new one. iOS 27 (24A446) takes a transfer to a path of the daemon's own
+	// (never filled: only its percentComplete is set); it does not find an out-of-band transfer this program makes.
+	id coordinator = nil, asset = nil;
+	AsoftLoadingObserver *observer = nil;
+	for (NSString *kind in @[@"IXPromisedTransferToPath", @"IXPromisedOutOfBandTransfer"]) {
+		Class assetClass = NSClassFromString(kind);
+		if (!assetClass) {
+			say(@"loading icon: no %@", kind);
+			continue;
+		}
+		for (int i = 0; i < 2 && !coordinator; i++) {
+			BOOL created = NO;
+			e = nil;
+			coordinator = ((id (*)(Class, SEL, NSString *, unsigned long long, BOOL, BOOL *, NSError *__autoreleasing *))
+			    objc_msgSend)(coordinatorClass, find, bundle, kIXClient, YES, &created, &e);
+			if (coordinator && !created) {
+				// left by an install that did not end (or by the kind tried before): cancelled, its placeholder too, and made anew
+				say(@"loading icon: %@ had a coordinator already: cancelled", bundle);
+				loading_cancel(coordinator, kIXDelete, @"an earlier asoft-ipa install did not end");
+				coordinator = nil;
+			}
+		}
+		if (!coordinator) {
+			say(@"loading icon: no coordinator for %@: %@", bundle, e.localizedDescription ?: @"none made");
+			break;
+		}
+		observer = [AsoftLoadingObserver new];
+		observer.news = dispatch_semaphore_create(0);
+		((void (*)(id, SEL, id))objc_msgSend)(coordinator, @selector(setObserver:), observer);
+		asset = ((id (*)(id, SEL, NSString *, unsigned long long, unsigned long long))objc_msgSend)([assetClass alloc],
+		    @selector(initWithName:client:diskSpaceNeeded:), [NSString stringWithFormat:@"%@ unpacked by asoft-ipa", app],
+		    kIXClient, bytes);
+		e = nil;
+		if (asset && ((BOOL (*)(id, SEL, id, NSError *__autoreleasing *))objc_msgSend)(coordinator,
+		        @selector(setAppAssetPromise:error:), asset, &e)) {
+			say(@"loading icon: asset promise %@ taken", kind);
+			break;
+		}
+		say(@"loading icon: asset promise %@ refused: %@", kind, e.localizedDescription ?: @"none made");
+		loading_cancel(coordinator, kIXDelete, @"asoft-ipa: its asset promise was refused");
+		coordinator = asset = nil;
+	}
+	if (!coordinator) {
+		[fm removeItemAtPath:stub error:nil];
+		return NO;
+	}
+	// "retain" before the placeholder: without it the cancel at the end could take the installed app for the placeholder
+	e = nil;
+	BOOL ok = ((BOOL (*)(id, SEL, unsigned long long, NSError *__autoreleasing *))objc_msgSend)(coordinator,
+	    @selector(setPlaceholderDisposition:error:), kIXRetain, &e);
+	if (!ok) {
+		say(@"loading icon: the placeholder disposition \"retain\" was refused: %@", e.localizedDescription);
+	} else {
+		e = nil;
+		ok = ((BOOL (*)(id, SEL, id, NSError *__autoreleasing *))objc_msgSend)(coordinator, @selector(setPlaceholderPromise:error:),
+		    placeholder, &e);
+		if (!ok) {
+			say(@"loading icon: the placeholder was refused: %@", e.localizedDescription);
+		}
+	}
+	if (!ok) {
+		loading_cancel(coordinator, kIXDelete, @"asoft-ipa could not set its placeholder");
+		[fm removeItemAtPath:stub error:nil];
+		return NO;
+	}
+	// installcoordinationd says when the placeholder is in (or that it cancelled the coordinator)
+	dispatch_semaphore_wait(observer.news, dispatch_time(DISPATCH_TIME_NOW, 30 * NSEC_PER_SEC));
+	BOOL placed = observer.placedAt != nil || observer.placedRecord;
+	if (observer.cancelled) {
+		say(@"loading icon: installcoordinationd cancelled it before the unpack");
+		[fm removeItemAtPath:stub error:nil];
+		return NO;
+	}
+	unsigned long long state = [coordinator respondsToSelector:@selector(coordinationState)]
+	    ? ((unsigned long long (*)(id, SEL))objc_msgSend)(coordinator, @selector(coordinationState)) : 0;
+	say(@"loading icon: %@ (coordination state %llu), %.0f MiB to unpack", placed ? @"on the home screen"
+	    : @"no word from installcoordinationd in 30 s", state, bytes / 1048576.0);
+	gIXCoordinator = coordinator;
+	gIXAsset = asset;
+	gIXObserver = observer;
+	gIXPlaceholder = observer.placedAt;
+	return YES;
+}
+
+// The ring: the share of the bytes unpacked, at most four times a second (never 1: the asset is not complete).
+static void
+loading_progress(unsigned long long done, unsigned long long total)
+{
+	if (!gIXAsset || !total) {
+		return;
+	}
+	double f = MIN((double)done / total, 0.99), now = uptime();
+	if (f == gIXLast || (now - gIXSent < 0.25 && f < 0.99)) {
+		return;
+	}
+	gIXSent = now;
+	gIXLast = f;
+	((void (*)(id, SEL, double))objc_msgSend)(gIXAsset, @selector(setPercentComplete:), f);
+}
+
+// After the item: installed, LaunchServices has the app where the placeholder was and "retain" leaves it; not installed, the
+// placeholder goes.
+static void
+loading_end(BOOL installed)
+{
+	if (!gIXCoordinator) {
+		return;
+	}
+	loading_cancel(gIXCoordinator, installed ? kIXRetain : kIXDelete,
+	    installed ? @"installed by asoft-ipa" : @"asoft-ipa did not install it");
+	say(@"loading icon: ended (%@)", installed ? @"the app took its place" : @"placeholder removed");
+	gIXCoordinator = gIXAsset = gIXObserver = nil;
+	gIXPlaceholder = nil;
+	[NSFileManager.defaultManager removeItemAtPath:[kState stringByAppendingPathComponent:@"ph"] error:nil];
+}
+
 // Unpacks Payload/<app>/... of the zip at [base, base + size) into dir (which becomes <container>/<app>). With check
 // (a set of relative paths the item's files replace, which are not compared), nothing is written: YES when dir already holds
 // every other entry at its size, so a bundle unpacked by an earlier start is not written again (the Data store grows by what
@@ -594,6 +940,7 @@ unpack_ipa(Disk *d, uint64_t base, uint64_t size, NSString *app, NSString *dir, 
 		ok = unpack_entry(d, base, e.local, e.method, e.csize, e.usize, e.crc, to.fileSystemRepresentation, (mode & 0111) ? 0755 : 0644);
 		files++;
 		*bytes += e.usize;
+		loading_progress(*bytes, totalBytes);
 		if (uptime() - shown >= 2) {
 			shown = uptime();
 			status(gItem, @"unpack %u %u %llu %llu", files, total, *bytes >> 20, totalBytes >> 20);
@@ -990,11 +1337,34 @@ install(Disk *d, NSDictionary *h)
 		status(gItem, @"kept %llu", bytes >> 20);
 	} else {
 		gWhy = nil;     // (the check's mismatch is no error)
+		// the loading icon first: installd may make the bundle container anew for its placeholder
+		if (loading_begin(d, ipaOffset, ipaSize, app, bundle)) {
+			NSString *now = container_path(container(@"MCMAppContainer", bundle));
+			if (now && ![now isEqualToString:root]) {
+				say(@"bundle container now %@", now);
+				root = now;
+				tmp = [root stringByAppendingPathComponent:[app stringByAppendingString:@".asoft-tmp"]];
+				dst = [root stringByAppendingPathComponent:app];
+			}
+		}
+		gWhy = nil;     // (a loading icon that could not be shown is no error of the install)
+		// the placeholder's bundle stays until the app is unpacked: the home screen shows its icon meanwhile
+		NSMutableArray *placeholders = [NSMutableArray array];
 		for (NSString *old in [fm contentsOfDirectoryAtPath:root error:nil]) {
 			if ([old hasSuffix:@".app"] || [old hasSuffix:@".asoft-tmp"]) {
+				NSString *path = [root stringByAppendingPathComponent:old];
+				if (gIXCoordinator && is_placeholder(path)) {
+					say(@"keeping the placeholder %@ until the app is unpacked", old);
+					[placeholders addObject:path];
+					continue;
+				}
 				say(@"removing the old %@", old);
-				[fm removeItemAtPath:[root stringByAppendingPathComponent:old] error:nil];
+				[fm removeItemAtPath:path error:nil];
 			}
+		}
+		NSString *elsewhere = real_path(gIXPlaceholder);
+		if (elsewhere && ![elsewhere.stringByDeletingLastPathComponent isEqualToString:real_path(root)]) {
+			[placeholders addObject:elsewhere];
 		}
 		double t0 = uptime();
 		if (!unpack_ipa(d, ipaOffset, ipaSize, app, tmp, &bytes, nil)) {
@@ -1002,6 +1372,13 @@ install(Disk *d, NSDictionary *h)
 			return NO;
 		}
 		say(@"unpacked in %.0f s", uptime() - t0);
+		for (NSString *path in placeholders) {
+			say(@"removing the placeholder's bundle %@", path.lastPathComponent);
+			[fm removeItemAtPath:path error:nil];
+		}
+		if ([fm fileExistsAtPath:dst]) {
+			[fm removeItemAtPath:dst error:nil];
+		}
 		if (rename(tmp.fileSystemRepresentation, dst.fileSystemRepresentation)) {
 			err(@"rename to %@: %s", dst, strerror(errno));
 			[fm removeItemAtPath:tmp error:nil];
@@ -1073,6 +1450,7 @@ install_all(Disk *d, NSArray *items)
 		BOOL ok;
 		@autoreleasepool {
 			ok = install(d, h);
+			loading_end(ok);
 		}
 		if (ok) {
 			[@"" writeToFile:marker(@"done", iid) atomically:YES encoding:NSUTF8StringEncoding error:nil];
@@ -1255,7 +1633,7 @@ main(int argc, char **argv)
 		for (NSString *sub in @[@"apps", @"done", @"failed"]) {
 			mkdir([kState stringByAppendingPathComponent:sub].fileSystemRepresentation, 0755);
 		}
-		say(@"start: version 3, pid %d, uid %d, uptime %.0f s", getpid(), getuid(), uptime());
+		say(@"start: version 4, pid %d, uid %d, uptime %.0f s", getpid(), getuid(), uptime());
 		for (int i = 0; !running("SpringBoard"); i++) {
 			if (i == 900) {
 				say(@"no SpringBoard after 15 min: nothing done");

@@ -489,7 +489,7 @@ test_T126() {
   assert_eq "$(tail -c +25 "$TESTS/ipa-part.addon" | od -An -tx1 | tr -d ' \n')" "$(tail -c +65 "$_a" | od -An -tx1 | tr -d ' \n')"
   _l=$STAGE/session/ipa/kernel.kc.gpuaddon.cdhashes
   assert_eq "1111111111111111111111111111111111111111 a/b
-c077fd288395024bb9a8c40c94abf364e183f87f oneios/sapd/asoft-ipa
+9ae55520f1ca49e2365b8ca1f354b19b761a7440 oneios/sapd/asoft-ipa
 2222222222222222222222222222222222222222 app/com.x.y/Game Name" "$(cat "$_l")"
   assert_contains "$OUT" "1 app line(s), and the inbox as its last disk"
   # no inbox: the link only (installed apps keep their trust)

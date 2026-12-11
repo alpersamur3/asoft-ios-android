@@ -7,3 +7,5 @@
 app/src/main/assets/rooted/*.sh text eol=lf
 app/src/main/assets/rooted/*.sh.in text eol=lf
 app/src/test/sh/** text eol=lf
+# a boot add-on fixture is bytes: a CR LF pair in it must stay
+app/src/test/sh/**/*.addon binary

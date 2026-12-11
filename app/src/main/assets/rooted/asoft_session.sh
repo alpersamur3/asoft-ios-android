@@ -2261,8 +2261,8 @@ recheck_set() {
 # app waits (ipa/inbox.img, the app's), the inbox goes in as the last disk, after the set's disks in the engine's own
 # order (a disk= replaces its whole list). IPA_SET gets the --set words; any doubt leaves all of them out, and iOS starts
 # as it would without the apps. Every file the engine reads here is root's: the app's files are copied in first.
-IPA_ADDON_SHA=41b93f53561556da7c25e8e86ba8fd33fe11d8ca39907cef8de810121d7988b1
-IPA_CDHASH=c077fd288395024bb9a8c40c94abf364e183f87f
+IPA_ADDON_SHA=da3436f1da044aae98c3e33fc2ad2f1106685270243a19c46b78dbd565e54fc3
+IPA_CDHASH=9ae55520f1ca49e2365b8ca1f354b19b761a7440
 ipa_le32() {
   printf "\\$(printf %03o $(($1 & 255)))\\$(printf %03o $((($1 >> 8) & 255)))\\$(printf %03o $((($1 >> 16) & 255)))\\$(printf %03o $((($1 >> 24) & 255)))"
 }

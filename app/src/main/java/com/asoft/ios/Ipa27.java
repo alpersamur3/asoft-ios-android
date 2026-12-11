@@ -55,8 +55,8 @@ final class Ipa27 {
      * rooted session script (IPA_ADDON_SHA); its program's CDHash goes into the trust list.
      */
     static final String ADDON_ASSET = "hosted/asoft-ipa.addon";
-    static final String ADDON_SHA256 = "41b93f53561556da7c25e8e86ba8fd33fe11d8ca39907cef8de810121d7988b1";
-    static final String INSTALLER_CDHASH = "c077fd288395024bb9a8c40c94abf364e183f87f";
+    static final String ADDON_SHA256 = "da3436f1da044aae98c3e33fc2ad2f1106685270243a19c46b78dbd565e54fc3";
+    static final String INSTALLER_CDHASH = "9ae55520f1ca49e2365b8ca1f354b19b761a7440";
     static final String INSTALLER_PATH = "oneios/sapd/asoft-ipa";
     /** In the folder: the add-on part and the apps' trust lines, for the rooted mode's session script (it reads both). */
     static final String ROOTED_ADDON = "installer.addon", ROOTED_LIST = "rooted.cdhashes", ROOTED_EVENTS = "rooted.events";
