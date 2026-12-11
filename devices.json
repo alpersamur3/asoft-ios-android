@@ -24,8 +24,8 @@
       "os": ["ios27-open"],
       "state": "works",
       "phone": "Samsung SM-S928B",
-      "phones": ["SM-S928B", "SM-S928U", "PJD110", "OPD2402", "CPH2581", "NX721J", "CPH2691", "SM-S921U", "CPH2645"],
-      "note": "twelve reports: iOS 27 ran 19 min on Android 17 with 4 GB; first picture after 1 min 21 s; free memory went down to 1101 MB; the reporter calls it very slow. A Samsung SM-S928U: ran 21 min on Android 17 with 4 GB; first picture after 1 min 11 s; the phone reached thermal status critical; free memory went down to 1801 MB. A OnePlus PJD110: ran 11 min on Android 16 with 4 GB; first picture after 2 min; free memory went down to 2097 MB; the reporter calls it quite laggy. An OPPO OPD2402: ran 21 min on Android 17 with 4 GB; first picture after 1 min 41 s; free memory went down to 1120 MB. A OnePlus CPH2581: ran 20 min on Android 17 with 4 GB; first picture after 1 min 15 s; the phone reached thermal status severe; free memory went down to 2080 MB; the reporter calls it laggy. A Nubia NX721J: ran 21 min on Android 15 with 4 GB; first picture after 55 s; free memory went down to 1273 MB. A OnePlus CPH2691: ran 14 min on Android 17 with 4 GB; first picture after 2 min 17 s; free memory went down to 618 MB; the reporter calls it slow and unresponsive. A Samsung SM-S921U: ran 15 min on Android 17 with 3 GB; first picture after 1 min 32 s; free memory went down to 592 MB; the reporter calls it very slow at times. A OnePlus CPH2645: ran 22 min on Android 17 with 4 GB; first picture after 1 min 41 s; free memory went down to 1230 MB; the reporter saw big stutters and a low frame rate"
+      "phones": ["SM-S928B", "SM-S928U", "PJD110", "OPD2402", "CPH2581", "NX721J", "CPH2691", "SM-S921U", "CPH2645", "SM-F741U"],
+      "note": "14 reports: iOS 27 ran 19 min on Android 17 with 4 GB; first picture after 1 min 21 s; free memory went down to 1101 MB; the reporter calls it very slow. A Samsung SM-S928U: ran 21 min on Android 17 with 4 GB; first picture after 1 min 11 s; the phone reached thermal status critical; free memory went down to 1801 MB. A OnePlus PJD110: ran 11 min on Android 16 with 4 GB; first picture after 2 min; free memory went down to 2097 MB; the reporter calls it quite laggy. An OPPO OPD2402: ran 21 min on Android 17 with 4 GB; first picture after 1 min 41 s; free memory went down to 1120 MB. A OnePlus CPH2581: ran 20 min on Android 17 with 4 GB; first picture after 1 min 15 s; the phone reached thermal status severe; free memory went down to 2080 MB; the reporter calls it laggy. A Nubia NX721J: ran 21 min on Android 15 with 4 GB; first picture after 55 s; free memory went down to 1273 MB. A OnePlus CPH2691: ran 14 min on Android 17 with 4 GB; first picture after 2 min 17 s; free memory went down to 618 MB; the reporter calls it slow and unresponsive. A Samsung SM-S921U: ran 15 min on Android 17 with 3 GB; first picture after 1 min 32 s; free memory went down to 592 MB; the reporter calls it very slow at times. A OnePlus CPH2645: ran 22 min on Android 17 with 4 GB; first picture after 1 min 41 s; free memory went down to 1230 MB; the reporter saw big stutters and a low frame rate. A Samsung SM-F741U: ran 1 h 56 min on Android 17 with 4 GB; first picture after 1 min 17 s; the phone reached thermal status critical; free memory went down to 964 MB"
     },
     {
       "soc": "SM8850",
@@ -33,8 +33,8 @@
       "os": ["ios27-open"],
       "state": "works",
       "phone": "Samsung SM-F971B",
-      "phones": ["SM-F971B", "SM-F776U", "SM-F976B", "SM-S948U", "25098PN5AC"],
-      "note": "five reports: iOS 27 ran 17 min on Android 17 with 4 GB; first picture after 42 s; the phone reached thermal status severe; free memory went down to 1614 MB; touches are stretched sideways on the wide inner screen. A Samsung SM-F776U: ran 32 min on Android 17 with 4 GB; first picture after 34 s; free memory went down to 813 MB. A Samsung SM-F976B: ran 12 min on Android 17 with 4 GB; first picture after 45 s; the phone reached thermal status severe; free memory went down to 3671 MB. A Samsung SM-S948U: ran 16 min on Android 17 with 4 GB; first picture after 46 s; free memory went down to 827 MB. A Xiaomi 25098PN5AC: ran 11 min on Android 16 with 4 GB; first picture after 1 min 14 s; free memory went down to 1941 MB"
+      "phones": ["SM-F971B", "SM-F776U", "SM-F976B", "SM-S948U", "25098PN5AC", "25113PN0EI"],
+      "note": "six reports: iOS 27 ran 17 min on Android 17 with 4 GB; first picture after 42 s; the phone reached thermal status severe; free memory went down to 1614 MB; touches are stretched sideways on the wide inner screen. A Samsung SM-F776U: ran 32 min on Android 17 with 4 GB; first picture after 34 s; free memory went down to 813 MB. A Samsung SM-F976B: ran 12 min on Android 17 with 4 GB; first picture after 45 s; the phone reached thermal status severe; free memory went down to 3671 MB. A Samsung SM-S948U: ran 16 min on Android 17 with 4 GB; first picture after 46 s; free memory went down to 827 MB. A Xiaomi 25098PN5AC: ran 11 min on Android 16 with 4 GB; first picture after 1 min 14 s; free memory went down to 1941 MB. A Xiaomi 25113PN0EI: ran 17 min on Android 17 with 4 GB; first picture after 1 min 59 s; free memory went down to 1093 MB"
     },
     {
       "soc": "SM8550",
@@ -71,6 +71,15 @@
       "phone": "HONOR WKL-AN20",
       "phones": ["WKL-AN20"],
       "note": "one report: iOS 27 ran 22 min on Android 17 with 4 GB; first picture after 36 s; the phone reached thermal status severe; free memory went down to 2027 MB"
+    },
+    {
+      "soc": "SM7475",
+      "gpu": "Turnip Adreno (TM) 725",
+      "os": ["ios27-open"],
+      "state": "works",
+      "phone": "Xiaomi 23049PCD8G",
+      "phones": ["23049PCD8G"],
+      "note": "one report: iOS 27 ran 18 min on Android 15 with 4 GB; first picture after 2 min 41 s; free memory went down to 1637 MB"
     },
     {
       "soc": "SM8850",
@@ -647,6 +656,14 @@
       "state": "works",
       "phone": "OPPO CPH2249",
       "note": "one report: iOS 16 ran 55 min on Android 13 at 4 GB, up to 22 fps; the setup took 9 h 41 min (Download from Apple 21 min 12 s, Kernel with the iPhone's device tree 1 min 30 s, Build the iOS disk 7 h 4 min, Pack the disk 21 min 23 s, Set it up in the app 0 s, First start of iOS (once, about 40 min) 1 h 52 min); free memory went down to 3184 MB"
+    },
+    {
+      "soc": "SM6350",
+      "gpu": "",
+      "os": ["ios16"],
+      "state": "works",
+      "phone": "Sony SOG04",
+      "note": "one report: iOS 16 ran 25 min on Android 13 at 2 GB, up to 6 fps; the setup took 10 h 49 min (Build the iOS disk 4 h 40 min, Pack the disk 20 min 25 s, Set it up in the app 0 s, First start of iOS (once, about 40 min) 5 h 47 min); the phone reached thermal status severe; free memory went down to 343 MB; the reporter calls the performance not great"
     }
   ]
 }
