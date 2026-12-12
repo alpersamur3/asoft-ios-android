@@ -547,6 +547,11 @@ public class HostedService extends Service {
                 }
                 readyS = (int) ((SystemClock.elapsedRealtime() - t0) / 1000);
                 note("first frame " + readyS + " s after the start");
+                // whether iOS draws on the Adreno or on the CPU: xnuhost wrote it before the boot, in its own log
+                String gpu = HostedRun.gpuNote(new File(HostedRun.out(root), HostedRun.LOG));
+                if (gpu != null) {
+                    note(gpu);
+                }
                 HostedPrefs.setLastReadyS(this, readyS);       // the home card's "last start N s"
             }
             long now = SystemClock.elapsedRealtime();
