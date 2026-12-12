@@ -158,6 +158,42 @@
       "android": ["16"],
       "reports": 1,
       "status": {"boot": "ok", "touch": "ok", "gpu3d": "no", "audio": "no", "wifi": "ok", "calls": "untested", "sms": "untested", "data": "partial", "camera": "untested", "return": "no"}
+    },
+    {
+      "maker": "Xiaomi",
+      "model": "24117RK2CG",
+      "device": "zorn",
+      "soc": "SM8650",
+      "android": ["16"],
+      "reports": 1,
+      "status": {"boot": "ok", "touch": "ok", "gpu3d": "ok", "audio": "no", "wifi": "ok", "calls": "partial", "sms": "ok", "data": "partial", "camera": "no", "return": "partial"}
+    },
+    {
+      "maker": "Nubia",
+      "model": "NX741J",
+      "device": "PQ85A01",
+      "soc": "SM8850",
+      "android": ["16"],
+      "reports": 1,
+      "status": {"boot": "ok", "touch": "ok", "gpu3d": "partial", "audio": "partial", "wifi": "ok", "calls": "no", "sms": "no", "data": "no", "camera": "untested", "return": "ok"}
+    },
+    {
+      "maker": "OnePlus",
+      "model": "CPH2655",
+      "device": "OP5D55L1",
+      "soc": "SM8750",
+      "android": ["16"],
+      "reports": 1,
+      "status": {"boot": "ok", "touch": "ok", "gpu3d": "ok", "audio": "ok", "wifi": "ok", "calls": "no", "sms": "ok", "data": "ok", "camera": "untested", "return": "no"}
+    },
+    {
+      "maker": "Xiaomi",
+      "model": "25091RP04G",
+      "device": "piano",
+      "soc": "SM8750P",
+      "android": ["17"],
+      "reports": 1,
+      "status": {"boot": "ok", "touch": "no", "gpu3d": "ok", "audio": "untested", "wifi": "untested", "calls": "untested", "sms": "untested", "data": "untested", "camera": "untested", "return": "no"}
     }
   ]
 }
