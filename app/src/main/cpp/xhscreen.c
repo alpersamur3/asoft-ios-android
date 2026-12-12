@@ -178,7 +178,10 @@ JNIEXPORT jint JNICALL Java_com_asoft_ios_HostedScreen_nRun(JNIEnv *env, jclass 
   const struct xhd_frame *f = &c->frame;
   ANativeWindow *window = ANativeWindow_fromSurface(env, surface);
   if (!window) { LOGE("screen: no native window for the surface"); return -1; }
-  int format = FORMAT_BGRA_8888;
+  // RGBX_8888, the SurfaceView's own format: Samsung Android 16's SurfaceFlinger aborts (SIGABRT, "Unable to
+  // generate SkImage") when its RenderEngine composites a BGRA_8888 window as GL_TEXTURE_EXTERNAL_OES (#820,
+  // S22/S23). xhd_copy's last argument still swaps the guest's B/R bytes for this format.
+  int format = FORMAT_RGBX_8888;
   ANativeWindow_setBuffersGeometry(window, (int32_t)f->width, (int32_t)f->height, format);
   struct xhd_rect pending = { 0, 0, f->width, f->height };
   unsigned long frames = 0;

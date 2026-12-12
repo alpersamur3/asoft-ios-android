@@ -2,11 +2,13 @@ package com.asoft.ios;
 
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.os.Build;
 import android.util.Log;
 import android.view.Surface;
 import android.view.SurfaceControl;
 
 import java.io.File;
+import java.util.Locale;
 
 /**
  * iOS 27's frames (session/display.sock, native libxhscreen.so) on a Surface; one display thread per surface. The
@@ -133,7 +135,26 @@ final class HostedScreen {
         }
     }
 
+    /**
+     * Samsung Android 16's SurfaceFlinger aborts (SIGABRT, "Unable to generate SkImage") when its RenderEngine
+     * composites the BGRA AHardwareBuffer ring as GL_TEXTURE_EXTERNAL_OES: the system_server then restarts the
+     * framework, which looks like a phone restart (#820, S22/S23). The memfd copy path below writes RGBX_8888 and
+     * does not take that render path; the ring stays on the phones it was tested on.
+     */
+    private static boolean surfaceFlingerAbortsOnRing() {
+        if (Build.VERSION.SDK_INT != 36 || !"samsung".equalsIgnoreCase(Build.MANUFACTURER)) {
+            return false;
+        }
+        String model = Build.MODEL == null ? "" : Build.MODEL.toUpperCase(Locale.ROOT);
+        return model.startsWith("SCG14") || model.startsWith("SM-S901") || model.startsWith("SM-S906")
+                || model.startsWith("SM-S908") || model.startsWith("SM-S911") || model.startsWith("SM-S916")
+                || model.startsWith("SM-S918");
+    }
+
     private boolean ringAllowed() {
+        if (surfaceFlingerAbortsOnRing()) {
+            return false;
+        }
         File dir = new File(sockPath).getParentFile();
         return dir == null || !new File(dir, "display-copy").exists();
     }
