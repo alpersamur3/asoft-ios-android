@@ -8,7 +8,6 @@ import android.view.Surface;
 import android.view.SurfaceControl;
 
 import java.io.File;
-import java.util.Locale;
 
 /**
  * iOS 27's frames (session/display.sock, native libxhscreen.so) on a Surface; one display thread per surface. The
@@ -136,19 +135,14 @@ final class HostedScreen {
     }
 
     /**
-     * Samsung Android 16's SurfaceFlinger aborts (SIGABRT, "Unable to generate SkImage") when its RenderEngine
+     * Android 16's SurfaceFlinger aborts (SIGABRT, "Unable to generate SkImage") when its RenderEngine
      * composites the BGRA AHardwareBuffer ring as GL_TEXTURE_EXTERNAL_OES: the system_server then restarts the
-     * framework, which looks like a phone restart (#820, S22/S23). The memfd copy path below writes RGBX_8888 and
-     * does not take that render path; the ring stays on the phones it was tested on.
+     * framework, which looks like a phone restart. Seen on Samsung S22/S23 (#820) and on a Nothing Phone 2
+     * (Pong, #979), with the same tombstone; it is the Android 16 RenderEngine path, not one maker's.
+     * The memfd copy path below writes RGBX_8888 and does not take it; the ring stays on other Androids.
      */
     private static boolean surfaceFlingerAbortsOnRing() {
-        if (Build.VERSION.SDK_INT != 36 || !"samsung".equalsIgnoreCase(Build.MANUFACTURER)) {
-            return false;
-        }
-        String model = Build.MODEL == null ? "" : Build.MODEL.toUpperCase(Locale.ROOT);
-        return model.startsWith("SCG14") || model.startsWith("SM-S901") || model.startsWith("SM-S906")
-                || model.startsWith("SM-S908") || model.startsWith("SM-S911") || model.startsWith("SM-S916")
-                || model.startsWith("SM-S918");
+        return Build.VERSION.SDK_INT == 36;
     }
 
     private boolean ringAllowed() {
