@@ -96,7 +96,8 @@ final class HostedRun {
      * of dev-args.txt, `--set` and `boot-args-add=` (a later --set of the same key replaces this one; to keep other
      * boot arguments write them all after the `=` and leave this one out).
      */
-    static final String ACTUATOR_OFF = "boot-args-add=oneios-actuator=0";
+    // TEST BUILD for #976 (Adreno 810 glyphs): Turnip without GMEM (TU_DEBUG=sysmem,nocb through the Metal plug-in's sheng-tu-debug=)
+    static final String ACTUATOR_OFF = "boot-args-add=oneios-actuator=0 sheng-tu-debug=sysmem,nocb";
 
     /** A --set key: lower case, digits, dashes; its value has no space and no NUL. */
     private static final Pattern SET = Pattern.compile("[a-z][a-z0-9-]*=[^\\s\\u0000]+");
