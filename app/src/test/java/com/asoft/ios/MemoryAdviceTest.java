@@ -26,7 +26,7 @@ public class MemoryAdviceTest {
 
     @Test
     public void bigSwapAndIos27At4GbGetBothLines() {
-        assertEquals("\nAndroid holds 3.7 GB of other apps in swap; restarting the phone empties it."
+        assertEquals("\nAndroid holds 3.7 GB in swap; restarting the phone empties it."
                 + "\nOr give iOS 27 less: 3 GB in its card's menu (iOS 27's memory).",
                 MemoryBeforeStart.advice("iOS 27", MemoryBeforeStart.swapUsed(MEMINFO), 4096));
     }
@@ -37,7 +37,7 @@ public class MemoryAdviceTest {
         assertEquals("", MemoryBeforeStart.advice("iOS 26", 0, 4096));
         assertEquals("\nOr give iOS 27 less: 3 GB in its card's menu (iOS 27's memory).",
                 MemoryBeforeStart.advice("iOS 27", MemoryBeforeStart.SWAP_NOTE_BYTES - 1, 6144));
-        assertEquals("\nAndroid holds 1.5 GB of other apps in swap; restarting the phone empties it.",
+        assertEquals("\nAndroid holds 1.5 GB in swap; restarting the phone empties it.",
                 MemoryBeforeStart.advice("the iOS 16 setup", MemoryBeforeStart.SWAP_NOTE_BYTES, 0));
     }
 }

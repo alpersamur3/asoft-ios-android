@@ -71,7 +71,7 @@ final class MemoryBeforeStart {
     static String advice(String what, long swapUsed, int ios27RamMiB) {
         StringBuilder b = new StringBuilder();
         if (swapUsed >= SWAP_NOTE_BYTES) {
-            b.append("\nAndroid holds ").append(gb(swapUsed)).append(" of other apps in swap; restarting the phone empties it.");
+            b.append("\nAndroid holds ").append(gb(swapUsed)).append(" in swap; restarting the phone empties it.");
         }
         if ("iOS 27".equals(what) && ios27RamMiB > HostedPrefs.RAM_CHOICES_MIB[0]) {
             b.append("\nOr give iOS 27 less: ").append(HostedPrefs.RAM_CHOICES_MIB[0] / 1024)
