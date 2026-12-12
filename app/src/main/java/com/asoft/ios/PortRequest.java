@@ -559,7 +559,6 @@ final class PortRequest {
     static final String ASK_TITLE_NEW = "Request a port for this phone";
     static final String ASK_TITLE_UPDATE = "Request a port update";
     static final String ASK_ROOT = "Ask for root and read";
-    static final String OPEN_GITHUB = "Open GitHub";
 
     /** What the first question says is read, and what is not. */
     static String askText(Kind kind, String reason) {
@@ -672,16 +671,9 @@ final class PortRequest {
     static final String PAGE_NOTE = "Nothing has been sent, and nothing is on the clipboard. The app sends nothing itself: you send "
             + "the request on GitHub, from your own account. Everything that goes there is at the end of this page.";
 
-    static final String PR_HEAD = "As a pull request (recommended)";
-    static final String PR_WHY = "The port file can be written straight onto your pull request, so your phone's port is made "
-            + "faster, and your name is among the project's contributors. Two steps; the first is needed only once.";
-
-    static final String FORK_HEAD = "Step 1: your copy of the project";
     static final String FORK_TEXT = "A pull request comes from a copy of the project under your own GitHub name (a fork). GitHub "
             + "opens its page for that: sign in if it asks, tap \"Create fork\", and come back here. If it says you have a "
             + "fork already, just come back.";
-    static final String FORK_BUTTON = "Make your copy on GitHub";
-    static final String FORK_BUTTON_AGAIN = "Open that page again";
 
     /**
      * Under step 1, what the app knows of it: @now, its page was opened from this page; @before, on an earlier visit. Null
@@ -737,12 +729,6 @@ final class PortRequest {
                 + after;
     }
 
-    static final String PR_BUTTON = "Open the request on GitHub";
-    static final String PR_OPENED = "Opened. Once GitHub shows your pull request you are done and can close this page; GitHub "
-            + "writes to you when someone answers.";
-
-    static final String ISSUE_HEAD = "Or as an issue";
-
     static String issueText(Sheet s) {
         if (!s.fileNeeded) {
             return "One tap, and no copy of the project is needed: GitHub opens a new issue with the same text filled in, "
@@ -754,17 +740,10 @@ final class PortRequest {
                 + "and tap \"Create\". It needs a GitHub account too, and gets the same care.";
     }
 
-    static final String ISSUE_BUTTON = "Open it as an issue";
-    static final String ISSUE_OPENED = "Opened. Once GitHub shows your issue you are done and can close this page.";
-
-    static final String FACTS_HEAD = "Everything that goes to GitHub";
-
     /** After the file went to Downloads: the name it has there. */
     static String savedText(String saved) {
         return "The facts are in Downloads as " + saved + ".";
     }
-
-    static final String NOT_SAVED_TITLE = "The file was not saved";
 
     /** When the file could not be saved: what goes to GitHub without it. */
     static String notSavedText(String why) {

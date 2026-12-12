@@ -70,7 +70,7 @@ public class PortRequestActivity extends Activity {
         handed = null;
         if (sheet == null) {
             // nothing to show (a request too large to keep, and the app was ended meanwhile): the panel is where one is made
-            Toast.makeText(this, "The request is no longer in memory: make it again.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, R.string.port_request_gone_toast, Toast.LENGTH_LONG).show();
             finish();
             return;
         }
@@ -117,25 +117,25 @@ public class PortRequestActivity extends Activity {
 
     private void draw() {
         box.removeAllViews();
-        box.addView(Ui.link(this, "\u2039 Back", Ui.LINK, v -> finish()), new LinearLayout.LayoutParams(-2, -2));
+        box.addView(Ui.link(this, getString(R.string.port_request_back_link), Ui.LINK, v -> finish()), new LinearLayout.LayoutParams(-2, -2));
         text(PortRequest.pageTitle(sheet), 24, Ui.TEXT, 6).setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
         text(sheet.brief, 15, Ui.TEXT, 10);
         if (!sheet.tooLong.isEmpty()) {
             text(sheet.tooLong, 14, Ui.ORANGE, 8);
         }
         text(PortRequest.PAGE_NOTE, 14, Ui.DIM, 8);
-        add(Ui.link(this, "Read it", Ui.LINK, v -> scroll.smoothScrollTo(0, factsHead.getTop() - dp(12))), 0).setPadding(0, dp(9), dp(8), dp(9));
+        add(Ui.link(this, getString(R.string.port_request_read_it_link), Ui.LINK, v -> scroll.smoothScrollTo(0, factsHead.getTop() - dp(12))), 0).setPadding(0, dp(9), dp(8), dp(9));
 
         // the pull request: the copy, then the file
         boolean before = prefs().getLong(FORK_AT, 0) > 0;
         boolean forkKnown = forkOpened || before;
         Ui.line(this, box, 14, 0);
-        text(PortRequest.PR_HEAD, 19, Ui.TEXT, 18).setTypeface(Ui.MEDIUM);
-        text(PortRequest.PR_WHY, 14, Ui.DIM, 6);
+        text(getString(R.string.port_request_pr_title), 19, Ui.TEXT, 18).setTypeface(Ui.MEDIUM);
+        text(getString(R.string.port_request_pr_body), 14, Ui.DIM, 6);
 
-        text(PortRequest.FORK_HEAD + (forkKnown ? "" : " (once)"), 16, Ui.TEXT, 22).setTypeface(Ui.MEDIUM);
+        text(getString(forkKnown ? R.string.port_request_fork_head : R.string.port_request_fork_head_once), 16, Ui.TEXT, 22).setTypeface(Ui.MEDIUM);
         text(PortRequest.FORK_TEXT, 14, Ui.DIM, 6);
-        add(Ui.capsule(this, forkKnown ? PortRequest.FORK_BUTTON_AGAIN : PortRequest.FORK_BUTTON, forkKnown, v -> openFork()), 12);
+        add(Ui.capsule(this, getString(forkKnown ? R.string.port_request_fork_again_button : R.string.port_request_fork_button), forkKnown, v -> openFork()), 12);
         String forkSays = PortRequest.forkState(forkOpened, before);
         if (forkSays != null) {
             text(forkSays, 13.5f, Ui.GREEN, 8);
@@ -143,18 +143,18 @@ public class PortRequestActivity extends Activity {
 
         text(PortRequest.prHead(sheet), 16, Ui.TEXT, 26).setTypeface(Ui.MEDIUM);
         text(PortRequest.prText(sheet), 14, Ui.DIM, 6);
-        add(Ui.capsule(this, PortRequest.PR_BUTTON, !forkKnown, v -> withFile(() -> prOpened |= open(sheet.prUrl))), 12);
+        add(Ui.capsule(this, getString(R.string.port_request_pr_button), !forkKnown, v -> withFile(() -> prOpened |= open(sheet.prUrl))), 12);
         if (prOpened) {
-            text(PortRequest.PR_OPENED, 13.5f, Ui.GREEN, 8);
+            text(getString(R.string.port_request_pr_opened_message), 13.5f, Ui.GREEN, 8);
         }
 
         // the issue
         Ui.line(this, box, 24, 0);
-        text(PortRequest.ISSUE_HEAD, 19, Ui.TEXT, 18).setTypeface(Ui.MEDIUM);
+        text(getString(R.string.port_request_issue_title), 19, Ui.TEXT, 18).setTypeface(Ui.MEDIUM);
         text(PortRequest.issueText(sheet), 14, Ui.DIM, 6);
-        add(Ui.capsule(this, PortRequest.ISSUE_BUTTON, true, v -> withFile(() -> issueOpened |= open(sheet.issueUrl))), 12);
+        add(Ui.capsule(this, getString(R.string.port_request_issue_button), true, v -> withFile(() -> issueOpened |= open(sheet.issueUrl))), 12);
         if (issueOpened) {
-            text(PortRequest.ISSUE_OPENED, 13.5f, Ui.GREEN, 8);
+            text(getString(R.string.port_request_issue_opened_message), 13.5f, Ui.GREEN, 8);
         }
         if (saved != null) {
             text(PortRequest.savedText(saved), 13.5f, Ui.DIM, 12);
@@ -162,13 +162,13 @@ public class PortRequestActivity extends Activity {
 
         // every line that goes to GitHub
         Ui.line(this, box, 24, 0);
-        factsHead = text(PortRequest.FACTS_HEAD, 19, Ui.TEXT, 18);
+        factsHead = text(getString(R.string.port_request_facts_title), 19, Ui.TEXT, 18);
         factsHead.setTypeface(Ui.MEDIUM);
         TextView facts = text(sheet.readable, 11, Ui.DIM, 8);
         facts.setTypeface(Typeface.MONOSPACE);
         facts.setTextIsSelectable(true);
         Ui.line(this, box, 22, 0);
-        add(Ui.link(this, "Close", Ui.LINK, v -> finish()), 8).setPadding(0, dp(9), dp(8), dp(9));
+        add(Ui.link(this, getString(R.string.common_close), Ui.LINK, v -> finish()), 8).setPadding(0, dp(9), dp(8), dp(9));
     }
 
     /** Step 1: GitHub's page for the user's own copy. That it was opened is remembered; whether the copy was made, GitHub knows. */
@@ -195,7 +195,7 @@ public class PortRequestActivity extends Activity {
             return;
         }
         saving = true;
-        Toast.makeText(this, "Saving the facts to Downloads\u2026", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, R.string.port_request_saving_toast, Toast.LENGTH_SHORT).show();
         new Thread(() -> {
             String name = null;
             String why = null;
@@ -219,13 +219,13 @@ public class PortRequestActivity extends Activity {
                 }
                 dismissDialog();
                 dialog = new AlertDialog.Builder(this)
-                        .setTitle(PortRequest.NOT_SAVED_TITLE)
+                        .setTitle(R.string.port_request_not_saved_title)
                         .setMessage(PortRequest.notSavedText(problem))
-                        .setPositiveButton(PortRequest.OPEN_GITHUB, (d, w) -> {
+                        .setPositiveButton(R.string.port_request_open_github_button, (d, w) -> {
                             then.run();
                             draw();
                         })
-                        .setNegativeButton(StartChoice.CANCEL, null)
+                        .setNegativeButton(R.string.common_cancel, null)
                         .show();
             });
         }, "port-request-save").start();
@@ -237,7 +237,7 @@ public class PortRequestActivity extends Activity {
             startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
             return true;
         } catch (ActivityNotFoundException e) {
-            Toast.makeText(this, "No browser to open GitHub with", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, R.string.port_request_no_browser_toast, Toast.LENGTH_LONG).show();
             return false;
         }
     }
