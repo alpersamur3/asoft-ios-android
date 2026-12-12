@@ -443,7 +443,6 @@ final class HostedRun {
         return "";
     }
 
-    /** A run's exit is a normal end: iOS shut down or the app asked for the stop. */
     // -- what the GPU does: xnuhost says it once, before iOS boots (main.c, gpu3d_kgsl.c)
 
     private static final String GPU_ON = "gpu: drm2kgsl on ", GPU_OFF = "gpu: 2D only: ";
@@ -487,6 +486,7 @@ final class HostedRun {
         }
     }
 
+    /** A run's exit is a normal end: iOS shut down or the app asked for the stop. */
     static boolean cleanExit(int rawStatus) {
         return rawStatus >= 0 && (rawStatus & 0x7f) == 0 && ((rawStatus >> 8) & 0xff) == 0;
     }
