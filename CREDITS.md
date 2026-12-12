@@ -81,7 +81,10 @@ fix's commit names. Names are GitHub logins. Everyone who sent a "works" report 
 - [southstar21dev](https://github.com/southstar21dev): the rooted mode's port for the Galaxy S23 Ultra,
   written and run on their own phone, with what was seen in it (#694).
 - [poohpiggy](https://github.com/poohpiggy): the credits screen, the hosted bar and the logs screen take
-  their text from strings.xml, the first steps towards translations (#715, #741).
+  their text from strings.xml, the first steps towards translations (#715, #741), and the settings
+  rows the same way (#843, in 0.1.9.2).
+- [babyharpsea](https://github.com/babyharpsea): iOS 27's memory choice in the card's menu (#907) and the
+  rooted port for the Nothing Phone (3a) Pro (#906), in 0.1.9.2.
 - [itsAllexB](https://github.com/itsAllexB): iOS 27's Display page (the screen in use, a custom size,
   the UI size), so iOS 27 fills a phone of another shape and a foldable's inner screen, and a denser
   Home swipe, written and run on their Galaxy Z Fold 7 (#782).
@@ -157,6 +160,11 @@ Ran a test build on their own phone and sent the result back:
 | The update check stays quiet when GitHub rate-limits a shared address | 0.1.8 | vaiayan585-lab (#563) |
 | iOS 27 without root no longer panics a few minutes after Start (Linux's limit on a process's mappings, which the app cannot raise) | 0.1.9 | Jekite1 (#652), Ivan-Malinovski (#653), AthenaDH (#654), zaidanfaiz (#657, whose log named the limit), MattTheTekie (#658), lastsoldi (#659), Edoardo001 (#662), paullovinicius (#663), flloyd401-jpg (#664), mls0x1 (#666), tahirwrth (#669), tototomi9000-art (#670), banks047 (#671), milankkk (#672), babyharpsea (#673), Daexxxx (#675), MutzelKater (#676), qabih (#680), blackeyeson (#681) |
 | iOS 27 left running by an earlier run of the app ("data is in use by another xnuhost") is found and ended before a Start, and iOS 27 ends with the app | 0.1.9.1 | be3uchii (#698), Giolaboman (#702), milkywayfarer (#731), kaustik-t (#732), iamfercatapang (#754) |
+| A lost Vulkan device is told as the GPU faulting or hanging, not as something this version cannot do | 0.1.9.2 | Alikhider0 (#892) |
+| The rooted display helper gets the port's panel size when the phone's display modes cannot be read | 0.1.9.2 | XiaoGanCN (#908) |
+| The rooted return checks for the home app that was in use at the switch | 0.1.9.2 | TheBrokenG0d (#802) |
+| A missing FCS key says what each of Apple's key addresses answered | 0.1.9.2 | Majed487 (#796) |
+| An app closed by Android during iOS 27 says whether the phone, Android's framework or only the app restarted | 0.1.9.2 | be3uchii (#820), iamfercatapang (#846), TerminalTorture (#859), sumairrahmed (#886), nagasramazan-gif (#913), Giolaboman (#920) |
 | Windows: a stop when the GPU is lost | 0.3.1 | senna1992 (asoft-ios #12) |
 | Windows: WSL without a distro counts as installed | 0.3.1 | stormerxd (asoft-ios #6), cchunk357 (asoft-ios #11) |
 | Windows: the disk check repeats until it is clean | 0.3.1 | Superedsyt (asoft-ios #13) |
