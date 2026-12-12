@@ -27,16 +27,74 @@ final class MemoryBeforeStart {
                 : "\nEnough for the start.");
     }
 
+    /**
+     * Swap in use from which the sheet says so: on a Nothing Phone (3a) Pro (12 GB, Android 17, 2026-12-11) 2.5 to 3.6 GB
+     * sat in zram before iOS 27 starts, and the zram swap-in went on at about 9 MB/s while it ran.
+     */
+    static final long SWAP_NOTE_BYTES = 1_500_000_000L;
+
+    /** SwapTotal minus SwapFree of /proc/meminfo's text @meminfo, in bytes; 0 when either is missing. */
+    static long swapUsed(String meminfo) {
+        long total = -1, free = -1;
+        for (String line : meminfo == null ? new String[0] : meminfo.split("\n")) {
+            String[] w = line.trim().split("\\s+");
+            if (w.length >= 2 && (w[0].equals("SwapTotal:") || w[0].equals("SwapFree:"))) {
+                try {
+                    long kb = Long.parseLong(w[1]);
+                    if (w[0].equals("SwapTotal:")) {
+                        total = kb;
+                    } else {
+                        free = kb;
+                    }
+                } catch (NumberFormatException ignored) {
+                    // a field that is not a number counts as missing
+                }
+            }
+        }
+        return total < 0 || free < 0 || free > total ? 0 : (total - free) * 1024;
+    }
+
+    /** {@link #swapUsed(String)} of this phone; 0 when /proc/meminfo cannot be read. */
+    static long swapUsed() {
+        try {
+            return swapUsed(new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("/proc/meminfo")),
+                    java.nio.charset.StandardCharsets.US_ASCII));
+        } catch (java.io.IOException | RuntimeException e) {
+            return 0;
+        }
+    }
+
+    /**
+     * The sheet's advice under the numbers ("" for none): the swap a restart of the phone empties (from
+     * {@link #SWAP_NOTE_BYTES}), and for iOS 27 above its smallest memory the card's choice of less (HostedPrefs).
+     */
+    static String advice(String what, long swapUsed, int ios27RamMiB) {
+        StringBuilder b = new StringBuilder();
+        if (swapUsed >= SWAP_NOTE_BYTES) {
+            b.append("\nAndroid holds ").append(gb(swapUsed)).append(" in swap; restarting the phone empties it.");
+        }
+        if ("iOS 27".equals(what) && ios27RamMiB > HostedPrefs.RAM_CHOICES_MIB[0]) {
+            b.append("\nOr give iOS 27 less: ").append(HostedPrefs.RAM_CHOICES_MIB[0] / 1024)
+                    .append(" GB in its card's menu (iOS 27's memory).");
+        }
+        return b.toString();
+    }
+
     /** Shows the sheet; @go runs when Start is pressed (Battery.askOnce and the service's start follow it). */
     static void show(Activity a, String what, long need, Runnable go) {
-        long total = Helper.phoneRam(a), avail = Helper.available(a);
-        AppLog.note(a, String.format(Locale.ROOT, "memory before %s: %.1f GB free of %.1f GB, takes about %.1f GB",
-                what, avail / 1e9, total / 1e9, need / 1e9));
+        long total = Helper.phoneRam(a), avail = Helper.available(a), swap = swapUsed();
+        AppLog.note(a, String.format(Locale.ROOT, "memory before %s: %.1f GB free of %.1f GB, takes about %.1f GB; %.1f GB in swap",
+                what, avail / 1e9, total / 1e9, need / 1e9, swap / 1e9));
         LinearLayout box = new LinearLayout(a);
         box.setOrientation(LinearLayout.VERTICAL);
         int p = Ui.dp(a, 20);
         box.setPadding(p, Ui.dp(a, 6), p, 0);
         TextView stats = Ui.text(a, box, statsText(what, total, avail, need), 15, Ui.TEXT);
+        String advice = advice(what, swap, "iOS 27".equals(what) ? HostedPrefs.ramMiB(a) : 0);
+        if (!advice.isEmpty()) {
+            TextView tip = Ui.text(a, box, advice.substring(1), 13, Ui.DIM);
+            tip.setPadding(0, Ui.dp(a, 8), 0, 0);
+        }
         TextView summary = Ui.text(a, box, "", 12.5f, Ui.FAINT);
         summary.setPadding(0, Ui.dp(a, 8), 0, 0);
         TextView top = Ui.text(a, box, "Reading what holds the memory…", 12.5f, Ui.DIM);
