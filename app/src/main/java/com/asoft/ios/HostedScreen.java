@@ -2,6 +2,7 @@ package com.asoft.ios;
 
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.os.Build;
 import android.util.Log;
 import android.view.Surface;
 import android.view.SurfaceControl;
@@ -133,7 +134,21 @@ final class HostedScreen {
         }
     }
 
+    /**
+     * Android 16's SurfaceFlinger aborts (SIGABRT, "Unable to generate SkImage") when its RenderEngine
+     * composites the BGRA AHardwareBuffer ring as GL_TEXTURE_EXTERNAL_OES: the system_server then restarts the
+     * framework, which looks like a phone restart. Seen on Samsung S22/S23 (#820) and on a Nothing Phone 2
+     * (Pong, #979), with the same tombstone; it is the Android 16 RenderEngine path, not one maker's.
+     * The memfd copy path below writes RGBX_8888 and does not take it; the ring stays on other Androids.
+     */
+    private static boolean surfaceFlingerAbortsOnRing() {
+        return Build.VERSION.SDK_INT == 36;
+    }
+
     private boolean ringAllowed() {
+        if (surfaceFlingerAbortsOnRing()) {
+            return false;
+        }
         File dir = new File(sockPath).getParentFile();
         return dir == null || !new File(dir, "display-copy").exists();
     }
