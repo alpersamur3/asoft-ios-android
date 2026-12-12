@@ -26,20 +26,27 @@ import java.util.Map;
 final class Setup26Screen {
     private static final int GRAY = Ui.DIM, RED = Ui.RED, GREEN = Ui.GREEN, ORANGE = Ui.ORANGE;
 
-    private static final Map<String, String> NAMES = new LinkedHashMap<>();
+    /** What a member is, for people: its name in strings.xml, as setup_member_26_*. */
+    private static final Map<String, Integer> NAMES = new LinkedHashMap<>();
 
     static {
-        NAMES.put("kernelcache.research.vphone600", "cloudOS research kernel");
-        NAMES.put("Firmware/sptm.vresearch1.release.im4p", "SPTM");
-        NAMES.put("Firmware/txm.iphoneos.research.im4p", "TXM");
-        NAMES.put("Firmware/all_flash/DeviceTree.vphone600ap.im4p", "Device tree");
-        NAMES.put("094-39914-031.dmg", "cloudOS ramdisk");
-        NAMES.put("094-39278-029.dmg.aea", "cloudOS system (the GPU driver)");
-        NAMES.put("094-97246-090.dmg.aea", "iOS 26 itself");
-        NAMES.put("094-95368-092.dmg.aea", "System libraries (SystemOS)");
-        NAMES.put("094-96441-094.dmg", "Built-in apps (AppOS)");
-        NAMES.put("141-08453-168.dmg.aea", "watchOS itself");
-        NAMES.put("Firmware/all_flash/DeviceTree.n207sap.im4p", "Watch device tree");
+        NAMES.put("kernelcache.research.vphone600", R.string.setup_member_26_kernel);
+        NAMES.put("Firmware/sptm.vresearch1.release.im4p", R.string.setup_member_26_sptm);
+        NAMES.put("Firmware/txm.iphoneos.research.im4p", R.string.setup_member_26_txm);
+        NAMES.put("Firmware/all_flash/DeviceTree.vphone600ap.im4p", R.string.setup_member_26_device_tree);
+        NAMES.put("094-39914-031.dmg", R.string.setup_member_26_ramdisk);
+        NAMES.put("094-39278-029.dmg.aea", R.string.setup_member_26_system);
+        NAMES.put("094-97246-090.dmg.aea", R.string.setup_member_26_ios);
+        NAMES.put("094-95368-092.dmg.aea", R.string.setup_member_26_system_libraries);
+        NAMES.put("094-96441-094.dmg", R.string.setup_member_26_apps);
+        NAMES.put("141-08453-168.dmg.aea", R.string.setup_member_26_watch);
+        NAMES.put("Firmware/all_flash/DeviceTree.n207sap.im4p", R.string.setup_member_26_watch_device_tree);
+    }
+
+    /** What a member is, for people; its file name when the IPSW has one NAMES does not know. */
+    private String memberName(String member) {
+        Integer name = NAMES.get(member);
+        return name != null ? a.getString(name) : member.substring(member.lastIndexOf('/') + 1);
     }
 
     /** One system's size on the disk, measured once off the UI thread when it turns up set up. */
@@ -71,10 +78,10 @@ final class Setup26Screen {
     /** The question before a Cancel deletes the setup: from the Cancel link and from the notification's Cancel (SetupActivity). */
     void askCancel() {
         new android.app.AlertDialog.Builder(a)
-                .setTitle("Cancel the install?")
-                .setMessage("What was downloaded and built for it is deleted (an installed iOS 26 or watchOS stays).")
-                .setPositiveButton("Cancel install", (d, w) -> SetupService.cancel(a, SetupCancel.A26))
-                .setNegativeButton("Keep going", null)
+                .setTitle(R.string.setup_cancel_title)
+                .setMessage(R.string.setup_cancel_26_message)
+                .setPositiveButton(R.string.setup_cancel_button, (d, w) -> SetupService.cancel(a, SetupCancel.A26))
+                .setNegativeButton(R.string.setup_keep_going_button, null)
                 .show();
     }
 
@@ -83,9 +90,10 @@ final class Setup26Screen {
         root = new LinearLayout(a);
         root.setOrientation(LinearLayout.VERTICAL);
         gpuResult = GpuCheck.dir(a).isDirectory() ? GpuCheck.last(a) : null;
-        s26 = new SetupSection(a, "iOS 26", DeviceView.ISLAND, new int[] {0xff5a9bff, 0xff4a5df0, 0xff5b36cf});
-        sw = new SetupSection(a, "watchOS", DeviceView.WATCH, null);
-        run = new SetupSection(a, "This setup", -1, null);
+        s26 = new SetupSection(a, a.getString(R.string.setup_26_system_title), DeviceView.ISLAND,
+                new int[] {0xff5a9bff, 0xff4a5df0, 0xff5b36cf});
+        sw = new SetupSection(a, a.getString(R.string.setup_watch_system_title), DeviceView.WATCH, null);
+        run = new SetupSection(a, a.getString(R.string.setup_this_setup_title), -1, null);
         build();
         tick();
     }
@@ -121,19 +129,16 @@ final class Setup26Screen {
         gpuButtons.setOrientation(LinearLayout.HORIZONTAL);
         s26.main.addView(gpuButtons);
 
-        primary26 = Ui.capsule(a, "Set up", false, v -> onGo(PhoneSetup26.IOS26));
+        primary26 = Ui.capsule(a, a.getString(R.string.setup_set_up_button), false, v -> onGo(PhoneSetup26.IOS26));
         s26.actions.addView(primary26, new LinearLayout.LayoutParams(-2, -2));
-        primaryWatch = Ui.capsule(a, "Set up", false, v -> onGo(PhoneSetup26.WATCH));
+        primaryWatch = Ui.capsule(a, a.getString(R.string.setup_set_up_button), false, v -> onGo(PhoneSetup26.WATCH));
         sw.actions.addView(primaryWatch, new LinearLayout.LayoutParams(-2, -2));
 
-        s26.paragraph("iOS 26.6.2 and watchOS 27.2 run on the cloudOS 26.4 research kernel and draw through the phone's GPU. "
-                + "The phone downloads Apple's files itself and builds their disks as the PC installer does: iOS 26 is about "
-                + "10 GB from Apple and several hours of work, watchOS about 5 GB and about an hour, and their shared part "
-                + "1 GB once. Keep the phone on its charger and on Wi-Fi.", GRAY);
-        alsoWatch = check(s26.body, "Set up watchOS in the same run");
+        s26.paragraph(a.getString(R.string.setup_26_body), GRAY);
+        alsoWatch = check(s26.body, a.getString(R.string.setup_26_also_watch_title));
         // NoDataMigration: read by the apps step, and by the second boot for a disk whose apps step wrote no seed; once
         // the seed is in the disk or that boot has run the box only shows it (noDmOpen)
-        noDm = check(s26.body, "Leave out DataMigration (a faster second boot)");
+        noDm = check(s26.body, a.getString(R.string.setup_26_no_dm_title));
         noDm.setChecked(NoDataMigration.effective(a));
         noDm.setOnCheckedChangeListener((b, on) -> {
             if (noDmOpen()) {
@@ -142,21 +147,20 @@ final class Setup26Screen {
         });
         noDmNote = text(s26.body, "", 13, GRAY);
         noDmNote.setPadding(Ui.dp(a, 32), 0, 0, 0);
-        sw.paragraph("watchOS 27.2 for an Apple Watch Series 9. It uses the same cloudOS files as iOS 26 (about 1 GB, downloaded "
-                + "once) and the same GPU check.", GRAY);
-        alsoIos26 = check(sw.body, "Set up iOS 26 in the same run");
+        sw.paragraph(a.getString(R.string.setup_26_watch_body), GRAY);
+        alsoIos26 = check(sw.body, a.getString(R.string.setup_26_also_ios26_title));
 
         // This setup: the run's download, its steps, the room
-        cancel = Ui.link(a, "Cancel", RED, v -> askCancel());
+        cancel = Ui.link(a, a.getString(R.string.common_cancel), RED, v -> askCancel());
         run.actions.addView(cancel, new LinearLayout.LayoutParams(-2, -2));
         errorButtons = SetupScreen.logButtons(a, run.main, () -> SetupService.state.record);
-        run.heading("Download");
+        run.heading(a.getString(R.string.setup_download_title));
         total = text(run.body, "", 15, Ui.TEXT);
         totalBar = run.bar(run.body, 4);
         files = new LinearLayout(a);
         files.setOrientation(LinearLayout.VERTICAL);
         run.body.addView(files, Ui.top(Ui.dp(a, 6)));
-        run.heading("Steps");
+        run.heading(a.getString(R.string.setup_steps_title));
         steps = new LinearLayout(a);
         steps.setOrientation(LinearLayout.VERTICAL);
         run.body.addView(steps);
@@ -205,14 +209,11 @@ final class Setup26Screen {
         // a disk whose apps step is done without the seed (a setup begun before 0.1.8, or with the box off): written late
         boolean late = NoDataMigration.late(PhoneSetup26.done(a, PhoneSetup26.IOS26, "apps"),
                 NoDataMigration.readRecord(NoDataMigration.record(a)), PhoneSetup26.done(a, PhoneSetup26.IOS26, "wallpaper"));
-        String t = on ? "The setup writes what DataMigration would leave, and iOS's second boot only starts it and makes the"
-                + " wallpaper (on a Galaxy S25 Ultra 17 min, against 29 to 55 min with DataMigration). "
-                + (late ? "This setup is already past its apps step: it is written just before the second boot, with no new"
-                + " download. If that cannot be done the boot runs DataMigration as before."
-                : "New: tested on one phone and a PC.")
-                : "iOS's second boot runs DataMigration (about an hour on a phone).";
+        String t = on ? a.getString(R.string.setup_no_dm_on_message) + " "
+                + a.getString(late ? R.string.setup_no_dm_late_message : R.string.setup_no_dm_new_message)
+                : a.getString(R.string.setup_no_dm_off_message);
         if (!open) {
-            t += " This setup's disk is already made this way: to change it, cancel the setup and set it up again.";
+            t += a.getString(R.string.setup_no_dm_locked_message);
         }
         noDmNote.setText(t);
     }
@@ -240,11 +241,11 @@ final class Setup26Screen {
             return;
         }
         if (s.running) {
-            tell(group, "Another install is running: let it finish first.");
+            tell(group, a.getString(R.string.setup_another_running_message));
             return;
         }
         if (Guest.running()) {
-            tell(group, "Close iOS first (side bar > Saves > Save and close): the setup needs its memory and its QEMU.");
+            tell(group, a.getString(R.string.setup_close_ios_first_26_message));
             return;
         }
         if (!GpuCheck.passed(a)) {
@@ -260,15 +261,15 @@ final class Setup26Screen {
             PhoneSetup26.setWants(a, ios || withOther && !ios, !ios || withOther && ios);
         }
         // (the helper VM takes memory too: say so when little is free, K5)
-        LowMemory.askBeforeStart(a, "the setup", Helper.needBytes(Helper.ramMiB(a, Helper.FLOOR_WORK_IN_RAM)),
-                () -> Battery.askOnce(a, "The setup takes over an hour", true, () -> SetupService.startA26(a)));
+        LowMemory.askBeforeStart(a, a.getString(R.string.setup_low_memory_26_message), Helper.needBytes(Helper.ramMiB(a, Helper.FLOOR_WORK_IN_RAM)),
+                () -> Battery.askOnce(a, a.getString(R.string.setup_battery_message), true, () -> SetupService.startA26(a)));
     }
 
     private void runCheck() {
         if (GpuCheck.running) {
             return;
         }
-        gpu.setText("Checking this phone's GPU… (about 10 s)");
+        gpu.setText(a.getString(R.string.setup_gpu_checking_message));
         gpu.setTextColor(Ui.TEXT);
         new Thread(() -> {
             GpuCheck.Result r = GpuCheck.run(a);
@@ -294,13 +295,13 @@ final class Setup26Screen {
         builtFor = key;
         gpuButtons.removeAllViews();
         if (GpuCheck.running) {
-            gpu.setText("Checking this phone's GPU… (about 10 s)");
+            gpu.setText(a.getString(R.string.setup_gpu_checking_message));
             gpu.setTextColor(Ui.TEXT);
             return;
         }
         if (r == null || !r.ran || r.pass && !GpuCheck.passed(a)) {
             // (a pass of another build of the app, or of its Turnip, does not count: checked again)
-            gpu.setText("First, a short check that this phone's GPU can run them (a few tests with Vulkan, nothing is downloaded).");
+            gpu.setText(a.getString(R.string.setup_gpu_first_message));
             gpu.setTextColor(Ui.TEXT);
             return;                     // the section's own button says "Check the GPU" (onGo)
         }
@@ -310,10 +311,8 @@ final class Setup26Screen {
             // a pass in the compatibility mode (GpuCheck.noSparse): said in amber right under the green line
             // (on the phone's own driver, GpuCheck.systemDriver, the line says what is true there: the Turnip sentence
             // below is about the app's own driver, which does not run)
-            String compat = GpuCheck.systemDriver(a) ? "\nExperimental: iOS 26 and watchOS will run on this phone's own graphics driver, which we could"
-                    + " not test on this GPU. They may be slow, draw wrong pictures or stop. Send a report from Logs either way: it helps."
-                    : r.nosparse ? "\nThis GPU's driver cannot do sparse binds from host memory, so iOS 26 and watchOS run in"
-                    + " a compatibility mode that can stop after long use. The app saves before that when it can." : "";
+            String compat = GpuCheck.systemDriver(a) ? a.getString(R.string.setup_gpu_compat_message)
+                    : r.nosparse ? a.getString(R.string.setup_gpu_nosparse_message) : "";
             android.text.SpannableString t = new android.text.SpannableString(head + compat
                     + (warn.isEmpty() ? "" : "\n\n" + warn) + (r.slow.isEmpty() ? "" : "\n\n" + r.slow));
             if (!compat.isEmpty()) {
@@ -326,7 +325,7 @@ final class Setup26Screen {
         }
         StringBuilder t = new StringBuilder(r.summary);
         if (!r.why.isEmpty()) {
-            t.append("\n\nIt needs:");
+            t.append(a.getString(R.string.setup_gpu_needs_message));
             for (String w : r.why) {
                 t.append("\n• ").append(w);
             }
@@ -334,30 +333,30 @@ final class Setup26Screen {
         if (!r.slow.isEmpty()) {
             t.append("\n\n").append(r.slow);
         }
-        t.append(r.never
-                ? "\n\nThere is no mode without the GPU, so they cannot be installed here. You can still send us the check's log: "
-                        + "it helps us know which phones people have."
-                : "\n\n" + CrashText.GPU_KNOWN + " The check's log below says what this GPU's driver lacks, if you want to send it.");
+        t.append(r.never ? a.getString(R.string.setup_gpu_never_message)
+                : a.getString(R.string.setup_gpu_known_message, CrashText.GPU_KNOWN));
         gpu.setText(t.toString());
         gpu.setTextColor(ORANGE);
         if (!r.never) {
             String family = CrashText.gpuFamily(CrashText.gpuName(r.report));
-            gpuLink(family.isEmpty() ? "See the GPU issues" : "See the " + family + " issues",
+            gpuLink(family.isEmpty() ? a.getString(R.string.setup_gpu_issues_link)
+                            : a.getString(R.string.setup_gpu_family_link, family),
                     v -> CrashReport.openGpuIssues(a, family));
         }
-        gpuLink("Copy log", v -> {
+        gpuLink(a.getString(R.string.setup_gpu_copy_button), v -> {
             ClipboardManager cm = a.getSystemService(ClipboardManager.class);
-            cm.setPrimaryClip(ClipData.newPlainText("ASoftware GPU check", r.report));
-            android.widget.Toast.makeText(a, "The log is copied", android.widget.Toast.LENGTH_SHORT).show();
+            cm.setPrimaryClip(ClipData.newPlainText(a.getString(R.string.setup_gpu_clip_label), r.report));
+            android.widget.Toast.makeText(a, a.getString(R.string.setup_gpu_copied_toast), android.widget.Toast.LENGTH_SHORT).show();
         });
-        gpuLink("Share log", v -> a.startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain")
-                .putExtra(Intent.EXTRA_SUBJECT, "ASoftware iOS GPU check: " + android.os.Build.MODEL)
-                .putExtra(Intent.EXTRA_TEXT, r.report), "Send the GPU check's log")));
-        gpuLink("Check again", v -> runCheck());
+        gpuLink(a.getString(R.string.setup_share_log_button), v -> a.startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain")
+                .putExtra(Intent.EXTRA_SUBJECT, a.getString(R.string.setup_gpu_share_subject, android.os.Build.MODEL))
+                .putExtra(Intent.EXTRA_TEXT, r.report), a.getString(R.string.setup_gpu_share_title))));
+        gpuLink(a.getString(R.string.setup_gpu_check_again_button), v -> runCheck());
     }
 
-    private static String gb(long b) {
-        return SetupScreen.gb(b);
+    /** @b bytes as people read them, in this phone's numbers. */
+    private String gb(long b) {
+        return SetupScreen.gb(a, b);
     }
 
     private void tick() {
@@ -407,26 +406,27 @@ final class Setup26Screen {
         long needFree = watch ? 20_000_000_000L : 48_000_000_000L;
         String info;
         if (installed) {
-            info = "Start it from the home screen.";
+            info = a.getString(R.string.setup_26_installed_message);
         } else if (inRun) {
             info = s.text;
         } else if (watch && failed) {
-            info = "This phone's GPU is not supported yet (see iOS 26).";
+            info = a.getString(R.string.setup_26_watch_failed_message);
         } else if (watch && !pass) {
-            info = "Needs the GPU check first (see iOS 26).";
+            info = a.getString(R.string.setup_26_watch_needs_check_message);
         } else if (watch) {
-            info = "About 5 GB from Apple, about an hour. Needs about 20 GB free while it builds, keeps about 4 GB.";
+            info = a.getString(R.string.setup_26_watch_info_message);
         } else {
-            info = "About 10.2 GB from Apple, several hours. Needs about 48 GB free while it builds, keeps about 12 GB.";
+            info = a.getString(R.string.setup_26_info_message);
         }
         SetupSection.say(sec.info, info, Ui.DIM);
         // the room is said outside the details: short of it, the install stops
         SetupSection.say(sec.extra, installed || inRun || watch && !pass || !watch && failed ? ""
-                : String.format(Locale.ROOT, "%s free on this phone", gb(fr)), fr < needFree ? ORANGE : Ui.DIM);
+                : a.getString(R.string.setup_free_on_phone_message, gb(fr)), fr < needFree ? ORANGE : Ui.DIM);
         SetupSection.say(sec.error, said.getOrDefault(group, ""), RED);
 
         boolean other = s.running && !inRun;
-        primary.setText(installed ? "" : inRun ? PauseAfter.label(s.paused, SetupService.pausable(s.step), s.pauseAfter) : !pass ? "Check the GPU" : pending ? "Resume" : "Set up");
+        primary.setText(installed ? "" : inRun ? PauseAfter.label(s.paused, SetupService.pausable(s.step), s.pauseAfter)
+                : a.getString(!pass ? R.string.setup_check_gpu_button : pending ? R.string.setup_resume_button : R.string.setup_set_up_button));
         // (a step that cannot pause at once offers "Pause after this step" instead: no button is hidden for it)
         boolean noButton = installed || !inRun && failed;
         primary.setVisibility(noButton ? View.GONE : View.VISIBLE);
@@ -465,12 +465,13 @@ final class Setup26Screen {
         root.getChildAt(3).setVisibility(show ? View.VISIBLE : View.GONE);
         run.follow(running);
         long fr = a.getFilesDir().getUsableSpace(), need = PhoneSetup26.needBytes(a);
-        String peak = PhoneSetup26.startFree > 0 ? String.format(Locale.ROOT, "; this run's peak so far %s",
-                gb(Math.max(0, PhoneSetup26.startFree - PhoneSetup26.lowestFree))) : "";
-        SetupSection.say(run.info, String.format(Locale.ROOT, "%s free on this phone%s%s", gb(fr),
-                need > 0 && running ? "; the next step needs about " + gb(need) : "", peak), fr < need ? ORANGE : Ui.DIM);
+        String peak = PhoneSetup26.startFree > 0
+                ? a.getString(R.string.setup_run_peak_message, gb(Math.max(0, PhoneSetup26.startFree - PhoneSetup26.lowestFree))) : "";
+        SetupSection.say(run.info, a.getString(R.string.setup_run_free_message, gb(fr),
+                need > 0 && running ? a.getString(R.string.setup_run_need_message, gb(need)) : "", peak), fr < need ? ORANGE : Ui.DIM);
         run.setState(running ? SetupSection.WORKING : SetupSection.OFF,
-                running ? (s.text.isEmpty() ? "Working" : s.text) : s.paused ? "Paused" : "Stopped");
+                running ? (s.text.isEmpty() ? a.getString(R.string.setup_working_message) : s.text)
+                        : a.getString(s.paused ? R.string.setup_paused_state_message : R.string.setup_stopped_state_message));
 
         List<IpswFetch.Item> items = running ? s.items : java.util.Collections.emptyList();
         long got = 0, size = 0;
@@ -481,31 +482,31 @@ final class Setup26Screen {
         }
         boolean fetching = running && s.step.endsWith(":fetch");
         if (size > 0 && fetching) {
-            total.setText(String.format(Locale.ROOT, "%s of %s from Apple", gb(got), gb(size)));
+            total.setText(a.getString(R.string.setup_download_progress_message, gb(got), gb(size)));
             totalBar.setProgress((int) (got * 1000 / size));
         } else {
-            total.setText(running ? s.text : "Downloads");
+            total.setText(running ? s.text : a.getString(R.string.setup_downloads_title));
             totalBar.setProgress(running && s.pct >= 0 ? s.pct * 10 : 0);
         }
         String more;
         if (fetching && s.mbps > 0 && size > 0) {
-            more = String.format(Locale.ROOT, "%.1f MB/s · %s left · %d connections%s", s.mbps, SetupScreen.minutes((size - got) / 1e6 / s.mbps),
-                    s.connections, s.servers.isEmpty() ? "" : " · " + s.servers);
+            more = String.format(Locale.ROOT, a.getString(R.string.setup_speed_message), s.mbps,
+                    SetupScreen.minutes(a, (size - got) / 1e6 / s.mbps), s.connections, s.servers.isEmpty() ? "" : " · " + s.servers);
         } else if (running && s.waitingForNetwork) {
-            more = "No internet connection: it goes on by itself when the phone is online again";
+            more = a.getString(R.string.setup_no_network_message);
         } else if (running && s.waitingForWifi) {
-            more = "Waiting for Wi-Fi (Download on Wi-Fi only is on)";
+            more = a.getString(R.string.setup_waiting_wifi_message);
         } else if (running && s.held) {
             more = s.holdNote != null ? s.holdNote
-                    : s.paused ? "Paused" : "Paused: the phone is hot. It goes on by itself when it cools down.";
+                    : a.getString(s.paused ? R.string.setup_paused_state_message : R.string.setup_hold_hot_message);
         } else if (running && s.paused) {
-            more = "Paused: what is done stays, Resume goes on from there";
+            more = a.getString(R.string.setup_paused_26_message);
         } else if (running && s.pauseAfter) {
             more = PauseAfter.PENDING_TEXT;
         } else if (running && s.slowNote != null) {
             more = s.slowNote;      // the screen is off and QEMU has slow cores only
         } else if (running && !PhoneSetup26.charging(a)) {
-            more = "Not on the charger: it keeps going, and waits for the charger below 15 %";
+            more = a.getString(R.string.setup_charger_message);
         } else {
             more = "";
         }
@@ -517,11 +518,12 @@ final class Setup26Screen {
             steps.removeAllViews();
             stepRows.clear();
             for (String g : PhoneSetup26.groups(a)) {
-                TextView head = text(steps, PhoneSetup26.SHARED.equals(g) ? "Shared part" : PhoneSetup26.IOS26.equals(g) ? "iOS 26" : "watchOS",
+                TextView head = text(steps, PhoneSetup26.SHARED.equals(g) ? a.getString(R.string.setup_shared_part_title)
+                                : a.getString(PhoneSetup26.IOS26.equals(g) ? R.string.setup_26_system_title : R.string.setup_watch_system_title),
                         13, Ui.FAINT);
                 head.setPadding(0, steps.getChildCount() > 1 ? Ui.dp(a, 12) : 0, 0, Ui.dp(a, 4));
                 for (String[] st : PhoneSetup26.steps(a, g)) {
-                    TextView t = text(steps, "○  " + st[1], 14.5f, GRAY);
+                    TextView t = text(steps, a.getString(R.string.setup_step_waiting_message, st[1]), 14.5f, GRAY);
                     t.setPadding(0, Ui.dp(a, 5), 0, Ui.dp(a, 5));
                     stepRows.put(g + ":" + st[0], t);
                 }
@@ -537,14 +539,16 @@ final class Setup26Screen {
             }
             TextView t = e.getValue();
             if (PhoneSetup26.done(a, k[0], k[1])) {
-                t.setText("✓  " + label);
+                t.setText(a.getString(R.string.setup_step_done_message, label));
                 t.setTextColor(GREEN);
             } else if (running && e.getKey().equals(s.step)) {
-                t.setText("●  " + label + (s.pct >= 0 && !s.step.endsWith(":fetch") ? " (" + s.pct + "%)" : "")
+                boolean withPct = s.pct >= 0 && !s.step.endsWith(":fetch");
+                t.setText(a.getString(withPct ? R.string.setup_step_now_pct_message : R.string.setup_step_now_message,
+                        label, s.pct)
                         + (s.text.isEmpty() || s.step.endsWith(":fetch") ? "" : "\n    " + s.text));
                 t.setTextColor(Ui.TEXT);
             } else {
-                t.setText("○  " + label);
+                t.setText(a.getString(R.string.setup_step_waiting_message, label));
                 t.setTextColor(GRAY);
             }
         }
@@ -561,7 +565,7 @@ final class Setup26Screen {
         TextView[] r = fileRows.get(member);
         ProgressBar b = fileBars.get(member);
         if (r == null) {
-            r = run.fileRow(files, NAMES.getOrDefault(member, member.substring(member.lastIndexOf('/') + 1)), fileRows.isEmpty());
+            r = run.fileRow(files, memberName(member), fileRows.isEmpty());
             b = run.bar(files, 3);
             fileRows.put(member, r);
             fileBars.put(member, b);
@@ -571,23 +575,24 @@ final class Setup26Screen {
         int color = GRAY;
         switch (st0) {
             case "ok":
-                state = "✓ " + gb(size) + " checked";
+                state = a.getString(R.string.setup_file_checked_message, gb(size));
                 color = GREEN;
                 break;
             case "verifying":
-                state = "Checking…";
+                state = a.getString(R.string.setup_checking_message);
                 color = Ui.TEXT;
                 break;
             case "failed":
-                state = "✕ " + (err == null ? "failed" : err);
+                state = err == null ? a.getString(R.string.setup_file_failed_message)
+                        : a.getString(R.string.setup_file_failed_reason_message, err);
                 color = RED;
                 break;
             case "fetching":
-                state = gb(d) + " of " + gb(size);
+                state = a.getString(R.string.setup_file_of_message, gb(d), gb(size));
                 color = Ui.TEXT;
                 break;
             default:
-                state = d > 0 ? gb(d) + " of " + gb(size) : gb(size);
+                state = d > 0 ? a.getString(R.string.setup_file_of_message, gb(d), gb(size)) : gb(size);
                 break;
         }
         r[1].setText(state);

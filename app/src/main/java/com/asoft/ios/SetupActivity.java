@@ -43,6 +43,8 @@ public class SetupActivity extends Activity {
     private LinearLayout doneBanner;
     private TextView doneText;
     private String importDone;
+    /** The last import succeeded, and it was iOS 16's file: what the done view's Start button needs. */
+    private boolean importOk, importOs16;
     /** Set when the device is no ARM phone (HostArch): the page shows only its message. */
     private boolean notArm;
     private final android.os.Handler ui = new android.os.Handler(android.os.Looper.getMainLooper());
@@ -82,7 +84,7 @@ public class SetupActivity extends Activity {
             msg.setOrientation(LinearLayout.VERTICAL);
             msg.setBackgroundColor(Color.BLACK);
             msg.setPadding(Ui.dp(this, 16), Ui.dp(this, 40), Ui.dp(this, 16), Ui.dp(this, 16));
-            Ui.text(this, msg, "Not an ARM phone", 20, Color.WHITE);
+            Ui.text(this, msg, getString(R.string.setup_not_arm_title), 20, Color.WHITE);
             Ui.text(this, msg, HostArch.MESSAGE, 15, Color.WHITE).setPadding(0, Ui.dp(this, 12), 0, 0);
             setContentView(msg);
             return;
@@ -309,13 +311,14 @@ public class SetupActivity extends Activity {
         SetupService.State s = SetupService.state;
         int pct;
         if (busy) {
-            smallTitle.setText("Bringing it in from the PC");
+            smallTitle.setText(getString(R.string.setup_importing_title));
             smallDetail.setText(status.getText());
             pct = bar.isIndeterminate() ? -1 : bar.getProgress() / 10;
         } else if (!s.running && (importDone != null || importRecord != null)) {
             // the import that ran in this page has ended ("iOS 16 is set up (212 s)."), or stopped
-            smallTitle.setText(importDone != null ? importDone : "The import stopped");
-            smallDetail.setText(importDone != null ? "done" : "open to see why");
+            smallTitle.setText(importDone != null ? importDone : getString(R.string.setup_import_stopped_title));
+            smallDetail.setText(getString(importDone != null ? R.string.setup_import_done_detail
+                    : R.string.setup_import_stopped_detail));
             pct = -1;
         } else {
             smallTitle.setText(SetupService.title(s, s.finished && !s.running && s.error == null));
@@ -417,7 +420,7 @@ public class SetupActivity extends Activity {
     private void showDone() {
         SetupService.State s = SetupService.state;
         String text = importDone;
-        String tail = " Start it from the home screen.";
+        String tail = getString(R.string.setup_start_tail_message);
         if (text == null && s.finished && !s.running && s.error == null) {
             if (SetupService.hostedUpdate()) {
                 // an update of the finished set (the home panel ran it)
@@ -427,7 +430,7 @@ public class SetupActivity extends Activity {
                 text = HostedSetupText.banner(hosted != null && hosted.setOk());
                 tail = "";
             } else {
-                text = "a26".equals(s.target) ? setUpNames() : "iOS 16 is set up.";
+                text = "a26".equals(s.target) ? setUpNames() : getString(R.string.setup_16_done_message);
             }
         }
         doneText.setText(text == null ? "" : text + tail);
@@ -438,7 +441,9 @@ public class SetupActivity extends Activity {
     private String setUpNames() {
         boolean i = PhoneSetup26.wants(this, PhoneSetup26.IOS26) && PhoneSetup26.installed(this, PhoneSetup26.IOS26);
         boolean w = PhoneSetup26.wants(this, PhoneSetup26.WATCH) && PhoneSetup26.installed(this, PhoneSetup26.WATCH);
-        return i && w ? "iOS 26 and watchOS are set up." : w ? "watchOS is set up." : i ? "iOS 26 is set up." : "It is set up.";
+        return getString(i && w ? R.string.setup_26_iw_done_message
+                : w ? R.string.setup_26_watch_done_message
+                : i ? R.string.setup_26_done_message : R.string.setup_done_message);
     }
 
     private TextView text(String s, float size, int color) {
@@ -472,15 +477,16 @@ public class SetupActivity extends Activity {
         LinearLayout navBar = new LinearLayout(this);
         navBar.setOrientation(LinearLayout.HORIZONTAL);
         navBar.setGravity(Gravity.CENTER_VERTICAL);
-        TextView back = Ui.link(this, "‹  Home", Ui.LINK, v -> goHome());
+        TextView back = Ui.link(this, getString(R.string.setup_home_link), Ui.LINK, v -> goHome());
         back.setTextSize(16);
         back.setPadding(0, Ui.dp(this, 10), Ui.dp(this, 16), Ui.dp(this, 10));
-        back.setContentDescription("Back to the home screen");
+        back.setContentDescription(getString(R.string.setup_home_desc));
         navBar.addView(back, new LinearLayout.LayoutParams(0, -2, 1));
-        navBar.addView(Ui.link(this, "Logs", Ui.LINK, v -> startActivity(new Intent(this, LogsActivity.class))));
+        navBar.addView(Ui.link(this, getString(R.string.setup_logs_link), Ui.LINK,
+                v -> startActivity(new Intent(this, LogsActivity.class))));
         box.addView(navBar);
         TextView title = new TextView(this);
-        title.setText("Set up");
+        title.setText(R.string.setup_title);
         title.setTextSize(26);
         title.setTextColor(Color.WHITE);
         title.setTypeface(Typeface.DEFAULT_BOLD);
@@ -493,7 +499,7 @@ public class SetupActivity extends Activity {
         doneText.setTextSize(16);
         doneText.setTextColor(Ui.GREEN);
         doneBanner.addView(doneText);
-        TextView homeBtn = Ui.capsule(this, "Go to home", false, v -> goHome());
+        TextView homeBtn = Ui.capsule(this, getString(R.string.setup_go_home_button), false, v -> goHome());
         LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(-2, -2);
         hlp.topMargin = Ui.dp(this, 12);
         hlp.bottomMargin = 28;
@@ -544,11 +550,10 @@ public class SetupActivity extends Activity {
 
     /** "Bring it from your PC": an import of what the PC installer made, instead of the download. Closed unless a file is waiting. */
     private void pcSection() {
-        SetupSection pc = new SetupSection(this, "From your PC", -1, null);
-        pc.setState(SetupSection.OFF, "Instead of the download");
-        SetupSection.say(pc.info, String.format("%.1f GB free on this phone; iOS 16 needs about 6.5 GB, and 4 GB more for a save.",
-                getFilesDir().getUsableSpace() / 1e9), Ui.DIM);
-        TextView choose = Ui.capsule(this, "Choose file…", true, v -> {
+        SetupSection pc = new SetupSection(this, getString(R.string.setup_pc_title), -1, null);
+        pc.setState(SetupSection.OFF, getString(R.string.setup_pc_state_message));
+        SetupSection.say(pc.info, getString(R.string.setup_pc_free_message, getFilesDir().getUsableSpace() / 1e9), Ui.DIM);
+        TextView choose = Ui.capsule(this, getString(R.string.setup_pc_choose_button), true, v -> {
             if (!busy) {
                 startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), PICK);
             }
@@ -556,7 +561,7 @@ public class SetupActivity extends Activity {
         pc.actions.addView(choose, new LinearLayout.LayoutParams(-2, -2));
         File[] waiting = Installer.waiting(this);
         for (File f : waiting) {
-            TextView b = Ui.capsule(this, String.format(java.util.Locale.ROOT, "Import %s (%.1f GB)", f.getName(), f.length() / 1e9), false, v -> {
+            TextView b = Ui.capsule(this, getString(R.string.setup_pc_import_button, f.getName(), f.length() / 1e9), false, v -> {
                 try {
                     run(new FileInputStream(f), f.length(), f);
                 } catch (IOException e) {
@@ -566,15 +571,10 @@ public class SetupActivity extends Activity {
             pc.main.addView(b, Ui.top(Ui.dp(this, 10)));
             ((LinearLayout.LayoutParams) b.getLayoutParams()).width = -2;
         }
-        pc.paragraph("This takes a file made by the PC version of ASoftware iOS: the .asoft file that Send-ToPhone.cmd writes on a "
-                + "Windows PC. No other file works. A phone on its own sets iOS up from Apple with the Set up buttons above.", Ui.DIM);
-        pc.paragraph("1. Install ASoftware iOS (iOS 16) on a Windows PC.\n"
-                + "2. On the PC, run Send-ToPhone.cmd from the ASoftware iOS folder. It packs that iOS into ASoftware-iOS16.asoft (about 6.5 GB).\n"
-                + "3. With this phone on USB and USB debugging on, it sends the file here by itself. "
-                + "Otherwise copy the file to the phone (for example to Download) and choose it.", Ui.DIM);
+        pc.paragraph(getString(R.string.setup_pc_what_message), Ui.DIM);
+        pc.paragraph(getString(R.string.setup_pc_how_message), Ui.DIM);
         if (Installer.installed(this)) {
-            pc.paragraph("iOS 16 is set up on this phone. Importing or installing again replaces it: this iPhone's settings, apps and saves go.",
-                    0xffbbbbbb);
+            pc.paragraph(getString(R.string.setup_16_replaces_message), 0xffbbbbbb);
         }
         if (waiting.length > 0) {
             pc.open();      // a file is waiting: its button is the point of this part
@@ -614,18 +614,19 @@ public class SetupActivity extends Activity {
             return;
         }
         if (Guest.running()) {
-            status.setText("Close iOS first (side bar > Saves > Save and close).");
+            status.setText(R.string.setup_close_ios_first_import_message);
             return;
         }
         String n = done == null ? "" : done.getName();
         boolean other = n.contains("iOS26") || n.contains("watchOS");
         if (Installer.hasData(this) || other) {
             new android.app.AlertDialog.Builder(this)
-                    .setTitle(n.contains("iOS26") ? "Bring in iOS 26?" : n.contains("watchOS") ? "Bring in watchOS?" : "Replace iOS on this phone?")
-                    .setMessage("What the file replaces goes first: that system's disk with its settings, apps and saves (a user "
-                            + "disk of iOS 26 or the watch is kept as .old). Then the new one is copied in.")
-                    .setPositiveButton("Replace", (d, w) -> importNow(in, total, done))
-                    .setNegativeButton("Cancel", (d, w) -> {
+                    .setTitle(n.contains("iOS26") ? R.string.setup_import_26_title
+                            : n.contains("watchOS") ? R.string.setup_import_watch_title
+                            : R.string.setup_import_replace_title)
+                    .setMessage(R.string.setup_import_replace_message)
+                    .setPositiveButton(R.string.setup_replace_button, (d, w) -> importNow(in, total, done))
+                    .setNegativeButton(R.string.common_cancel, (d, w) -> {
                         try {
                             in.close();
                         } catch (IOException ignored) {
@@ -642,9 +643,11 @@ public class SetupActivity extends Activity {
         busy = true;
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         bar.setVisibility(View.VISIBLE);
-        status.setText("Starting… keep this screen open.");
+        status.setText(R.string.setup_import_starting_message);
         importRecord = null;
         importDone = null;
+        importOk = false;
+        importOs16 = false;
         long t0 = System.currentTimeMillis();
         long logAt = new java.io.File(Guest.runDir(this), "app.txt").length();
         AppExit.begin(this, AppExit.IMPORT, "an import from the PC was running");
@@ -656,14 +659,19 @@ public class SetupActivity extends Activity {
                     if (all > 0) {
                         bar.setProgress((int) (at * 1000 / all));
                     }
-                    status.setText(all > 0 ? String.format("%s: %.1f of %.1f GB", what, at / 1e9, all / 1e9) : what + "…");
+                    status.setText(all > 0 ? getString(R.string.setup_import_progress_message, what, at / 1e9, all / 1e9)
+                            : getString(R.string.setup_import_working_message, what));
                 }));
                 if (done != null) {
                     done.delete();
                 }
                 String notes = "16".equals(os) ? Installer.kernelNotes(this) : "";
-                result = String.format("%s is set up (%d s).%s", "16".equals(os) ? "iOS 16" : "26".equals(os) ? "iOS 26" : "watchOS",
+                String label = getString("16".equals(os) ? R.string.setup_16_system_title
+                        : "26".equals(os) ? R.string.setup_26_system_title : R.string.setup_watch_system_title);
+                result = getString(R.string.setup_import_done_message, label,
                         (System.currentTimeMillis() - t0) / 1000, notes.isEmpty() ? "" : "\n" + notes);
+                importOk = true;
+                importOs16 = "16".equals(os);
             } catch (IOException | RuntimeException e) {
                 result = OwnAnswer.importText(e.getMessage());
                 AppLog.note(this, "import stopped: " + e);
@@ -685,7 +693,7 @@ public class SetupActivity extends Activity {
         getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         show();
         status.setText(result);
-        importDone = result.contains(" is set up") ? result.split("\n")[0] : null;
+        importDone = importOk ? result.split("\n")[0] : null;
         showDone();
         String id = importRecord;
         if (id != null) {
@@ -693,8 +701,8 @@ public class SetupActivity extends Activity {
             LinearLayout row = new LinearLayout(this);
             row.setOrientation(LinearLayout.HORIZONTAL);
             Button share = new Button(this), report = new Button(this);
-            share.setText("Share log");
-            report.setText("Report on GitHub");
+            share.setText(R.string.setup_share_log_button);
+            report.setText(R.string.setup_report_button);
             for (Button b : new Button[] {share, report}) {
                 b.setAllCaps(false);
                 row.addView(b, new LinearLayout.LayoutParams(0, -2, 1));
@@ -713,9 +721,9 @@ public class SetupActivity extends Activity {
             });
             box.addView(row);
         }
-        if (Installer.installed(this) && result.startsWith("iOS 16 is set up")) {
+        if (Installer.installed(this) && importOs16) {
             Guest.select(this, Guest.IOS16);
-            button("Start iOS 16 (the first start takes a few minutes)", v -> {
+            button(getString(R.string.setup_start_16_button), v -> {
                 startActivity(new Intent(this, ScreenActivity.class));
                 finish();
             });

@@ -24,15 +24,21 @@ import java.util.Map;
 final class SetupScreen {
     private static final int GRAY = Ui.DIM, DIM = Ui.FAINT, RED = Ui.RED, GREEN = Ui.GREEN, ORANGE = Ui.ORANGE;
 
-    /** What a member is, for people. */
-    private static final Map<String, String> NAMES = new LinkedHashMap<>();
+    /** What a member is, for people: its name in strings.xml, as setup_member_16_*. */
+    private static final Map<String, Integer> NAMES = new LinkedHashMap<>();
 
     static {
-        NAMES.put("087-86698-044.dmg", "iOS itself");
-        NAMES.put("087-86593-047.dmg", "System libraries (SystemOS)");
-        NAMES.put("087-86715-047.dmg", "Built-in apps (AppOS)");
-        NAMES.put("BuildManifest.plist", "Build manifest");
-        NAMES.put("Firmware/all_flash/DeviceTree.d22ap.im4p", "iPhone X device tree");
+        NAMES.put("087-86698-044.dmg", R.string.setup_member_16_ios);
+        NAMES.put("087-86593-047.dmg", R.string.setup_member_16_system);
+        NAMES.put("087-86715-047.dmg", R.string.setup_member_16_apps);
+        NAMES.put("BuildManifest.plist", R.string.setup_member_16_manifest);
+        NAMES.put("Firmware/all_flash/DeviceTree.d22ap.im4p", R.string.setup_member_16_device_tree);
+    }
+
+    /** What a member is, for people; @member itself when the IPSW has one NAMES does not know. */
+    static String memberName(Activity a, String member) {
+        Integer name = NAMES.get(member);
+        return name != null ? a.getString(name) : member;
     }
 
     /** iOS 16's steps and what the screen calls them (SetupRecord names the failed one with them too). */
@@ -66,7 +72,7 @@ final class SetupScreen {
 
     SetupScreen(Activity a) {
         this.a = a;
-        sec = new SetupSection(a, "iOS 16", DeviceView.HOME, new int[] {0xff5ad1c8, 0xff2f8fe0, 0xff3a56c9});
+        sec = new SetupSection(a, a.getString(R.string.setup_16_system_title), DeviceView.HOME, new int[] {0xff5ad1c8, 0xff2f8fe0, 0xff3a56c9});
         build();
         tick();
     }
@@ -74,10 +80,10 @@ final class SetupScreen {
     /** The question before a Cancel deletes the setup: from the Cancel link and from the notification's Cancel (SetupActivity). */
     void askCancel() {
         new android.app.AlertDialog.Builder(a)
-                .setTitle("Cancel the install?")
-                .setMessage("What was downloaded and built so far is deleted.")
-                .setPositiveButton("Cancel install", (d, w) -> SetupService.cancel(a, SetupCancel.IOS16))
-                .setNegativeButton("Keep going", null)
+                .setTitle(R.string.setup_cancel_title)
+                .setMessage(R.string.setup_cancel_16_message)
+                .setPositiveButton(R.string.setup_cancel_button, (d, w) -> SetupService.cancel(a, SetupCancel.IOS16))
+                .setNegativeButton(R.string.setup_keep_going_button, null)
                 .show();
     }
 
@@ -97,22 +103,20 @@ final class SetupScreen {
         sec.error.setVisibility(View.GONE);
         errorButtons = logButtons(a, sec.main, () -> SetupService.state.record);
 
-        primary = Ui.capsule(a, "Set up", false, v -> onPrimary());
+        primary = Ui.capsule(a, a.getString(R.string.setup_set_up_button), false, v -> onPrimary());
         sec.actions.addView(primary, new LinearLayout.LayoutParams(-2, -2));
-        cancel = Ui.link(a, "Cancel", RED, v -> askCancel());
+        cancel = Ui.link(a, a.getString(R.string.common_cancel), RED, v -> askCancel());
         sec.actions.addView(cancel, new LinearLayout.LayoutParams(-2, -2));
 
         // -- Details
-        text(sec.body, "iOS 16.7.16 for the iPhone X: about 5.8 GB from Apple's own servers, then the phone builds the iOS disk "
-                + "itself, as the PC installer does, and starts iOS once so that your first start is quick. About 1.5 hours "
-                + "on a Galaxy S25 Ultra. Keep the phone on its charger; you can use it meanwhile.", 13.5f, GRAY)
+        text(sec.body, a.getString(R.string.setup_16_body), 13.5f, GRAY)
                 .setLineSpacing(Ui.dp(a, 1.5f), 1f);
         free = text(sec.body, "", 12.5f, DIM);
         free.setPadding(0, Ui.dp(a, 8), 0, 0);
-        replaces = text(sec.body, "Importing or installing again replaces it: this iPhone's settings, apps and saves go.", 13.5f, Color.rgb(0xbb, 0xbb, 0xbb));
+        replaces = text(sec.body, a.getString(R.string.setup_16_replaces_message), 13.5f, Color.rgb(0xbb, 0xbb, 0xbb));
         replaces.setPadding(0, Ui.dp(a, 8), 0, 0);
 
-        sec.heading("Download");
+        sec.heading(a.getString(R.string.setup_download_title));
         total = text(sec.body, "", 15, Ui.TEXT);
         totalBar = sec.bar(sec.body, 4);
         details = text(sec.body, "", 13, GRAY);
@@ -133,9 +137,9 @@ final class SetupScreen {
             // the list shows once the download has read the IPSW
         }
 
-        sec.heading("Steps");
+        sec.heading(a.getString(R.string.setup_steps_title));
         for (String[] s : STEPS) {
-            TextView t = text(sec.body, "○  " + s[1], 14.5f, GRAY);
+            TextView t = text(sec.body, a.getString(R.string.setup_step_waiting_message, s[1]), 14.5f, GRAY);
             t.setPadding(0, Ui.dp(a, 5), 0, Ui.dp(a, 5));
             stepRows.put(s[0], t);
         }
@@ -143,7 +147,7 @@ final class SetupScreen {
         memory.setPadding(0, Ui.dp(a, 10), 0, 0);
 
         Switch wifi = new Switch(a);
-        wifi.setText("Download on Wi-Fi only");
+        wifi.setText(a.getString(R.string.setup_wifi_only_title));
         wifi.setTextColor(Ui.TEXT);
         wifi.setTextSize(15);
         // iOS's colours: green when on (the dark theme's own switch hardly shows)
@@ -165,11 +169,12 @@ final class SetupScreen {
             }
         } else if (Guest.running()) {
             s.record = null;
-            s.error = "Close iOS first (side bar > Saves > Save and close): the setup needs its memory.";
+            s.error = a.getString(R.string.setup_close_ios_first_16_message);
         } else {
             // (a helper VM of this phone's size takes memory too: say so when little is free, K5)
-            LowMemory.askBeforeStart(a, "the iOS 16 setup", Helper.needBytes(Helper.ramMiB(a, Helper.FLOOR_IOS16)),
-                    () -> Battery.askOnce(a, "The setup takes over an hour", true, () -> SetupService.start(a)));
+            LowMemory.askBeforeStart(a, a.getString(R.string.setup_low_memory_16_message),
+                    Helper.needBytes(Helper.ramMiB(a, Helper.FLOOR_IOS16)),
+                    () -> Battery.askOnce(a, a.getString(R.string.setup_battery_message), true, () -> SetupService.start(a)));
         }
     }
 
@@ -180,13 +185,13 @@ final class SetupScreen {
     static View logButtons(Activity a, LinearLayout to, java.util.function.Supplier<String> id) {
         LinearLayout row = new LinearLayout(a);
         row.setOrientation(LinearLayout.HORIZONTAL);
-        TextView share = Ui.link(a, "Share log", Ui.LINK, v -> {
+        TextView share = Ui.link(a, a.getString(R.string.setup_share_log_button), Ui.LINK, v -> {
             CrashReport.Record r = CrashReport.find(a, id.get());
             if (r != null) {
                 CrashReport.share(a, r);
             }
         });
-        TextView report = Ui.link(a, "Report on GitHub", Ui.LINK, v -> {
+        TextView report = Ui.link(a, a.getString(R.string.setup_report_button), Ui.LINK, v -> {
             CrashReport.Record r = CrashReport.find(a, id.get());
             if (r != null) {
                 CrashReport.openIssue(a, r);
@@ -200,18 +205,21 @@ final class SetupScreen {
         return row;
     }
 
-    static String gb(long b) {
-        return b >= 1e9 ? String.format(Locale.ROOT, "%.2f GB", b / 1e9)
-                : b >= 1e6 ? String.format(Locale.ROOT, "%.0f MB", b / 1e6)
-                : String.format(Locale.ROOT, "%.0f KB", b / 1e3);
+    /** @b bytes as people read them: GB, MB or KB, in this phone's numbers. */
+    static String gb(Activity a, long b) {
+        return b >= 1e9 ? a.getString(R.string.setup_size_gb_message, b / 1e9)
+                : b >= 1e6 ? a.getString(R.string.setup_size_mb_message, b / 1e6)
+                : a.getString(R.string.setup_size_kb_message, b / 1e3);
     }
 
-    static String minutes(double s) {
+    /** @s seconds as a time left: "less than a minute", "3 min", "1 h 5 min". */
+    static String minutes(Activity a, double s) {
         if (s < 60) {
-            return "less than a minute";
+            return a.getString(R.string.setup_time_less_minute_message);
         }
         long m = Math.round(s / 60);
-        return m < 60 ? m + " min" : (m / 60) + " h " + (m % 60) + " min";
+        return m < 60 ? a.getString(R.string.setup_time_minutes_message, m)
+                : a.getString(R.string.setup_time_hours_message, m / 60, m % 60);
     }
 
     private void tick() {
@@ -226,8 +234,7 @@ final class SetupScreen {
         SetupService.State s = SetupService.state;
         long freeBytes = a.getFilesDir().getUsableSpace();
         long need = PhoneSetup.needBytes(a);
-        String freeLine = String.format(Locale.ROOT, "%s free on this phone; the install needs about %s more at its height and leaves about 6.5 GB.",
-                gb(freeBytes), gb(need));
+        String freeLine = a.getString(R.string.setup_free_space_message, gb(a, freeBytes), gb(a, need));
         free.setText(freeLine);
         free.setTextColor(freeBytes < need ? ORANGE : DIM);
 
@@ -265,9 +272,9 @@ final class SetupScreen {
         }
         String info;
         if (complete) {
-            info = "Start it from the home screen: it comes up in about 10 s.";
+            info = a.getString(R.string.setup_16_complete_message);
         } else if (other) {
-            info = ("a26".equals(s.target) ? "iOS 26 or watchOS" : "iOS 27") + " is being set up: one install at a time.";
+            info = a.getString("a26".equals(s.target) ? R.string.setup_other_a26_message : R.string.setup_other_a27_message);
         } else if (running && s.held && s.holdNote != null) {
             info = s.holdNote;      // a hot or flat phone holds the build: say so (HoldRule)
         } else if (running && s.slowNote != null) {
@@ -275,7 +282,7 @@ final class SetupScreen {
         } else if (running) {
             info = s.text.isEmpty() ? "" : s.text;
         } else {
-            info = "5.8 GB from Apple, about 1.5 hours. Keep the phone on its charger.";
+            info = a.getString(R.string.setup_16_info_message);
         }
         SetupSection.say(sec.info, info, Ui.DIM);
         // short on room is said outside the details: it stops the install
@@ -289,7 +296,8 @@ final class SetupScreen {
 
         // the buttons: only the download pauses at once (a helper VM step or iOS's first start would have to start over: there
         // the button asks for a pause after the step)
-        primary.setText(running ? PauseAfter.label(s.paused, SetupService.pausable(s.step), s.pauseAfter) : started && !complete ? "Resume" : "Set up");
+        primary.setText(running ? PauseAfter.label(s.paused, SetupService.pausable(s.step), s.pauseAfter)
+                : a.getString(started && !complete ? R.string.setup_resume_button : R.string.setup_set_up_button));
         primary.setVisibility(complete ? View.GONE : View.VISIBLE);
         primary.setEnabled(!other);
         primary.setAlpha(other ? 0.4f : 1f);
@@ -312,26 +320,28 @@ final class SetupScreen {
         }
         boolean fetching = "ipsw".equals(s.step) && running;
         if (size > 0) {
-            total.setText(String.format(Locale.ROOT, "%s of %s from Apple", gb(got), gb(size)));
+            total.setText(a.getString(R.string.setup_download_progress_message, gb(a, got), gb(a, size)));
             totalBar.setProgress((int) (got * 1000 / size));
         } else {
-            total.setText(downloadedEarlier ? "Downloaded and checked" : plannedTotal > 0 ? gb(plannedTotal) + " from Apple" : "From Apple");
+            total.setText(downloadedEarlier ? a.getString(R.string.setup_downloaded_message)
+                    : plannedTotal > 0 ? a.getString(R.string.setup_planned_message, gb(a, plannedTotal))
+                    : a.getString(R.string.setup_from_apple_message));
             totalBar.setProgress(downloadedEarlier ? 1000 : 0);
         }
         if (fetching && s.mbps > 0) {
             double left = (size - got) / 1e6 / s.mbps;
-            details.setText(String.format(Locale.ROOT, "%.1f MB/s · %s left · %d connections%s", s.mbps, minutes(left), s.connections,
+            details.setText(String.format(Locale.ROOT, a.getString(R.string.setup_speed_message), s.mbps, minutes(a, left), s.connections,
                     s.servers.isEmpty() ? "" : " · " + s.servers));
         } else if (s.waitingForNetwork && mine) {
-            details.setText("No internet connection: it goes on by itself when the phone is online again");
+            details.setText(a.getString(R.string.setup_no_network_message));
         } else if (s.waitingForWifi && mine) {
-            details.setText("Waiting for Wi-Fi (Download on Wi-Fi only is on)");
+            details.setText(a.getString(R.string.setup_waiting_wifi_message));
         } else if (s.paused && mine) {
-            details.setText("Paused: what came stays, Resume goes on from there");
+            details.setText(a.getString(R.string.setup_paused_message));
         } else if (running && s.pauseAfter) {
             details.setText(PauseAfter.PENDING_TEXT);
         } else {
-            details.setText(fetching ? "Finding Apple's fastest servers…" : "");
+            details.setText(fetching ? a.getString(R.string.setup_finding_servers_message) : "");
         }
         for (String[] st : STEPS) {
             TextView t = stepRows.get(st[0]);
@@ -339,14 +349,16 @@ final class SetupScreen {
             boolean isDone = PhoneSetup.done(a, st[0]) || ("ipsw".equals(st[0]) && PhoneSetup.done(a, "disk"));
             boolean now = st[0].equals(s.step) && running;
             if (isDone) {
-                t.setText("✓  " + st[1]);
+                t.setText(a.getString(R.string.setup_step_done_message, st[1]));
                 t.setTextColor(GREEN);
             } else if (now) {
-                t.setText("●  " + st[1] + (s.pct >= 0 && !"ipsw".equals(st[0]) ? " (" + s.pct + "%)" : "")
+                boolean withPct = s.pct >= 0 && !"ipsw".equals(st[0]);
+                t.setText(a.getString(withPct ? R.string.setup_step_now_pct_message : R.string.setup_step_now_message,
+                        st[1], s.pct)
                         + (s.text.isEmpty() || "ipsw".equals(st[0]) ? "" : "\n    " + s.text));
                 t.setTextColor(Ui.TEXT);
             } else {
-                t.setText("○  " + st[1]);
+                t.setText(a.getString(R.string.setup_step_waiting_message, st[1]));
                 t.setTextColor(GRAY);
             }
         }
@@ -356,7 +368,7 @@ final class SetupScreen {
         TextView[] r = fileRows.get(member);
         ProgressBar b = fileBars.get(member);
         if (r == null) {
-            r = sec.fileRow(files, NAMES.getOrDefault(member, member), fileRows.isEmpty());
+            r = sec.fileRow(files, memberName(a, member), fileRows.isEmpty());
             b = sec.bar(files, 3);
             fileRows.put(member, r);
             fileBars.put(member, b);
@@ -366,23 +378,24 @@ final class SetupScreen {
         int color = GRAY;
         switch (st0) {
             case "ok":
-                state = "✓ " + gb(size) + " checked";
+                state = a.getString(R.string.setup_file_checked_message, gb(a, size));
                 color = GREEN;
                 break;
             case "verifying":
-                state = "Checking…";
+                state = a.getString(R.string.setup_checking_message);
                 color = Ui.TEXT;
                 break;
             case "failed":
-                state = "✕ " + (err == null ? "failed" : err);
+                state = err == null ? a.getString(R.string.setup_file_failed_message)
+                        : a.getString(R.string.setup_file_failed_reason_message, err);
                 color = RED;
                 break;
             case "fetching":
-                state = gb(d) + " of " + gb(size);
+                state = a.getString(R.string.setup_file_of_message, gb(a, d), gb(a, size));
                 color = Ui.TEXT;
                 break;
             default:
-                state = d > 0 ? gb(d) + " of " + gb(size) : gb(size);
+                state = d > 0 ? a.getString(R.string.setup_file_of_message, gb(a, d), gb(a, size)) : gb(a, size);
                 break;
         }
         r[1].setText(state);

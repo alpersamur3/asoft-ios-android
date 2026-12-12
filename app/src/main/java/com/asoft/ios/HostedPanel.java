@@ -1071,7 +1071,7 @@ final class HostedPanel extends LinearLayout {
         if (removingSet) {
             return;
         }
-        String no = SetupHostedScreen.removeRefusal();
+        String no = SetupHostedScreen.removeRefusal(activity);
         if (no != null) {
             Toast.makeText(activity, no, Toast.LENGTH_LONG).show();
             return;

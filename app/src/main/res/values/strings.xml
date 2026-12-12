@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <!--
   User-facing text. English is the default and the only language so far.
   Not here on purpose: AppLog lines, crash / GPU / "Works on this phone" reports, the helper VM's ASOFT: markers,
@@ -169,4 +169,234 @@
     <string name="port_request_open_github_button">Open GitHub</string>
     <string name="port_request_saving_toast">Saving the facts to Downloads…</string>
     <string name="port_request_no_browser_toast">No browser to open GitHub with</string>
+    <!-- The setup page: the iOS 16, iOS 26 and watchOS sections and their dialogs -->
+    <!-- The question before a Cancel deletes a setup; the two routes delete different things. -->
+    <string name="setup_cancel_title">Cancel the install?</string>
+    <string name="setup_cancel_16_message">What was downloaded and built so far is deleted.</string>
+    <string name="setup_cancel_26_message">What was downloaded and built for it is deleted (an installed iOS 26 or watchOS stays).</string>
+    <string name="setup_cancel_button">Cancel install</string>
+    <string name="setup_keep_going_button">Keep going</string>
+    <string name="setup_set_up_button">Set up</string>
+    <string name="setup_resume_button">Resume</string>
+    <string name="setup_check_gpu_button">Check the GPU</string>
+
+    <!-- iOS 16 -->
+    <string name="setup_16_body">iOS 16.7.16 for the iPhone X: about 5.8 GB from Apple\'s own servers, then the phone builds the iOS disk itself, as the PC installer does, and starts iOS once so that your first start is quick. About 1.5 hours on a Galaxy S25 Ultra. Keep the phone on its charger; you can use it meanwhile.</string>
+    <string name="setup_16_info_message">5.8 GB from Apple, about 1.5 hours. Keep the phone on its charger.</string>
+    <string name="setup_16_complete_message">Start it from the home screen: it comes up in about 10 s.</string>
+    <string name="setup_16_replaces_message">Importing or installing again replaces it: this iPhone\'s settings, apps and saves go.</string>
+    <string name="setup_wifi_only_title">Download on Wi-Fi only</string>
+    <string name="setup_download_title">Download</string>
+    <string name="setup_downloads_title">Downloads</string>
+    <string name="setup_steps_title">Steps</string>
+    <!-- One step's line: the marker stays inside the string (a done step, the one that runs, one still to come) -->
+    <string name="setup_step_done_message">✓  %1$s</string>
+    <string name="setup_step_now_message">●  %1$s</string>
+    <!-- %2$d: how far the step is -->
+    <string name="setup_step_now_pct_message">●  %1$s (%2$d%%)</string>
+    <string name="setup_step_waiting_message">○  %1$s</string>
+    <!-- %1$s: free room; %2$s: the room the install needs at its height -->
+    <string name="setup_free_space_message">%1$s free on this phone; the install needs about %2$s more at its height and leaves about 6.5 GB.</string>
+    <!-- %1$s: free room -->
+    <string name="setup_free_on_phone_message">%1$s free on this phone</string>
+    <!-- %1$s: the bytes got; %2$s: the bytes in all -->
+    <string name="setup_download_progress_message">%1$s of %2$s from Apple</string>
+    <!-- %1$s: the bytes in all, known before the download -->
+    <string name="setup_planned_message">%1$s from Apple</string>
+    <string name="setup_from_apple_message">From Apple</string>
+    <string name="setup_downloaded_message">Downloaded and checked</string>
+    <!-- %1$.1f: MB a second; %2$s: the time left; %3$d: connections; %4$s: the servers, or empty -->
+    <string name="setup_speed_message">%1$.1f MB/s · %2$s left · %3$d connections%4$s</string>
+    <string name="setup_no_network_message">No internet connection: it goes on by itself when the phone is online again</string>
+    <string name="setup_waiting_wifi_message">Waiting for Wi-Fi (Download on Wi-Fi only is on)</string>
+    <string name="setup_paused_message">Paused: what came stays, Resume goes on from there</string>
+    <string name="setup_paused_26_message">Paused: what is done stays, Resume goes on from there</string>
+    <string name="setup_finding_servers_message">Finding Apple\'s fastest servers…</string>
+    <!-- A file under the download -->
+    <string name="setup_file_checked_message">✓ %1$s checked</string>
+    <string name="setup_checking_message">Checking…</string>
+    <string name="setup_file_failed_message">✕ failed</string>
+    <!-- %1$s: why it failed -->
+    <string name="setup_file_failed_reason_message">✕ %1$s</string>
+    <!-- %1$s: the bytes got; %2$s: the bytes in all -->
+    <string name="setup_file_of_message">%1$s of %2$s</string>
+    <string name="setup_share_log_button">Share log</string>
+    <string name="setup_report_button">Report on GitHub</string>
+    <string name="setup_other_a26_message">iOS 26 or watchOS is being set up: one install at a time.</string>
+    <string name="setup_other_a27_message">iOS 27 is being set up: one install at a time.</string>
+    <string name="setup_close_ios_first_16_message">Close iOS first (side bar &gt; Saves &gt; Save and close): the setup needs its memory.</string>
+    <string name="setup_close_ios_first_26_message">Close iOS first (side bar &gt; Saves &gt; Save and close): the setup needs its memory and its QEMU.</string>
+    <string name="setup_low_memory_16_message">the iOS 16 setup</string>
+    <string name="setup_low_memory_26_message">the setup</string>
+    <string name="setup_battery_message">The setup takes over an hour</string>
+
+    <!-- iOS 26 and watchOS from Apple -->
+    <string name="setup_26_body">iOS 26.6.2 and watchOS 27.2 run on the cloudOS 26.4 research kernel and draw through the phone\'s GPU. The phone downloads Apple\'s files itself and builds their disks as the PC installer does: iOS 26 is about 10 GB from Apple and several hours of work, watchOS about 5 GB and about an hour, and their shared part 1 GB once. Keep the phone on its charger and on Wi-Fi.</string>
+    <string name="setup_26_watch_body">watchOS 27.2 for an Apple Watch Series 9. It uses the same cloudOS files as iOS 26 (about 1 GB, downloaded once) and the same GPU check.</string>
+    <string name="setup_26_also_watch_title">Set up watchOS in the same run</string>
+    <string name="setup_26_also_ios26_title">Set up iOS 26 in the same run</string>
+    <string name="setup_26_no_dm_title">Leave out DataMigration (a faster second boot)</string>
+    <string name="setup_26_installed_message">Start it from the home screen.</string>
+    <string name="setup_26_info_message">About 10.2 GB from Apple, several hours. Needs about 48 GB free while it builds, keeps about 12 GB.</string>
+    <string name="setup_26_watch_info_message">About 5 GB from Apple, about an hour. Needs about 20 GB free while it builds, keeps about 4 GB.</string>
+    <string name="setup_26_watch_needs_check_message">Needs the GPU check first (see iOS 26).</string>
+    <string name="setup_26_watch_failed_message">This phone\'s GPU is not supported yet (see iOS 26).</string>
+    <string name="setup_another_running_message">Another install is running: let it finish first.</string>
+    <string name="setup_working_message">Working</string>
+    <string name="setup_paused_state_message">Paused</string>
+    <string name="setup_stopped_state_message">Stopped</string>
+    <string name="setup_shared_part_title">Shared part</string>
+    <string name="setup_hold_hot_message">Paused: the phone is hot. It goes on by itself when it cools down.</string>
+    <string name="setup_charger_message">Not on the charger: it keeps going, and waits for the charger below 15 %</string>
+    <!-- The run's room; %1$s: free room; %2$s and %3$s: the clauses below, or empty -->
+    <string name="setup_run_free_message">%1$s free on this phone%2$s%3$s</string>
+    <string name="setup_run_need_message">; the next step needs about %1$s</string>
+    <string name="setup_run_peak_message">; this run\'s peak so far %1$s</string>
+    <string name="setup_no_dm_on_message">The setup writes what DataMigration would leave, and iOS\'s second boot only starts it and makes the wallpaper (on a Galaxy S25 Ultra 17 min, against 29 to 55 min with DataMigration).</string>
+    <string name="setup_no_dm_off_message">iOS\'s second boot runs DataMigration (about an hour on a phone).</string>
+    <string name="setup_no_dm_late_message">This setup is already past its apps step: it is written just before the second boot, with no new download. If that cannot be done the boot runs DataMigration as before.</string>
+    <string name="setup_no_dm_new_message">New: tested on one phone and a PC.</string>
+    <string name="setup_no_dm_locked_message"> This setup\'s disk is already made this way: to change it, cancel the setup and set it up again.</string>
+
+    <!-- The GPU check -->
+    <string name="setup_gpu_checking_message">Checking this phone\'s GPU… (about 10 s)</string>
+    <string name="setup_gpu_first_message">First, a short check that this phone\'s GPU can run them (a few tests with Vulkan, nothing is downloaded).</string>
+    <string name="setup_gpu_compat_message">\nExperimental: iOS 26 and watchOS will run on this phone\'s own graphics driver, which we could not test on this GPU. They may be slow, draw wrong pictures or stop. Send a report from Logs either way: it helps.</string>
+    <string name="setup_gpu_nosparse_message">\nThis GPU\'s driver cannot do sparse binds from host memory, so iOS 26 and watchOS run in a compatibility mode that can stop after long use. The app saves before that when it can.</string>
+    <string name="setup_gpu_needs_message">\n\nIt needs:</string>
+    <string name="setup_gpu_never_message">\n\nThere is no mode without the GPU, so they cannot be installed here. You can still send us the check\'s log: it helps us know which phones people have.</string>
+    <!-- %1$s: CrashText.GPU_KNOWN -->
+    <string name="setup_gpu_known_message">\n\n%1$s The check\'s log below says what this GPU\'s driver lacks, if you want to send it.</string>
+    <string name="setup_gpu_issues_link">See the GPU issues</string>
+    <!-- %1$s: the GPU family -->
+    <string name="setup_gpu_family_link">See the %1$s issues</string>
+    <string name="setup_gpu_copy_button">Copy log</string>
+    <string name="setup_gpu_copied_toast">The log is copied</string>
+    <string name="setup_gpu_share_title">Send the GPU check\'s log</string>
+    <string name="setup_gpu_check_again_button">Check again</string>
+    <!-- %1$s: the phone's model, as Android names it -->
+    <string name="setup_gpu_share_subject">ASoftware iOS GPU check: %1$s</string>
+    <!-- The clipboard's own label for the copied check (Android shows it to the user) -->
+    <string name="setup_gpu_clip_label">ASoftware GPU check</string>
+
+    <!-- The setup page itself: its title, its way back, the banner of a finished run -->
+    <string name="setup_title">Set up</string>
+    <string name="setup_this_setup_title">This setup</string>
+    <string name="setup_home_link">‹  Home</string>
+    <string name="setup_home_desc">Back to the home screen</string>
+    <string name="setup_logs_link">Logs</string>
+    <string name="setup_go_home_button">Go to home</string>
+    <string name="setup_not_arm_title">Not an ARM phone</string>
+    <string name="setup_16_done_message">iOS 16 is set up.</string>
+    <string name="setup_26_iw_done_message">iOS 26 and watchOS are set up.</string>
+    <string name="setup_26_watch_done_message">watchOS is set up.</string>
+    <string name="setup_26_done_message">iOS 26 is set up.</string>
+    <string name="setup_done_message">It is set up.</string>
+    <string name="setup_start_tail_message"> Start it from the home screen.</string>
+
+    <!-- The import from a file or from the PC -->
+    <string name="setup_importing_title">Bringing it in from the PC</string>
+    <string name="setup_import_stopped_title">The import stopped</string>
+    <string name="setup_import_done_detail">done</string>
+    <string name="setup_import_stopped_detail">open to see why</string>
+    <string name="setup_close_ios_first_import_message">Close iOS first (side bar &gt; Saves &gt; Save and close).</string>
+    <string name="setup_import_26_title">Bring in iOS 26?</string>
+    <string name="setup_import_watch_title">Bring in watchOS?</string>
+    <string name="setup_import_replace_title">Replace iOS on this phone?</string>
+    <string name="setup_import_replace_message">What the file replaces goes first: that system\'s disk with its settings, apps and saves (a user disk of iOS 26 or the watch is kept as .old). Then the new one is copied in.</string>
+    <string name="setup_replace_button">Replace</string>
+    <string name="setup_import_starting_message">Starting… keep this screen open.</string>
+    <!-- %1$s: what is being read; %2$.1f and %3$.1f: the GB done and in all -->
+    <string name="setup_import_progress_message">%1$s: %2$.1f of %3$.1f GB</string>
+    <!-- %1$s: what is being read -->
+    <string name="setup_import_working_message">%1$s…</string>
+    <!-- %1$s: the system; %2$d: the seconds it took; %3$s: the notes, or empty -->
+    <string name="setup_import_done_message">%1$s is set up (%2$d s).%3$s</string>
+    <string name="setup_start_16_button">Start iOS 16 (the first start takes a few minutes)</string>
+    <string name="setup_16_system_title">iOS 16</string>
+    <string name="setup_26_system_title">iOS 26</string>
+    <string name="setup_watch_system_title">watchOS</string>
+
+    <!-- Bringing it from the PC -->
+    <string name="setup_pc_title">From your PC</string>
+    <string name="setup_pc_state_message">Instead of the download</string>
+    <!-- %1$.1f: the GB free on this phone -->
+    <string name="setup_pc_free_message">%1$.1f GB free on this phone; iOS 16 needs about 6.5 GB, and 4 GB more for a save.</string>
+    <string name="setup_pc_choose_button">Choose file…</string>
+    <!-- %1$s: the file\'s name; %2$.1f: its GB -->
+    <string name="setup_pc_import_button">Import %1$s (%2$.1f GB)</string>
+    <string name="setup_pc_what_message">This takes a file made by the PC version of ASoftware iOS: the .asoft file that Send-ToPhone.cmd writes on a Windows PC. No other file works. A phone on its own sets iOS up from Apple with the Set up buttons above.</string>
+    <string name="setup_pc_how_message">1. Install ASoftware iOS (iOS 16) on a Windows PC.\n2. On the PC, run Send-ToPhone.cmd from the ASoftware iOS folder. It packs that iOS into ASoftware-iOS16.asoft (about 6.5 GB).\n3. With this phone on USB and USB debugging on, it sends the file here by itself. Otherwise copy the file to the phone (for example to Download) and choose it.</string>
+    <!-- Sizes and times, for the download and the disk -->
+    <!-- %1$.2f: GB -->
+    <string name="setup_size_gb_message">%1$.2f GB</string>
+    <!-- %1$.0f: MB -->
+    <string name="setup_size_mb_message">%1$.0f MB</string>
+    <!-- %1$.0f: KB -->
+    <string name="setup_size_kb_message">%1$.0f KB</string>
+    <string name="setup_time_less_minute_message">less than a minute</string>
+    <!-- %1$d: minutes -->
+    <string name="setup_time_minutes_message">%1$d min</string>
+    <!-- %1$d: hours; %2$d: minutes -->
+    <string name="setup_time_hours_message">%1$d h %2$d min</string>
+
+    <!-- The files iOS 16 downloads, by their names in the IPSW: one line each under the download -->
+    <string name="setup_member_16_ios">iOS itself</string>
+    <string name="setup_member_16_system">System libraries (SystemOS)</string>
+    <string name="setup_member_16_apps">Built-in apps (AppOS)</string>
+    <string name="setup_member_16_manifest">Build manifest</string>
+    <string name="setup_member_16_device_tree">iPhone X device tree</string>
+
+    <!-- The files iOS 26 and watchOS download, by their names in the IPSW -->
+    <string name="setup_member_26_kernel">cloudOS research kernel</string>
+    <string name="setup_member_26_sptm">SPTM</string>
+    <string name="setup_member_26_txm">TXM</string>
+    <string name="setup_member_26_device_tree">Device tree</string>
+    <string name="setup_member_26_ramdisk">cloudOS ramdisk</string>
+    <string name="setup_member_26_system">cloudOS system (the GPU driver)</string>
+    <string name="setup_member_26_ios">iOS 26 itself</string>
+    <string name="setup_member_26_system_libraries">System libraries (SystemOS)</string>
+    <string name="setup_member_26_apps">Built-in apps (AppOS)</string>
+    <string name="setup_member_26_watch">watchOS itself</string>
+    <string name="setup_member_26_watch_device_tree">Watch device tree</string>
+
+    <!-- The room line of a setup whose need is known exactly: iOS 27 and the imports -->
+    <!-- %1$s: free room; %2$s: the room its next step needs -->
+    <string name="setup_free_next_step_message">%1$s free on this phone; the next step needs about %2$s free.</string>
+    <!-- %1$s: free room -->
+    <string name="setup_free_on_phone_alone_message">%1$s free on this phone.</string>
+
+    <!-- iOS 27's setup (SetupHostedScreen): its own buttons, dialogs and lines -->
+    <string name="setup_hosted_body">iOS 27.0.1 for the hosted mode, from Apple\'s own servers: about 11.4 GB to download. The phone decrypts the OS images itself, makes their hash lists and checks every file against Apple\'s pins, then fetches OneiOS\'s helper files (37 MB) and makes iOS\'s Data seed in a helper VM; the set it makes is about 17 GB. The last piece is the kernel collection: the phone makes it from Apple\'s own kernelcache with another helper file (40 MB); or, if you prefer, choose a kernel built on a PC when the setup asks. Experimental: tried on the Galaxy S25 Ultra so far. Keep the phone on its charger; you can use it meanwhile.</string>
+    <string name="setup_cancel_hosted_message">What was downloaded and made so far is deleted.</string>
+    <string name="setup_remove_title">Remove iOS 27\'s files?</string>
+    <string name="setup_remove_button">Remove</string>
+    <string name="setup_keep_button">Keep</string>
+    <string name="setup_about_17_gb_message">about 17 GB</string>
+    <string name="setup_kernel_choose_button">Choose kernel file…</string>
+    <string name="setup_kernel_hashes_choose_button">Choose kernel.kc.hashes (optional)</string>
+    <string name="setup_copying_file_message">Copying the file…</string>
+    <!-- %1$s: the kernel file's size -->
+    <string name="setup_kernel_chosen_message">Your kernel file is chosen (%1$s). Tap Resume to take it in.</string>
+    <string name="setup_kernel_open_failed_message">the file cannot be opened</string>
+    <!-- %1$s: the file's name; %2$d: its bytes -->
+    <string name="setup_hashes_not_list_message">%1$s is %2$d bytes: that is not the kernel\'s hash list (about 3 KB)</string>
+    <!-- %1$s: the file's name -->
+    <string name="setup_kernel_keep_failed_message">cannot keep %1$s</string>
+    <string name="setup_the_file_you_chose_message">The file you chose</string>
+    <!-- %1$s: why it was not taken -->
+    <string name="setup_kernel_not_taken_message">The kernel was not taken: %1$s</string>
+    <string name="setup_hash_list_not_taken_message">The hash list was not taken: %1$s</string>
+    <string name="setup_ios27_off_first_message">Turn iOS 27 off first: the setup needs its memory and its files.</string>
+    <string name="setup_ios27_files_in_use_message">Turn iOS 27 off first: its files are in use.</string>
+    <string name="setup_another_ios_running_message">Another iOS or install is running: let it finish first.</string>
+    <string name="setup_other_ios16_message">iOS 16 is being set up: one install at a time.</string>
+    <string name="setup_ios27_on_message">iOS 27 is on: turn it off before the setup.</string>
+    <string name="setup_hosted_info_message">11.4 GB from Apple, about an hour. Keep the phone on its charger.</string>
+    <string name="setup_hosted_battery_message">The setup takes about an hour</string>
+    <string name="setup_removing_message">Removing…</string>
+
+    <!-- A section's details link (SetupSection) -->
+    <string name="setup_details_link">Details</string>
+    <string name="setup_hide_details_link">Hide details</string>
 </resources>

@@ -79,7 +79,7 @@ final class SetupSection {
         actions.setGravity(Gravity.CENTER_VERTICAL);
         col.addView(actions, Ui.top(Ui.dp(c, 12)));
 
-        toggle = Ui.link(c, "Details", Ui.LINK, v -> flip());
+        toggle = Ui.link(c, c.getString(R.string.setup_details_link), Ui.LINK, v -> flip());
         toggle.setTextSize(13.5f);
         toggle.setPadding(0, Ui.dp(c, 9), Ui.dp(c, 8), Ui.dp(c, 4));
         col.addView(toggle, new LinearLayout.LayoutParams(-2, -2));
@@ -131,7 +131,7 @@ final class SetupSection {
     private void apply(boolean running) {
         boolean open = forced != null ? forced : running;
         body.setVisibility(open ? View.VISIBLE : View.GONE);
-        toggle.setText(open ? "Hide details" : "Details");
+        toggle.setText(open ? c.getString(R.string.setup_hide_details_link) : c.getString(R.string.setup_details_link));
     }
 
     /** No details at all (a block whose body is empty): the link goes. */
