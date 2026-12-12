@@ -147,4 +147,26 @@
     <string name="settings_wadb_code_port_message">Type the six digits Settings shows in its pairing dialog, and the port next to the IP address (as in 192.168.1.5:37215, the port is 37215).</string>
     <string name="settings_wadb_code_hint">Six digits</string>
     <string name="settings_wadb_port_hint">Port (the number after the colon)</string>
+
+    <!-- The port request page. What PortRequest itself gives (the steps of a pull request, the issue, the saved file) stays
+         in that class on purpose: it is plain Java, so a JVM test reads the words. -->
+    <string name="port_request_back_link">‹ Back</string>
+    <string name="port_request_gone_toast">The request is no longer in memory: make it again.</string>
+    <string name="port_request_read_it_link">Read it</string>
+    <string name="port_request_pr_title">As a pull request (recommended)</string>
+    <string name="port_request_pr_body">The port file can be written straight onto your pull request, so your phone\'s port is made faster, and your name is among the project\'s contributors. Two steps; the first is needed only once.</string>
+    <string name="port_request_fork_head">Step 1: your copy of the project</string>
+    <string name="port_request_fork_head_once">Step 1: your copy of the project (once)</string>
+    <string name="port_request_fork_button">Make your copy on GitHub</string>
+    <string name="port_request_fork_again_button">Open that page again</string>
+    <string name="port_request_pr_button">Open the request on GitHub</string>
+    <string name="port_request_pr_opened_message">Opened. Once GitHub shows your pull request you are done and can close this page; GitHub writes to you when someone answers.</string>
+    <string name="port_request_issue_title">Or as an issue</string>
+    <string name="port_request_issue_button">Open it as an issue</string>
+    <string name="port_request_issue_opened_message">Opened. Once GitHub shows your issue you are done and can close this page.</string>
+    <string name="port_request_facts_title">Everything that goes to GitHub</string>
+    <string name="port_request_not_saved_title">The file was not saved</string>
+    <string name="port_request_open_github_button">Open GitHub</string>
+    <string name="port_request_saving_toast">Saving the facts to Downloads…</string>
+    <string name="port_request_no_browser_toast">No browser to open GitHub with</string>
 </resources>
