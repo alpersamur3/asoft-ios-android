@@ -140,14 +140,14 @@ public class ScreenActivity extends Activity implements SurfaceHolder.Callback, 
             android.content.SharedPreferences p = getSharedPreferences("guest", MODE_PRIVATE);
             if (!p.getBoolean("watch-tip", false)) {
                 p.edit().putBoolean("watch-tip", true).apply();
-                android.widget.Toast.makeText(this, "The Digital Crown is on the watch's right: drag it to turn, tap to press. "
-                        + "The volume keys turn it too.", android.widget.Toast.LENGTH_LONG).show();
+                android.widget.Toast.makeText(this, R.string.screen_watch_tip_toast,
+                        android.widget.Toast.LENGTH_LONG).show();
             }
         } else {
             root.addView(view);
         }
         cover = new TextView(this);
-        cover.setText(screenOffText("Screen off", "tap to wake"));
+        cover.setText(screenOffText(getString(R.string.screen_off_title), getString(R.string.screen_off_hint)));
         cover.setTextColor(Color.WHITE);
         cover.setTextSize(18);
         cover.setGravity(Gravity.CENTER);
@@ -190,7 +190,7 @@ public class ScreenActivity extends Activity implements SurfaceHolder.Callback, 
             }
         });
         restart = new Button(this);
-        restart.setText("Restart iOS");
+        restart.setText(R.string.screen_restart_button);
         restart.setVisibility(View.GONE);
         restart.setOnClickListener(v -> {
             restart.setVisibility(View.GONE);
@@ -205,12 +205,12 @@ public class ScreenActivity extends Activity implements SurfaceHolder.Callback, 
                 }
                 return;
             }
-            status.setText("starting");
+            status.setText(R.string.screen_starting_message);
             GuestService.start(this);
         });
         root.addView(restart, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
         report = new Button(this);
-        report.setText("Report this crash");
+        report.setText(R.string.screen_report_crash_button);
         report.setVisibility(View.GONE);
         report.setOnClickListener(v -> CrashReport.show(this, crash));
         FrameLayout.LayoutParams rlp = new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER);
@@ -247,7 +247,7 @@ public class ScreenActivity extends Activity implements SurfaceHolder.Callback, 
         if (!Guest.running() && !Guest.saving() && !closing && !"preparing".equals(Guest.state)) {
             restart.setVisibility(View.GONE);
             report.setVisibility(View.GONE);
-            status.setText("starting");
+            status.setText(R.string.screen_starting_message);
             GuestService.start(this);
         }
     }
@@ -335,14 +335,14 @@ public class ScreenActivity extends Activity implements SurfaceHolder.Callback, 
         barItems = new LinearLayout(this);
         barItems.setOrientation(LinearLayout.VERTICAL);
         if (!watchMode) {       // the watch's crown and side button are drawn on the watch (WatchCase)
-            barItems.addView(barButton(R.drawable.ic_bar_home, "Home", this::home));
-            barItems.addView(barButton(R.drawable.ic_bar_power, "Side button: lock or wake iOS", this::power));
+            barItems.addView(barButton(R.drawable.ic_bar_home, getString(R.string.screen_bar_home_desc), this::home));
+            barItems.addView(barButton(R.drawable.ic_bar_power, getString(R.string.screen_bar_side_desc), this::power));
         }
-        touchLockButton = barButton(R.drawable.ic_bar_touch, "Touch lock: touches do not reach iOS", this::toggleTouchLock);
+        touchLockButton = barButton(R.drawable.ic_bar_touch, getString(R.string.screen_bar_touch_desc), this::toggleTouchLock);
         barItems.addView(touchLockButton);
-        pinButton = barButton(R.drawable.ic_bar_pin, "Pin the app: Android's edge swipes stay away from iOS", this::togglePin);
+        pinButton = barButton(R.drawable.ic_bar_pin, getString(R.string.screen_bar_pin_desc), this::togglePin);
         barItems.addView(pinButton);
-        barItems.addView(barButton(R.drawable.ic_bar_save, "Saves", this::openSaves));
+        barItems.addView(barButton(R.drawable.ic_bar_save, getString(R.string.screen_saves_title), this::openSaves));
         bar.addView(barItems);
         barItems.setVisibility(getSharedPreferences("guest", MODE_PRIVATE).getBoolean("bar-open", false) ? View.VISIBLE : View.GONE);
         this.bar = bar;
@@ -425,7 +425,7 @@ public class ScreenActivity extends Activity implements SurfaceHolder.Callback, 
                         getSharedPreferences("guest", MODE_PRIVATE).edit().putFloat("bar-y", (float) lp.topMargin / h).apply();
                     }
                 } else if (android.os.SystemClock.uptimeMillis() - barDownAt >= android.view.ViewConfiguration.getLongPressTimeout()) {
-                    toast("Tap: show or hide the buttons. Drag: move the bar up or down.");
+                    toast(getString(R.string.screen_bar_handle_toast));
                 } else {
                     boolean open = barItems.getVisibility() != View.VISIBLE;
                     barItems.setVisibility(open ? View.VISIBLE : View.GONE);
@@ -472,7 +472,7 @@ public class ScreenActivity extends Activity implements SurfaceHolder.Callback, 
         }
         touchLockButton.setImageResource(touchLocked ? R.drawable.ic_bar_touch_off : R.drawable.ic_bar_touch);
         showToggles();
-        toast(touchLocked ? "Touch lock on: touches do not reach iOS" : "Touch lock off");
+        toast(getString(touchLocked ? R.string.screen_bar_touch_on_toast : R.string.screen_bar_touch_off_toast));
         AppLog.note(this, "touch lock " + (touchLocked ? "on" : "off"));
     }
 
@@ -494,7 +494,7 @@ public class ScreenActivity extends Activity implements SurfaceHolder.Callback, 
                 startLockTask();
             }
         } catch (RuntimeException e) {
-            toast("Android did not pin the app: " + e.getMessage());
+            toast(getString(R.string.screen_bar_pin_failed_toast, e.getMessage()));
         }
         // the state changes after Android's question: shown when the window gets its focus back, and here
         pinButton.postDelayed(this::showToggles, 1_500);
@@ -532,8 +532,8 @@ public class ScreenActivity extends Activity implements SurfaceHolder.Callback, 
         android.widget.Toast.makeText(this, s, android.widget.Toast.LENGTH_LONG).show();
     }
 
-    private static String gb(long bytes) {
-        return String.format(java.util.Locale.ROOT, "%.1f GB", bytes / 1e9);
+    private String gb(long bytes) {
+        return getString(R.string.screen_size_gb_message, bytes / 1e9);
     }
 
     /** The list comes from QEMU or qemu-img: fetched off the UI thread, then shown. */
@@ -571,8 +571,8 @@ public class ScreenActivity extends Activity implements SurfaceHolder.Callback, 
         box.setPadding(48, 16, 48, 0);
         TextView info = new TextView(this);
         boolean big = Guest.os(this) == Guest.IOS26 && Guest.ramMiB(this, Guest.IOS26) > Guest.RAM_TIGHT;
-        info.setText(gb(free) + " free on the phone; a save takes about " + (big ? 5 : 3) + " GB.\n"
-                + (list.isEmpty() ? "No saves yet." : "Tap a save to load or delete it."));
+        info.setText(getString(R.string.screen_saves_info_message, gb(free), big ? 5 : 3,
+                getString(list.isEmpty() ? R.string.screen_saves_none_message : R.string.screen_saves_tap_message)));
         info.setPadding(0, 0, 0, 16);
         box.addView(info);
         android.app.AlertDialog[] dialog = new android.app.AlertDialog[1];
@@ -582,8 +582,10 @@ public class ScreenActivity extends Activity implements SurfaceHolder.Callback, 
             row.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
             int os = Guest.os(this);
             boolean back = Guest.isQuick(snap.tag) && (wayBack || Guest.otherHardware(this, os, snap.tag));
-            row.setText((back ? "Go back to the save of " + when(snap) : Guest.displayName(this, os, snap))
-                    + "\n" + snap.date + " · " + snap.size + " · " + Guest.hardware(this, os, snap.tag));
+            String rowName = back ? getString(R.string.screen_save_go_back_row, when(snap))
+                    : Guest.displayName(this, os, snap);
+            row.setText(getString(R.string.screen_save_row_message, rowName, snap.date, snap.size,
+                    Guest.hardware(this, os, snap.tag)));
             row.setOnClickListener(v -> {
                 dialog[0].dismiss();
                 if (back) {
@@ -597,14 +599,15 @@ public class ScreenActivity extends Activity implements SurfaceHolder.Callback, 
         android.widget.ScrollView scroll = new android.widget.ScrollView(this);
         scroll.addView(box);
         android.app.AlertDialog.Builder b = new android.app.AlertDialog.Builder(this)
-                .setTitle("Saves")
+                .setTitle(R.string.screen_saves_title)
                 .setView(scroll)
-                .setNegativeButton("Close", null);
+                .setNegativeButton(R.string.common_close, null);
         if (up) {
-            b.setPositiveButton("Save now", (d, w) -> askSaveName(list, free));
-            b.setNeutralButton("Save and close", (d, w) -> saveAndClose());
+            b.setPositiveButton(R.string.screen_save_now_button, (d, w) -> askSaveName(list, free));
+            b.setNeutralButton(R.string.screen_save_and_close_button, (d, w) -> saveAndClose());
             TextView off = new TextView(this);
-            off.setText("Turn off " + (Guest.watchRunning() ? "watchOS" : "iOS") + " without saving");
+            off.setText(Guest.watchRunning() ? R.string.screen_turn_off_watch_without_saving_button
+                    : R.string.screen_turn_off_ios_without_saving_button);
             off.setTextSize(16);
             off.setTextColor(0xffff453a);
             off.setPadding(0, 40, 0, 24);
@@ -620,25 +623,26 @@ public class ScreenActivity extends Activity implements SurfaceHolder.Callback, 
 
     private void askSaveName(java.util.List<Guest.Snap> list, long free) {
         if (free < 4_000_000_000L) {
-            toast("Not enough space: " + gb(free) + " free, a save needs about 3 GB");
+            toast(getString(R.string.screen_save_space_toast, gb(free)));
             return;
         }
         android.widget.EditText name = new android.widget.EditText(this);
         name.setSingleLine(true);
-        name.setText(new java.text.SimpleDateFormat("'Save' d MMM HH.mm", java.util.Locale.ENGLISH)
-                .format(new java.util.Date()));
+        name.setText(getString(R.string.screen_save_default_name,
+                new java.text.SimpleDateFormat("d MMM HH.mm", java.util.Locale.ENGLISH)
+                        .format(new java.util.Date())));
         name.selectAll();
         FrameLayout pad = new FrameLayout(this);
         pad.setPadding(48, 16, 48, 0);
         pad.addView(name);
         new android.app.AlertDialog.Builder(this)
-                .setTitle("Name this save")
-                .setMessage("iOS stops for up to a minute while it is saved, then goes on.")
+                .setTitle(R.string.screen_save_name_title)
+                .setMessage(R.string.screen_save_name_message)
                 .setView(pad)
-                .setPositiveButton("Save", (d, w) -> {
+                .setPositiveButton(R.string.screen_save_button, (d, w) -> {
                     String tag = Guest.tagFor(name.getText().toString());
                     if (tag == null) {
-                        toast("Use letters, digits, spaces, - or _");
+                        toast(getString(R.string.screen_save_name_bad_toast));
                         return;
                     }
                     boolean exists = false;
@@ -647,46 +651,50 @@ public class ScreenActivity extends Activity implements SurfaceHolder.Callback, 
                     }
                     if (exists) {
                         new android.app.AlertDialog.Builder(this)
-                                .setMessage("Replace the save \"" + tag.replace('_', ' ') + "\"?")
-                                .setPositiveButton("Replace", (d2, w2) -> saveNamed(tag))
-                                .setNegativeButton("Cancel", null)
+                                .setMessage(getString(R.string.screen_save_replace_message, tag.replace('_', ' ')))
+                                .setPositiveButton(R.string.screen_save_replace_button, (d2, w2) -> saveNamed(tag))
+                                .setNegativeButton(R.string.common_cancel, null)
                                 .show();
                     } else {
                         saveNamed(tag);
                     }
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(R.string.common_cancel, null)
                 .show();
     }
 
     private void saveNamed(String tag) {
         new Thread(() -> {
             String why = Guest.saveNamed(this, tag);
-            runOnUiThread(() -> toast(why == null ? "Saved \"" + tag.replace('_', ' ') + "\"" : "Not saved: " + why));
+            runOnUiThread(() -> toast(why == null ? getString(R.string.screen_saved_toast, tag.replace('_', ' '))
+                    : getString(R.string.screen_not_saved_toast, why)));
         }, "save-named").start();
     }
 
     private void saveActions(Guest.Snap snap) {
         new android.app.AlertDialog.Builder(this)
                 .setTitle(Guest.displayName(this, Guest.os(this), snap))
-                .setMessage(snap.date + " · " + snap.size + "\n\n"
-                        + (Guest.running() ? "Loading it replaces the iOS running now: what happened since its last save is lost."
-                                : "Loading it starts iOS from that moment."))
-                .setPositiveButton("Load", (d, w) -> {
-                    status.setText("Loading \"" + Guest.displayName(this, Guest.os(this), snap) + "\"…");
+                .setMessage(Guest.running()
+                        ? getString(R.string.screen_load_running_message, snap.date, snap.size)
+                        : getString(R.string.screen_load_stopped_message, snap.date, snap.size))
+                .setPositiveButton(R.string.screen_load_button, (d, w) -> {
+                    status.setText(getString(R.string.screen_loading_save_message,
+                            Guest.displayName(this, Guest.os(this), snap)));
                     restart.setVisibility(View.GONE);
                     report.setVisibility(View.GONE);
                     GuestService.load(this, snap.tag);
                 })
-                .setNeutralButton("Delete", (d, w) -> new android.app.AlertDialog.Builder(this)
-                        .setMessage("Delete the save \"" + Guest.displayName(this, Guest.os(this), snap) + "\"?")
-                        .setPositiveButton("Delete", (d2, w2) -> new Thread(() -> {
+                .setNeutralButton(R.string.screen_delete_button, (d, w) -> new android.app.AlertDialog.Builder(this)
+                        .setMessage(getString(R.string.screen_delete_save_message,
+                                Guest.displayName(this, Guest.os(this), snap)))
+                        .setPositiveButton(R.string.screen_delete_button, (d2, w2) -> new Thread(() -> {
                             String why = Guest.deleteSnapshot(this, snap.tag);
-                            runOnUiThread(() -> toast(why == null ? "Deleted" : "Not deleted: " + why));
+                            runOnUiThread(() -> toast(why == null ? getString(R.string.screen_deleted_toast)
+                                    : getString(R.string.screen_not_deleted_toast, why)));
                         }, "save-delete").start())
-                        .setNegativeButton("Cancel", null)
+                        .setNegativeButton(R.string.common_cancel, null)
                         .show())
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(R.string.common_cancel, null)
                 .show();
     }
 
@@ -697,46 +705,53 @@ public class ScreenActivity extends Activity implements SurfaceHolder.Callback, 
     private void askGoBack(Guest.Snap snap) {
         int os = Guest.os(this);
         new android.app.AlertDialog.Builder(this)
-                .setTitle("Go back to the save of " + when(snap) + "?")
+                .setTitle(getString(R.string.screen_go_back_title, when(snap)))
                 .setMessage(goBackText(this, os, snap))
-                .setPositiveButton("Go back", (d, w) -> {
+                .setPositiveButton(R.string.screen_go_back_button, (d, w) -> {
                     Guest.goBack(this, os, snap.tag);
-                    status.setText("Going back to " + when(snap) + "…");
+                    status.setText(getString(R.string.screen_going_back_message, when(snap)));
                     restart.setVisibility(View.GONE);
                     report.setVisibility(View.GONE);
                     GuestService.load(this, snap.tag);
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(R.string.common_cancel, null)
                 .show();
     }
 
     /** The Go back dialog's text: what is undone, and the hardware the save opens with. */
     static String goBackText(android.content.Context c, int os, Guest.Snap snap) {
         String hw = Guest.hardware(c, os, snap.tag);
-        return (os == Guest.WATCH ? "watchOS" : "iOS") + " goes back to how it was at " + when(snap)
-                + ": what you did after that (settings, apps, files) is undone."
-                + (os == Guest.IOS26 && !Ipa26.apps(c).isEmpty() ? " An app added from an .ipa (" + Ipa26.apps(c)
-                + ") goes too if it was added after that save." : "")
-                + "\n\n" + snap.date + " · " + snap.size + " · opens with " + hw
-                + (Guest.otherHardware(c, os, snap.tag) ? " (its own; boots keep the setting, "
-                + Guest.ramMiB(c, os) / 1024 + " GB)" : "");
+        boolean other = Guest.otherHardware(c, os, snap.tag);
+        String base = c.getString(os == Guest.WATCH ? R.string.screen_go_back_watch_message
+                : R.string.screen_go_back_ios_message, when(snap));
+        String ipa = os == Guest.IOS26 && !Ipa26.apps(c).isEmpty()
+                ? " " + c.getString(R.string.screen_go_back_ipa_message, Ipa26.apps(c)) : "";
+        String footer = other
+                ? c.getString(R.string.screen_go_back_footer_other_message, snap.date, snap.size, hw,
+                Guest.ramMiB(c, os) / 1024)
+                : c.getString(R.string.screen_go_back_footer_message, snap.date, snap.size, hw);
+        return base + ipa + "\n\n" + footer;
     }
 
     /** What Turn off says, @quick the quick save (null: none), which stays as a way back. */
-    static String turnOffText(int os, Guest.Snap quick) {
-        return (os == Guest.WATCH ? "watchOS shuts down as an Apple Watch does" : "iOS shuts down as an iPhone does")
-                + ": settings and apps stay, open apps close. The next start boots (a few minutes)."
-                + (quick == null ? "" : " The last save (" + when(quick) + ") stays as a way back until the next Save and close.")
-                + " Named saves stay."
-                + (os == Guest.IOS26 ? "\n\niOS 26 is slow for about 15 minutes after a boot (its own "
-                + "start-up work). Save and close keeps it as it is, past that." : "");
+    static String turnOffText(android.content.Context c, int os, Guest.Snap quick) {
+        StringBuilder s = new StringBuilder(c.getString(os == Guest.WATCH
+                ? R.string.screen_turn_off_watch_message : R.string.screen_turn_off_ios_message));
+        if (quick != null) {
+            s.append(' ').append(c.getString(R.string.screen_turn_off_quick_message, when(quick)));
+        }
+        s.append(' ').append(c.getString(R.string.screen_turn_off_named_message));
+        if (os == Guest.IOS26) {
+            s.append("\n\n").append(c.getString(R.string.screen_turn_off_ios26_message));
+        }
+        return s.toString();
     }
 
     private void askTurnOff(Guest.Snap quick) {
         new android.app.AlertDialog.Builder(this)
-                .setTitle(Guest.watchRunning() ? "Turn off watchOS?" : "Turn off iOS?")
-                .setMessage(turnOffText(Guest.os(this), quick))
-                .setPositiveButton("Turn off", (d, w) -> {
+                .setTitle(Guest.watchRunning() ? R.string.screen_turn_off_watch_title : R.string.screen_turn_off_ios_title)
+                .setMessage(turnOffText(this, Guest.os(this), quick))
+                .setPositiveButton(R.string.common_turn_off, (d, w) -> {
                     if (!Guest.running() || Guest.saving() || closing) {
                         return;
                     }
@@ -748,25 +763,19 @@ public class ScreenActivity extends Activity implements SurfaceHolder.Callback, 
                     closingOff = true;
                     GuestService.powerOff(this);
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(R.string.common_cancel, null)
                 .show();
     }
 
     /** Where the compatibility mode's stops are collected (asoft-ios-android). */
     static final String COMPAT_ISSUE = "https://github.com/alpersamur3/asoft-ios-android/issues/1";
 
-    static final String COMPAT_TEXT = "This is a known issue on this GPU (Adreno 750 and others without sparse binds from host memory)."
-            + " If you want to help fix it, write on Reddit (r/hackios) or open an issue on GitHub.";
     /** Where a stop on the phone's own Vulkan driver (GpuCheck.systemDriver, experimental) is told. */
     static final String SYSTEM_ISSUES = "https://github.com/alpersamur3/asoft-ios-android/issues";
 
-    static final String SYSTEM_TEXT = "iOS 26 and watchOS run on this phone's own graphics driver here, which is experimental:"
-            + " we could not test it on this GPU. Please send the report, or open an issue on GitHub with the log"
-            + " (Logs on the home screen): it shows us what this driver needs.";
-
     /** What a stop in the compatibility mode adds: the own driver's words when the guest ran on it (Guest.system26). */
-    static String compatText(boolean system) {
-        return system ? SYSTEM_TEXT : COMPAT_TEXT;
+    static String compatText(android.content.Context c, boolean system) {
+        return c.getString(system ? R.string.screen_own_driver_message : R.string.screen_compat_message);
     }
 
     /** How long a stop in the compatibility mode waits for its crash record before the notice shows alone. */
@@ -778,7 +787,7 @@ public class ScreenActivity extends Activity implements SurfaceHolder.Callback, 
      * iOS 26 or watchOS ended by itself in the GPU's compatibility mode (GpuCheck.noSparse: no sparse binds from
      * host memory, so reims' views take a mapping each and a long run can reach Android's limit): once per stop
      * (Guest.endedInCompatMode), where to tell us about it. Only when no crash record came: with one, its report
-     * says this (CrashReport.show with COMPAT_TEXT), so that one stop shows one dialog.
+     * says this (CrashReport.show with compatText), so that one stop shows one dialog.
      */
     private void compatNotice(String name) {
         boolean sys = Guest.system26;
@@ -786,9 +795,9 @@ public class ScreenActivity extends Activity implements SurfaceHolder.Callback, 
         AppLog.note(this, "gpu: " + name + " stopped in the compatibility mode" + (sys ? " (the phone's own driver)" : "")
                 + ": notice shown");
         new android.app.AlertDialog.Builder(this)
-                .setTitle(name + " stopped")
-                .setMessage(compatText(sys))
-                .setPositiveButton(sys ? "Open GitHub" : "Open the GitHub issue", (d, w) -> {
+                .setTitle(getString(R.string.screen_stopped_title, name))
+                .setMessage(compatText(this, sys))
+                .setPositiveButton(sys ? R.string.screen_open_github_button : R.string.screen_open_issue_button, (d, w) -> {
                     try {
                         startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
                                 android.net.Uri.parse(link)));
@@ -796,7 +805,7 @@ public class ScreenActivity extends Activity implements SurfaceHolder.Callback, 
                         toast(link);
                     }
                 })
-                .setNegativeButton("Close", null)
+                .setNegativeButton(R.string.common_close, null)
                 .show();
     }
 
@@ -1132,7 +1141,7 @@ public class ScreenActivity extends Activity implements SurfaceHolder.Callback, 
         cover.setTextSize(SmallWindow.textSize(inSmallWindow, 18));
         status.setTextSize(SmallWindow.textSize(inSmallWindow, 13));
         if (savingSince == 0) {
-            cover.setText(screenOffText("Screen off", "tap to wake"));
+            cover.setText(screenOffText(getString(R.string.screen_off_title), getString(R.string.screen_off_hint)));
         }
         if (inSmallWindow) {
             // the activity is paused in the small window: the picture goes on (onPause leaves the frames to onStop)
@@ -1164,7 +1173,8 @@ public class ScreenActivity extends Activity implements SurfaceHolder.Callback, 
                 }
                 savingShown = s;
                 boolean off = closingOff || Guest.turningOff();
-                cover.setText(screenOffText(off ? "Turning iOS off" : "Saving iOS", s + " s"));
+                cover.setText(screenOffText(getString(off ? R.string.screen_turning_off_title : R.string.screen_saving_title),
+                        getString(R.string.screen_saving_hint, s)));
                 cover.setVisibility(View.VISIBLE);
                 status.setText("");
             }
@@ -1172,7 +1182,7 @@ public class ScreenActivity extends Activity implements SurfaceHolder.Callback, 
         }
         if (savingSince != 0) {
             savingSince = 0;
-            cover.setText(screenOffText("Screen off", "tap to wake"));
+            cover.setText(screenOffText(getString(R.string.screen_off_title), getString(R.string.screen_off_hint)));
         }
         if (now - ledsRead >= 100) {
             ledsRead = now;
@@ -1204,19 +1214,18 @@ public class ScreenActivity extends Activity implements SurfaceHolder.Callback, 
             // a disk write found the phone's storage full and QEMU paused the guest (it froze with no word before)
             if (now - lastTry > 1000) {
                 lastTry = now;
-                status.setText(String.format(java.util.Locale.ROOT, "The phone's storage is full (%.1f GB free): %s is"
-                        + " paused, nothing is lost. Free some space, then tap Continue.",
+                status.setText(getString(R.string.screen_storage_full_message,
                         getFilesDir().getUsableSpace() / 1e9, Guest.osName(Guest.os(this))));
-                restart.setText("Continue");
+                restart.setText(R.string.screen_continue_button);
                 restart.setVisibility(View.VISIBLE);
                 report.setVisibility(View.GONE);
             }
         } else if ("resuming".equals(Guest.state) || "switching".equals(Guest.state)) {
-            status.setText("Loading the saved " + Guest.osName(Guest.os(this)) + "…");
+            status.setText(getString(R.string.screen_loading_message, Guest.osName(Guest.os(this))));
         } else if ("preparing".equals(Guest.state)) {
             // a start's own step before QEMU runs (Guest.fitScreen26): not "stopped", no Start again button
             String what = Guest.preparing;
-            status.setText(what == null ? "starting" : what);
+            status.setText(what == null ? getString(R.string.screen_starting_message) : what);
             restart.setVisibility(View.GONE);
             report.setVisibility(View.GONE);
         } else if (!closing && status.getText().length() > 0 && fbPid == Guest.pid(this)
@@ -1227,10 +1236,10 @@ public class ScreenActivity extends Activity implements SurfaceHolder.Callback, 
             if (now - lastTry > 1000) {
                 lastTry = now;
                 String name = Guest.osName(Guest.os(this));
-                restart.setText("Start " + name + " again");
+                restart.setText(getString(R.string.screen_start_again_button, name));
                 String err = Guest.startError;
                 if (err != null) {
-                    status.setText(name + " did not start: " + err);
+                    status.setText(getString(R.string.screen_start_failed_message, name, err));
                     restart.setVisibility(View.VISIBLE);
                     report.setVisibility(View.GONE);
                     fbPid = -1;
@@ -1242,10 +1251,12 @@ public class ScreenActivity extends Activity implements SurfaceHolder.Callback, 
                 if (cr != null) {
                     // whole (CrashText.cause keeps 600 characters): the pixel format comes at the end of reims' line
                     String cause = cr.cause;
-                    status.setText(name + (cr.crash ? " crashed: " : " stopped by itself: ")
-                            + (!why.isEmpty() && !why.equals(cr.cause) ? why + "\n" : "") + cause);
+                    status.setText(getString(cr.crash ? R.string.screen_crashed_message
+                                    : R.string.screen_stopped_by_itself_message, name,
+                            (!why.isEmpty() && !why.equals(cr.cause) ? why + "\n" : "") + cause));
                 } else {
-                    status.setText(name + " stopped" + (why.isEmpty() ? "" : ": " + why));
+                    status.setText(why.isEmpty() ? getString(R.string.screen_stopped_message, name)
+                            : getString(R.string.screen_stopped_why_message, name, why));
                 }
                 restart.setVisibility(View.VISIBLE);
                 report.setVisibility(cr != null ? View.VISIBLE : View.GONE);
@@ -1259,7 +1270,7 @@ public class ScreenActivity extends Activity implements SurfaceHolder.Callback, 
                     if (cr != null) {
                         AppLog.note(this, "gpu: " + name + " stopped in the compatibility mode"
                                 + (Guest.system26 ? " (the phone's own driver)" : "") + ": crash report shown");
-                        CrashReport.show(this, cr, compatText(Guest.system26));
+                        CrashReport.show(this, cr, compatText(this, Guest.system26));
                     } else {
                         compatNotice(name);
                     }
@@ -1276,7 +1287,7 @@ public class ScreenActivity extends Activity implements SurfaceHolder.Callback, 
             lastTry = now;
             String err = Guest.openScreen(pid);
             fbPid = err == null ? pid : -1;
-            status.setText(err == null ? "" : "starting: " + err);
+            status.setText(err == null ? "" : getString(R.string.screen_starting_error_message, err));
             restart.setVisibility(View.GONE);
             report.setVisibility(View.GONE);
         }
