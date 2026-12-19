@@ -1126,7 +1126,7 @@ public class MainActivity extends Activity {
                 int os = Guest.os(this);
                 new AlertDialog.Builder(this)
                         .setTitle("Turn off " + (os == Guest.WATCH ? "watchOS" : "iOS") + "?")
-                        .setMessage(ScreenActivity.turnOffText(os, quick))
+                        .setMessage(ScreenActivity.turnOffText(this, os, quick))
                         .setPositiveButton("Turn off", (d, w) -> {
                             if (Guest.running() && !Guest.setupOwns()) {
                                 GuestService.powerOff(this);

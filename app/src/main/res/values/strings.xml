@@ -363,4 +363,104 @@
     <!-- A section's details link (SetupSection) -->
     <string name="setup_details_link">Details</string>
     <string name="setup_hide_details_link">Hide details</string>
+
+    <!-- The iOS screen: the side bar, the saves, and the dialogs about the guest -->
+    <string name="screen_watch_tip_toast">The Digital Crown is on the watch\'s right: drag it to turn, tap to press. The volume keys turn it too.</string>
+    <!-- The black cover over the guest while its display is off; the hint is the smaller line under it -->
+    <string name="screen_off_title">Screen off</string>
+    <string name="screen_off_hint">tap to wake</string>
+    <string name="screen_turning_off_title">Turning iOS off</string>
+    <string name="screen_saving_title">Saving iOS</string>
+    <!-- %1$d: seconds the save has been going -->
+    <string name="screen_saving_hint">%1$d s</string>
+    <string name="screen_restart_button">Restart iOS</string>
+    <string name="screen_starting_message">starting</string>
+    <!-- %1$s: the bytes free, as a size in GB -->
+    <string name="screen_size_gb_message">%1$.1f GB</string>
+    <string name="screen_report_crash_button">Report this crash</string>
+    <!-- The side bar's Saves button and the Saves dialog's title -->
+    <string name="screen_saves_title">Saves</string>
+    <string name="screen_bar_home_desc">Home</string>
+    <string name="screen_bar_side_desc">Side button: lock or wake iOS</string>
+    <string name="screen_bar_touch_desc">Touch lock: touches do not reach iOS</string>
+    <string name="screen_bar_pin_desc">Pin the app: Android\'s edge swipes stay away from iOS</string>
+    <string name="screen_bar_handle_toast">Tap: show or hide the buttons. Drag: move the bar up or down.</string>
+    <string name="screen_bar_touch_on_toast">Touch lock on: touches do not reach iOS</string>
+    <string name="screen_bar_touch_off_toast">Touch lock off</string>
+    <string name="screen_bar_pin_failed_toast">Android did not pin the app: %1$s</string>
+    <!-- The saves list's header: %1$s the room free, %2$d the room a save takes, %3$s the line about the list -->
+    <string name="screen_saves_info_message">%1$s free on the phone; a save takes about %2$d GB.\n%3$s</string>
+    <string name="screen_saves_none_message">No saves yet.</string>
+    <string name="screen_saves_tap_message">Tap a save to load or delete it.</string>
+    <!-- One row of the saves list: %1$s its name, %2$s its date, %3$s its size, %4$s its hardware -->
+    <string name="screen_save_row_message">%1$s\n%2$s · %3$s · %4$s</string>
+    <!-- %1$s: the time of the save, e.g. 11-09 14:36 -->
+    <string name="screen_save_go_back_row">Go back to the save of %1$s</string>
+    <string name="screen_save_now_button">Save now</string>
+    <string name="screen_save_and_close_button">Save and close</string>
+    <string name="screen_turn_off_ios_without_saving_button">Turn off iOS without saving</string>
+    <string name="screen_turn_off_watch_without_saving_button">Turn off watchOS without saving</string>
+    <!-- %1$s: the room free -->
+    <string name="screen_save_space_toast">Not enough space: %1$s free, a save needs about 3 GB</string>
+    <string name="screen_save_name_title">Name this save</string>
+    <string name="screen_save_name_message">iOS stops for up to a minute while it is saved, then goes on.</string>
+    <!-- %1$s: the date and time a save is given by default -->
+    <string name="screen_save_default_name">Save %1$s</string>
+    <string name="screen_save_button">Save</string>
+    <string name="screen_save_name_bad_toast">Use letters, digits, spaces, - or _</string>
+    <!-- %1$s: the name of the save -->
+    <string name="screen_save_replace_message">Replace the save \"%1$s\"?</string>
+    <string name="screen_save_replace_button">Replace</string>
+    <string name="screen_saved_toast">Saved \"%1$s\"</string>
+    <string name="screen_not_saved_toast">Not saved: %1$s</string>
+    <!-- The Load dialog: %1$s the date of the save, %2$s its size -->
+    <string name="screen_load_running_message">%1$s · %2$s\n\nLoading it replaces the iOS running now: what happened since its last save is lost.</string>
+    <string name="screen_load_stopped_message">%1$s · %2$s\n\nLoading it starts iOS from that moment.</string>
+    <string name="screen_load_button">Load</string>
+    <!-- %1$s: the name of the save -->
+    <string name="screen_loading_save_message">Loading \"%1$s\"…</string>
+    <string name="screen_delete_button">Delete</string>
+    <string name="screen_delete_save_message">Delete the save \"%1$s\"?</string>
+    <string name="screen_deleted_toast">Deleted</string>
+    <string name="screen_not_deleted_toast">Not deleted: %1$s</string>
+    <!-- %1$s: the time of the save -->
+    <string name="screen_go_back_title">Go back to the save of %1$s?</string>
+    <string name="screen_go_back_button">Go back</string>
+    <string name="screen_going_back_message">Going back to %1$s…</string>
+    <!-- The Go back dialog: %1$s the time of the save -->
+    <string name="screen_go_back_ios_message">iOS goes back to how it was at %1$s: what you did after that (settings, apps, files) is undone.</string>
+    <string name="screen_go_back_watch_message">watchOS goes back to how it was at %1$s: what you did after that (settings, apps, files) is undone.</string>
+    <!-- %1$s: the apps added from an .ipa -->
+    <string name="screen_go_back_ipa_message">An app added from an .ipa (%1$s) goes too if it was added after that save.</string>
+    <!-- %1$s: the save's date; %2$s its size; %3$s the hardware it opens with -->
+    <string name="screen_go_back_footer_message">%1$s · %2$s · opens with %3$s</string>
+    <!-- %1$s: the save's date; %2$s its size; %3$s the hardware it opens with; %4$d the memory it boots with, in GB -->
+    <string name="screen_go_back_footer_other_message">%1$s · %2$s · opens with %3$s (its own; boots keep the setting, %4$d GB)</string>
+    <string name="screen_turn_off_ios_title">Turn off iOS?</string>
+    <string name="screen_turn_off_watch_title">Turn off watchOS?</string>
+    <string name="screen_turn_off_ios_message">iOS shuts down as an iPhone does: settings and apps stay, open apps close. The next start boots (a few minutes).</string>
+    <string name="screen_turn_off_watch_message">watchOS shuts down as an Apple Watch does: settings and apps stay, open apps close. The next start boots (a few minutes).</string>
+    <!-- %1$s: the time of the quick save -->
+    <string name="screen_turn_off_quick_message">The last save (%1$s) stays as a way back until the next Save and close.</string>
+    <string name="screen_turn_off_named_message">Named saves stay.</string>
+    <string name="screen_turn_off_ios26_message">iOS 26 is slow for about 15 minutes after a boot (its own start-up work). Save and close keeps it as it is, past that.</string>
+    <!-- A stop in the GPU's compatibility mode -->
+    <string name="screen_compat_message">This is a known issue on this GPU (Adreno 750 and others without sparse binds from host memory). If you want to help fix it, write on Reddit (r/hackios) or open an issue on GitHub.</string>
+    <string name="screen_own_driver_message">iOS 26 and watchOS run on this phone\'s own graphics driver here, which is experimental: we could not test it on this GPU. Please send the report, or open an issue on GitHub with the log (Logs on the home screen): it shows us what this driver needs.</string>
+    <!-- %1$s: the guest's name -->
+    <string name="screen_stopped_title">%1$s stopped</string>
+    <string name="screen_open_github_button">Open GitHub</string>
+    <string name="screen_open_issue_button">Open the GitHub issue</string>
+    <!-- %1$.1f: the room free in GB; %2$s: the guest's name -->
+    <string name="screen_storage_full_message">The phone\'s storage is full (%1$.1f GB free): %2$s is paused, nothing is lost. Free some space, then tap Continue.</string>
+    <string name="screen_continue_button">Continue</string>
+    <!-- %1$s: the guest's name -->
+    <string name="screen_loading_message">Loading the saved %1$s…</string>
+    <string name="screen_start_again_button">Start %1$s again</string>
+    <string name="screen_start_failed_message">%1$s did not start: %2$s</string>
+    <string name="screen_crashed_message">%1$s crashed: %2$s</string>
+    <string name="screen_stopped_by_itself_message">%1$s stopped by itself: %2$s</string>
+    <string name="screen_stopped_message">%1$s stopped</string>
+    <string name="screen_stopped_why_message">%1$s stopped: %2$s</string>
+    <string name="screen_starting_error_message">starting: %1$s</string>
 </resources>

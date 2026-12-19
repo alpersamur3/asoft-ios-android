@@ -1089,7 +1089,7 @@ final class CrashReport {
         show(a, r, null);
     }
 
-    /** As show() above, with @lead (null: none) first: what the screen that opens it has to add (ScreenActivity.COMPAT_TEXT). */
+    /** As show() above, with @lead (null: none) first: what the screen that opens it has to add (ScreenActivity.compatText). */
     static void show(Activity a, Record r, String lead) {
         if (r == null) {
             Toast.makeText(a, "No crash was recorded", Toast.LENGTH_SHORT).show();
