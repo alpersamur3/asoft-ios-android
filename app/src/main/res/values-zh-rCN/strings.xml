@@ -1,0 +1,311 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Chinese (Simplified) translation of values/strings.xml.
+  Keys, placeholders (%1$s, %1$d, %2$.1f …) and line breaks are kept as in English.
+-->
+<resources>
+    <!-- Common -->
+    <string name="common_home_back">‹ 主页</string>
+    <string name="common_cancel">取消</string>
+    <string name="common_close">关闭</string>
+    <string name="common_ok">确定</string>
+    <string name="common_turn_on">开启</string>
+    <string name="common_turn_off">关闭</string>
+
+    <!-- Credits -->
+    <string name="credits_title">致谢</string>
+    <string name="credits_fallback_body">内容在 GitHub 上：[CREDITS.md](%1$s)。</string>
+
+    <!-- iOS 27 side bar -->
+    <string name="hosted_bar_home_desc">主页</string>
+    <string name="hosted_bar_side_desc">侧边按钮：锁定或唤醒 iOS</string>
+    <string name="hosted_bar_touch_desc">触摸锁：触摸不会传到 iOS</string>
+    <string name="hosted_bar_pin_desc">固定应用：Android 的边缘滑动不会干扰 iOS</string>
+    <string name="hosted_bar_off_desc">关闭 iOS 27</string>
+    <string name="hosted_bar_handle_toast">点按：显示或隐藏按钮。拖动：上下移动这条栏。</string>
+    <string name="hosted_bar_touch_on_toast">触摸锁已开启：触摸不会传到 iOS</string>
+    <string name="hosted_bar_touch_off_toast">触摸锁已关闭</string>
+    <string name="hosted_bar_pin_failed_toast">Android 未能固定该应用：%1$s</string>
+    <string name="hosted_bar_off_title">关闭 iOS 27？</string>
+    <string name="hosted_bar_off_message">关闭 iOS 27 的方式和关机一样：其中的应用会关闭，存储会同步。iOS 里未保存的内容会丢失；下次启动会重新引导。</string>
+    <string name="hosted_bar_off_confirm_button">关闭</string>
+
+    <!-- Logs -->
+    <string name="logs_title">日志</string>
+    <string name="logs_intro_body">出问题时应用留下的记录（最新的在前），以及当前运行系统的日志：来宾控制台和 QEMU 自身的输出，随时可看，不限于出错之后。不会自动上传：分享和“在 GitHub 上反馈”都会先给你看文本；应用内的路径会被缩短，不含任何个人信息。</string>
+    <string name="logs_empty_body">目前一切正常：没有记录。</string>
+    <string name="logs_app_logs_title">应用自身的日志</string>
+    <string name="logs_app_log_title">应用日志</string>
+    <string name="logs_app_log_body">应用做了什么决定以及原因：启动、保存、安装</string>
+    <string name="logs_app_log_empty_message">空</string>
+    <string name="logs_app_log_meta_body">它的最新部分：应用做了什么决定以及原因（启动、保存、安装、辅助 VM）。</string>
+    <string name="logs_gpu_check_title">GPU 检测</string>
+    <string name="logs_gpu_check_passed_message">通过</string>
+    <string name="logs_gpu_check_failed_message">未通过</string>
+    <string name="logs_system_logs_title">系统日志</string>
+    <string name="logs_loading_body">正在加载…</string>
+    <string name="logs_record_kind_guest_body">来宾系统中止</string>
+    <string name="logs_record_kind_setup_body">中断的安装</string>
+    <string name="logs_record_kind_app_body">应用自身中止</string>
+    <string name="logs_run_tail_body">最后 %1$s（共 %2$s）</string>
+    <string name="logs_gone_toast">该日志已被清理</string>
+    <string name="logs_share_button">分享</string>
+    <string name="logs_share_file_button">分享为文件</string>
+    <string name="logs_refresh_button">刷新</string>
+    <string name="logs_report_button">在 GitHub 上反馈</string>
+    <string name="logs_delete_button">删除</string>
+    <string name="logs_delete_title">删除这条记录？</string>
+    <string name="logs_delete_message">删除后将无法再分享或反馈。</string>
+    <string name="logs_delete_all_button">删除全部记录</string>
+    <plurals name="logs_delete_all_title">
+        <item quantity="other">删除全部 %1$d 条记录？</item>
+    </plurals>
+    <string name="logs_delete_all_message">删除后将无法再分享或反馈。应用日志和 GPU 检测会保留。</string>
+    <string name="logs_delete_all_confirm_button">全部删除</string>
+    <string name="logs_gpu_unsupported_title">暂不支持该 GPU</string>
+    <string name="logs_gpu_issues_button">查看 GPU 相关 issue</string>
+    <string name="logs_gpu_family_issues_button">查看 %1$s 相关 issue</string>
+    <string name="logs_report_anyway_button">仍然反馈</string>
+    <string name="logs_nothing_title">没有可反馈的内容</string>
+    <string name="logs_nothing_message">该日志只有常规记录：没有错误，也没有中止。如果确实出了问题，请用文字描述一下。</string>
+    <string name="logs_describe_button">去描述</string>
+
+    <!-- Settings -->
+    <string name="settings_title">设置</string>
+    <string name="settings_free_memory_title">为 iOS 释放内存</string>
+    <string name="settings_keep_screen_title">安装期间保持屏幕常亮</string>
+    <string name="settings_wadb_title">无线调试</string>
+    <string name="settings_setup_window_title">安装期间使用小窗</string>
+    <string name="settings_updates_title">检查更新</string>
+    <string name="settings_setup_system_title">安装或添加系统</string>
+    <string name="settings_logs_title">日志</string>
+    <string name="settings_credits_title">致谢</string>
+    <string name="settings_engine_test_title">引擎测试</string>
+
+    <string name="settings_toggle_on">开</string>
+    <string name="settings_toggle_off">关</string>
+    <string name="settings_free_memory_pair_first">先配对</string>
+    <plurals name="settings_logs_records">
+        <item quantity="other">%1$d 条记录</item>
+    </plurals>
+    <string name="settings_wadb_pairing">正在配对…</string>
+    <string name="settings_wadb_not_paired">未配对</string>
+    <string name="settings_wadb_pair_again">重新配对</string>
+    <string name="settings_wadb_connected">已连接</string>
+    <string name="settings_wadb_paired_off">已配对，当前关闭</string>
+    <string name="settings_wadb_paired">已配对</string>
+
+    <string name="settings_free_memory_confirm_title">iOS 运行时释放内存？</string>
+    <string name="settings_free_memory_confirm_message">在 iOS 运行期间（且仅在此期间），本应用每 90 秒结束一次其他应用的后台进程，就像 Android 内存紧张时自己会做的那样（在一次需要内存的安装步骤之前也会做一次）。iOS 需要 4 到 8 GB，存档还需 3 GB；空间不足时 Android 可能关掉本应用，iOS 也会随之关闭。\n\n你的其他应用不会被强制停止：闹钟和通知照常。但你留在后台的应用再次打开时会从首屏重新启动，音乐或通话只有在显示通知时才会继续。</string>
+
+    <string name="settings_keep_screen_confirm_title">安装期间保持屏幕常亮？</string>
+    <string name="settings_keep_screen_confirm_message">安装进行时，应用会持有屏幕唤醒锁：即使显示着其他界面，屏幕也保持点亮，这样 Android 会让引导跑在大核上。这不会改变亮度。屏幕和手机会更耗电、更热：请调低亮度并保持充电。关闭该选项后，安装界面打开期间仍会保持屏幕点亮。</string>
+    <string name="settings_setup_window_confirm_title">安装期间使用小窗：%1$s</string>
+
+    <string name="settings_heat_wait_confirm_title">手机发热时仍继续安装？</string>
+    <string name="settings_heat_wait_confirm_message">安装进行时，如果 Android 报告手机温度达到“严重”或更高，应用会暂停安装，等手机降温后再继续。有些手机只是微温就报“严重”，安装因此变得很慢。\n\n关闭该选项后，无论 Android 报告多热，安装都不会因温度暂停：手机会更热，Android 会降频，在真的很烫的手机上某一步可能失败，甚至手机自动关机。请取下手机壳，避免阳光直射；如果手机烫得拿不住，请自行暂停安装。</string>
+
+    <string name="settings_wadb_pairing_title">配对</string>
+    <string name="settings_wadb_pair_title">与无线调试配对</string>
+    <string name="settings_wadb_pair_message">Android 14 及以后只允许应用结束自己的后台进程。与本机的无线调试配对后，应用可以在 iOS 运行期间请求 Android 结束你其他应用的后台进程，避免 Android 因内存不足而关闭 iOS。\n\n1. 点“配对”：会打开开发者选项。\n2. 打开“无线调试”（需要 Wi-Fi），再选“使用配对码配对设备”。\n3. 本应用会发一条通知要求输入六位数字：就在那里输入，不要离开那个界面。（没有输入框？把本应用和设置分屏并排放，然后在这里：无线调试 &gt; 在此输入配对码。）\n\n只有本应用、在本机上使用该配对。手机重启后无线调试会关闭，需要重新打开。</string>
+    <string name="settings_wadb_status_message">%1$s。\n\niOS 运行期间，应用通过它请求 Android 结束其他应用的后台进程（为 iOS 运行时释放内存）。\n\n手机重启后无线调试会关闭（开发者选项，需在 Wi-Fi 下），配对关系仍保留，重新打开即可。</string>
+    <string name="settings_wadb_open_developer_options_button">打开开发者选项</string>
+    <string name="settings_wadb_type_code_button">在此输入配对码</string>
+    <string name="settings_wadb_test_button">立即测试</string>
+    <string name="settings_wadb_unpair_button">取消配对</string>
+    <string name="settings_wadb_pair_button">配对</string>
+    <string name="settings_wadb_unpaired_toast">已取消配对。设置里“无线调试 &gt; 已配对设备”仍会列出该密钥：请一并删除。</string>
+    <string name="settings_wadb_not_running_toast">配对未在运行：请先点“配对”。</string>
+    <string name="settings_wadb_notifications_toast">配对码需要输入到本应用的通知里：请先允许它的通知。</string>
+    <string name="settings_wadb_developer_options_toast">开发者选项未开启：设置 &gt; 关于手机 &gt; 软件信息，连续点按版本号七次，然后打开开发者选项。</string>
+    <string name="settings_wadb_testing_toast">正在请求 Android…</string>
+    <string name="settings_wadb_test_ok_message">成功：可用内存之前 %1$d MB，之后 %2$d MB。</string>
+    <string name="settings_wadb_test_failed_message">失败：%1$s。</string>
+
+    <string name="settings_wadb_code_title">配对码</string>
+    <string name="settings_wadb_code_message">输入设置配对对话框中显示的六位数字。</string>
+    <string name="settings_wadb_code_port_message">输入设置配对对话框中显示的六位数字，以及 IP 地址后面的端口（如 192.168.1.5:37215，端口是 37215）。</string>
+    <string name="settings_wadb_code_hint">六位数字</string>
+    <string name="settings_wadb_port_hint">端口（冒号后的数字）</string>
+
+    <!-- Port request -->
+    <string name="port_request_back_link">‹ 返回</string>
+    <string name="port_request_gone_toast">该请求已不在内存中：请重新发起。</string>
+    <string name="port_request_read_it_link">查看</string>
+    <string name="port_request_pr_title">以 Pull Request 提交（推荐）</string>
+    <string name="port_request_pr_body">端口文件可以直接写进你的 Pull Request，这样你手机的端口能更快合入，你的名字也会出现在贡献者里。共两步，第一步只需做一次。</string>
+    <string name="port_request_fork_head">第 1 步：你的项目副本</string>
+    <string name="port_request_fork_head_once">第 1 步：你的项目副本（只需一次）</string>
+    <string name="port_request_fork_button">在 GitHub 上创建副本</string>
+    <string name="port_request_fork_again_button">再次打开该页面</string>
+    <string name="port_request_pr_button">在 GitHub 上打开请求</string>
+    <string name="port_request_pr_opened_message">已打开。GitHub 显示你的 Pull Request 后就完成了，可以关闭本页；有人回复时 GitHub 会通知你。</string>
+    <string name="port_request_issue_title">或作为 Issue 提交</string>
+    <string name="port_request_issue_button">以 Issue 提交</string>
+    <string name="port_request_issue_opened_message">已打开。GitHub 显示你的 Issue 后就完成了，可以关闭本页。</string>
+    <string name="port_request_facts_title">将要发送到 GitHub 的全部内容</string>
+    <string name="port_request_not_saved_title">文件未保存</string>
+    <string name="port_request_open_github_button">打开 GitHub</string>
+    <string name="port_request_saving_toast">正在把内容保存到“下载”…</string>
+    <string name="port_request_no_browser_toast">没有可用来打开 GitHub 的浏览器</string>
+
+    <!-- Setup -->
+    <string name="setup_cancel_title">取消安装？</string>
+    <string name="setup_cancel_16_message">已下载并构建的部分会被删除。</string>
+    <string name="setup_cancel_26_message">已下载并构建的部分会被删除（已安装的 iOS 26 或 watchOS 会保留）。</string>
+    <string name="setup_cancel_button">取消安装</string>
+    <string name="setup_keep_going_button">继续</string>
+    <string name="setup_set_up_button">安装</string>
+    <string name="setup_resume_button">继续</string>
+    <string name="setup_check_gpu_button">检测 GPU</string>
+
+    <string name="setup_16_body">iOS 16.7.16（iPhone X）：从苹果服务器下载约 5.8 GB，然后手机自行构建 iOS 磁盘（与 PC 安装器相同），并启动 iOS 一次，让首次启动更快。在 Galaxy S25 Ultra 上约 1.5 小时。请保持充电；期间可以正常使用手机。</string>
+    <string name="setup_16_info_message">从苹果下载 5.8 GB，约 1.5 小时。请保持充电。</string>
+    <string name="setup_16_complete_message">从主屏启动：约 10 秒即可进入。</string>
+    <string name="setup_16_replaces_message">导入或重新安装会将其替换：这台 iPhone 的设置、应用和存档都会丢失。</string>
+    <string name="setup_wifi_only_title">仅在 Wi-Fi 下下载</string>
+    <string name="setup_download_title">下载</string>
+    <string name="setup_downloads_title">下载内容</string>
+    <string name="setup_steps_title">步骤</string>
+    <string name="setup_step_done_message">✓  %1$s</string>
+    <string name="setup_step_now_message">●  %1$s</string>
+    <string name="setup_step_now_pct_message">●  %1$s（%2$d%%）</string>
+    <string name="setup_step_waiting_message">○  %1$s</string>
+    <string name="setup_free_space_message">本机剩余 %1$s；安装峰值还需要约 %2$s，完成后约占用 6.5 GB。</string>
+    <string name="setup_free_on_phone_message">本机剩余 %1$s</string>
+    <string name="setup_download_progress_message">已从苹果下载 %1$s / %2$s</string>
+    <string name="setup_planned_message">从苹果下载 %1$s</string>
+    <string name="setup_from_apple_message">来自苹果</string>
+    <string name="setup_downloaded_message">已下载并校验</string>
+    <string name="setup_speed_message">%1$.1f MB/s · 剩余 %2$s · %3$d 个连接%4$s</string>
+    <string name="setup_no_network_message">无网络连接：恢复联网后会自动继续</string>
+    <string name="setup_waiting_wifi_message">等待 Wi-Fi（已开启“仅在 Wi-Fi 下下载”）</string>
+    <string name="setup_paused_message">已暂停：已下载的部分会保留，“继续”会从这里接着做</string>
+    <string name="setup_paused_26_message">已暂停：已完成的部分会保留，“继续”会从这里接着做</string>
+    <string name="setup_finding_servers_message">正在寻找苹果最快的服务器…</string>
+    <string name="setup_file_checked_message">✓ %1$s 已校验</string>
+    <string name="setup_checking_message">校验中…</string>
+    <string name="setup_file_failed_message">✕ 失败</string>
+    <string name="setup_file_failed_reason_message">✕ %1$s</string>
+    <string name="setup_file_of_message">%1$s / %2$s</string>
+    <string name="setup_share_log_button">分享日志</string>
+    <string name="setup_report_button">在 GitHub 上反馈</string>
+    <string name="setup_other_a26_message">正在安装 iOS 26 或 watchOS：一次只能安装一个。</string>
+    <string name="setup_other_a27_message">正在安装 iOS 27：一次只能安装一个。</string>
+    <string name="setup_close_ios_first_16_message">请先关闭 iOS（侧栏 &gt; 存档 &gt; 保存并关闭）：安装需要它的内存。</string>
+    <string name="setup_close_ios_first_26_message">请先关闭 iOS（侧栏 &gt; 存档 &gt; 保存并关闭）：安装需要它的内存和 QEMU。</string>
+    <string name="setup_low_memory_16_message">iOS 16 安装</string>
+    <string name="setup_low_memory_26_message">安装</string>
+    <string name="setup_battery_message">安装需要一小时以上</string>
+
+    <string name="setup_26_body">iOS 26.6.2 与 watchOS 27.2 运行在 cloudOS 26.4 研究内核上，并通过手机 GPU 绘制。手机自行下载苹果的文件并按 PC 安装器的方式构建磁盘：iOS 26 从苹果下载约 10 GB、耗时数小时，watchOS 约 5 GB、约一小时，两者共享部分 1 GB（只需下载一次）。请保持充电并连接 Wi-Fi。</string>
+    <string name="setup_26_watch_body">watchOS 27.2（Apple Watch Series 9）。它与 iOS 26 使用相同的 cloudOS 文件（约 1 GB，只需下载一次）和相同的 GPU 检测。</string>
+    <string name="setup_26_also_watch_title">同一次运行中同时安装 watchOS</string>
+    <string name="setup_26_also_ios26_title">同一次运行中同时安装 iOS 26</string>
+    <string name="setup_26_no_dm_title">跳过 DataMigration（第二次启动更快）</string>
+    <string name="setup_26_installed_message">从主屏启动。</string>
+    <string name="setup_26_info_message">从苹果下载约 10.2 GB，耗时数小时。构建时需要约 48 GB 可用空间，完成后约占用 12 GB。</string>
+    <string name="setup_26_watch_info_message">从苹果下载约 5 GB，约一小时。构建时需要约 20 GB 可用空间，完成后约占用 4 GB。</string>
+    <string name="setup_26_watch_needs_check_message">需要先做 GPU 检测（见 iOS 26）。</string>
+    <string name="setup_26_watch_failed_message">暂不支持本机 GPU（见 iOS 26）。</string>
+    <string name="setup_another_running_message">另一个安装正在进行：请先等它完成。</string>
+    <string name="setup_working_message">进行中</string>
+    <string name="setup_paused_state_message">已暂停</string>
+    <string name="setup_stopped_state_message">已停止</string>
+    <string name="setup_shared_part_title">共享部分</string>
+    <string name="setup_hold_hot_message">已暂停：手机过热。降温后会自动继续。</string>
+    <string name="setup_charger_message">未充电：会继续运行，电量低于 15% 时等待充电</string>
+    <string name="setup_run_free_message">本机剩余 %1$s%2$s%3$s</string>
+    <string name="setup_run_need_message">；下一步还需要约 %1$s</string>
+    <string name="setup_run_peak_message">；本次运行峰值已达 %1$s</string>
+    <string name="setup_no_dm_on_message">安装会直接写入 DataMigration 本会留下的内容，iOS 第二次启动只需启动它并生成壁纸（Galaxy S25 Ultra 上 17 分钟，开启 DataMigration 时需 29 至 55 分钟）。</string>
+    <string name="setup_no_dm_off_message">iOS 第二次启动会运行 DataMigration（手机上约一小时）。</string>
+    <string name="setup_no_dm_late_message">本次安装已过了应用步骤：内容会在第二次启动前写入，无需重新下载。若无法完成，启动仍会按原方式运行 DataMigration。</string>
+    <string name="setup_no_dm_new_message">新增：已在一台手机和一台 PC 上测试过。</string>
+    <string name="setup_no_dm_locked_message"> 本次安装的磁盘已按此方式生成：如需更改，请取消安装后重新安装。</string>
+
+    <string name="setup_gpu_checking_message">正在检测本机 GPU…（约 10 秒）</string>
+    <string name="setup_gpu_first_message">先做一次简短检测，确认本机 GPU 能否运行它们（几个 Vulkan 小测试，不下载任何内容）。</string>
+    <string name="setup_gpu_compat_message">\n实验性：iOS 26 和 watchOS 将使用本机自带显卡驱动运行，我们无法在该 GPU 上测试。它们可能很慢、画面异常或中途停止。无论结果如何都请从“日志”发送反馈：这很有帮助。</string>
+    <string name="setup_gpu_nosparse_message">\n该 GPU 的驱动不支持从主机内存做 sparse bind，因此 iOS 26 和 watchOS 会运行在兼容模式，长时间使用后可能停止。应用会在可能时提前保存。</string>
+    <string name="setup_gpu_needs_message">\n\n它需要：</string>
+    <string name="setup_gpu_never_message">\n\n没有不使用 GPU 的模式，因此无法在这里安装。你仍然可以把检测日志发给我们：这有助于了解大家都有哪些手机。</string>
+    <string name="setup_gpu_known_message">\n\n%1$s 下面的检测日志说明了该 GPU 驱动缺少什么，如果你愿意可以发送给我们。</string>
+    <string name="setup_gpu_issues_link">查看 GPU 相关 issue</string>
+    <string name="setup_gpu_family_link">查看 %1$s 相关 issue</string>
+    <string name="setup_gpu_copy_button">复制日志</string>
+    <string name="setup_gpu_copied_toast">日志已复制</string>
+    <string name="setup_gpu_share_title">发送 GPU 检测日志</string>
+    <string name="setup_gpu_check_again_button">重新检测</string>
+    <string name="setup_gpu_share_subject">ASoftware iOS GPU 检测：%1$s</string>
+    <string name="setup_gpu_clip_label">ASoftware GPU 检测</string>
+
+    <string name="setup_title">安装</string>
+    <string name="setup_this_setup_title">本次安装</string>
+    <string name="setup_home_link">‹  主页</string>
+    <string name="setup_home_desc">返回主屏</string>
+    <string name="setup_logs_link">日志</string>
+    <string name="setup_go_home_button">回到主页</string>
+    <string name="setup_not_arm_title">不是 ARM 手机</string>
+    <string name="setup_16_done_message">iOS 16 已安装完成。</string>
+    <string name="setup_26_iw_done_message">iOS 26 和 watchOS 已安装完成。</string>
+    <string name="setup_26_watch_done_message">watchOS 已安装完成。</string>
+    <string name="setup_26_done_message">iOS 26 已安装完成。</string>
+    <string name="setup_done_message">安装完成。</string>
+    <string name="setup_start_tail_message"> 从主屏启动。</string>
+
+    <string name="setup_importing_title">正在从 PC 导入</string>
+    <string name="setup_import_stopped_title">导入已停止</string>
+    <string name="setup_import_done_detail">完成</string>
+    <string name="setup_import_stopped_detail">点开查看原因</string>
+    <string name="setup_close_ios_first_import_message">请先关闭 iOS（侧栏 &gt; 存档 &gt; 保存并关闭）。</string>
+    <string name="setup_import_26_title">导入 iOS 26？</string>
+    <string name="setup_import_watch_title">导入 watchOS？</string>
+    <string name="setup_import_replace_title">替换本机上的 iOS？</string>
+    <string name="setup_import_replace_message">文件中要替换的内容会先被删除：该系统的磁盘及其设置、应用和存档（iOS 26 或手表的用户磁盘会保留为 .old）。然后复制新的内容。</string>
+    <string name="setup_replace_button">替换</string>
+    <string name="setup_import_starting_message">正在开始…请保持本界面打开。</string>
+    <string name="setup_import_progress_message">%1$s：%2$.1f / %3$.1f GB</string>
+    <string name="setup_import_working_message">%1$s…</string>
+    <string name="setup_import_done_message">%1$s 已安装完成（%2$d 秒）。%3$s</string>
+    <string name="setup_start_16_button">启动 iOS 16（首次启动需要几分钟）</string>
+    <string name="setup_16_system_title">iOS 16</string>
+    <string name="setup_26_system_title">iOS 26</string>
+    <string name="setup_watch_system_title">watchOS</string>
+
+    <string name="setup_pc_title">从 PC 导入</string>
+    <string name="setup_pc_state_message">代替下载</string>
+    <string name="setup_pc_free_message">本机剩余 %1$.1f GB；iOS 16 需要约 6.5 GB，存档还需 4 GB。</string>
+    <string name="setup_pc_choose_button">选择文件…</string>
+    <string name="setup_pc_import_button">导入 %1$s（%2$.1f GB）</string>
+    <string name="setup_pc_what_message">这里需要 ASoftware iOS 的 PC 版生成的文件：Windows PC 上由 Send-ToPhone.cmd 写出的 .asoft 文件。其他文件都不行。只有手机时，请用上面的“安装”按钮从苹果下载安装。</string>
+    <string name="setup_pc_how_message">1. 在 Windows PC 上安装 ASoftware iOS（iOS 16）。\n2. 在 PC 上运行 ASoftware iOS 文件夹里的 Send-ToPhone.cmd，它会把该 iOS 打包成 ASoftware-iOS16.asoft（约 6.5 GB）。\n3. 手机用 USB 连接并开启 USB 调试时，它会自动把文件发过来。否则把文件复制到手机（例如“下载”目录）再选择它。</string>
+
+    <string name="setup_size_gb_message">%1$.2f GB</string>
+    <string name="setup_size_mb_message">%1$.0f MB</string>
+    <string name="setup_size_kb_message">%1$.0f KB</string>
+    <string name="setup_time_less_minute_message">不到一分钟</string>
+    <string name="setup_time_minutes_message">%1$d 分钟</string>
+    <string name="setup_time_hours_message">%1$d 小时 %2$d 分钟</string>
+
+    <string name="setup_member_16_ios">iOS 本体</string>
+    <string name="setup_member_16_system">系统库（SystemOS）</string>
+    <string name="setup_member_16_apps">内置应用（AppOS）</string>
+    <string name="setup_member_16_manifest">构建清单</string>
+    <string name="setup_member_16_device_tree">iPhone X 设备树</string>
+
+    <string name="setup_member_26_kernel">cloudOS 研究内核</string>
+    <string name="setup_member_26_sptm">SPTM</string>
+    <string name="setup_member_26_txm">TXM</string>
+    <string name="setup_member_26_device_tree">设备树</string>
+    <string name="setup_member_26_ramdisk">cloudOS ramdisk</string>
+    <string name="setup_member_26_system">cloudOS 系统（GPU 驱动）</string>
+    <string name="setup_member_26_ios">iOS 26 本体</string>
+    <string name="setup_member_26_system_libraries">系统库（SystemOS）</string>
+    <string name="setup_member_26_apps">内置应用（AppOS）</string>
+    <string name="setup_member_26_watch">watchOS 本体</string>
+    <string name="setup_member_26_watch_device_tree">手表设备树</string>
+
+    <string name="setup_details_link">详情</string>
+    <string name="setup_hide_details_link">收起详情</string>
+</resources>
