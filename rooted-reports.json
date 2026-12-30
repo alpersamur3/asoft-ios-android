@@ -103,8 +103,9 @@
       "device": "q8q",
       "soc": "SM8850",
       "android": ["17"],
-      "reports": 1,
-      "status": {"boot": "ok", "touch": "no", "gpu3d": "ok", "audio": "untested", "wifi": "untested", "calls": "untested", "sms": "untested", "data": "ok", "camera": "untested", "return": "ok"}
+      "reports": 2,
+      "status": {"boot": "ok", "touch": "mixed", "gpu3d": "ok", "audio": "ok", "wifi": "untested", "calls": "untested", "sms": "untested", "data": "ok", "camera": "untested", "return": "ok"},
+      "note": "the reporter says touch works on the inner screen only when the mode is started with the phone unfolded; overheating warnings"
     },
     {
       "maker": "",
@@ -157,8 +158,8 @@
       "device": "amethyst",
       "soc": "SM7635",
       "android": ["16"],
-      "reports": 2,
-      "status": {"boot": "ok", "touch": "ok", "gpu3d": "no", "audio": "no", "wifi": "ok", "calls": "untested", "sms": "untested", "data": "mixed", "camera": "untested", "return": "mixed"},
+      "reports": 3,
+      "status": {"boot": "ok", "touch": "ok", "gpu3d": "mixed", "audio": "no", "wifi": "ok", "calls": "untested", "sms": "untested", "data": "mixed", "camera": "untested", "return": "mixed"},
       "note": "the way back restarted the phone"
     },
     {
@@ -338,6 +339,35 @@
       "android": ["16"],
       "reports": 1,
       "status": {"boot": "ok", "touch": "ok", "gpu3d": "partial", "audio": "ok", "wifi": "ok", "calls": "untested", "sms": "untested", "data": "untested", "camera": "untested", "return": "ok"}
+    },
+    {
+      "maker": "Samsung",
+      "model": "SM-S918U1",
+      "device": "dm3q",
+      "soc": "SM8550",
+      "android": ["17"],
+      "reports": 1,
+      "status": {"boot": "ok", "touch": "ok", "gpu3d": "untested", "audio": "untested", "wifi": "untested", "calls": "untested", "sms": "untested", "data": "untested", "camera": "untested", "return": "ok"},
+      "note": "the reporter says iOS froze before the rest could be tried"
+    },
+    {
+      "maker": "Samsung",
+      "model": "SM-S918B",
+      "device": "dm3q",
+      "soc": "SM8550",
+      "android": ["17"],
+      "reports": 1,
+      "status": {"boot": "ok", "touch": "ok", "gpu3d": "ok", "audio": "untested", "wifi": "untested", "calls": "untested", "sms": "untested", "data": "untested", "camera": "no", "return": "ok"}
+    },
+    {
+      "maker": "",
+      "model": "A065",
+      "device": "Pong",
+      "soc": "SM8475",
+      "android": ["16"],
+      "reports": 1,
+      "status": {"boot": "ok", "touch": "ok", "gpu3d": "ok", "audio": "untested", "wifi": "partial", "calls": "no", "sms": "no", "data": "no", "camera": "untested", "return": "partial"},
+      "note": "going back to Android shut the phone down"
     }
   ]
 }
