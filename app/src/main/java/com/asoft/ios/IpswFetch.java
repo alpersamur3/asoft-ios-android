@@ -144,6 +144,11 @@ final class IpswFetch {
 
     // -- ranges --------------------------------------------------------------------------------
 
+    /** The members come from a file on the phone and not from the network. */
+    boolean fromFile() {
+        return local != null;
+    }
+
     /** The CDN servers in use, for the screen ("3 servers, best 6.1 MB/s"); null for a local source. */
     CdnEdges cdn() {
         return cdn;

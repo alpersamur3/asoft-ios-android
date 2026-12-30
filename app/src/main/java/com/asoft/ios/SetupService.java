@@ -49,6 +49,8 @@ public class SetupService extends Service {
         volatile List<IpswFetch.Item> items = new ArrayList<>();
         volatile long received;
         volatile int connections;
+        /** What is fetched comes from the IPSW file the user picked, not from the network. */
+        volatile boolean fromFile;
         volatile String servers = "";
         volatile double mbps;                   // smoothed over the last seconds
         final List<String> log = new ArrayList<>();
@@ -763,6 +765,7 @@ public class SetupService extends Service {
                 state.items = items;
                 state.received = f.received.get();
                 state.connections = f.active.get();
+                state.fromFile = f.fromFile();
                 CdnEdges cdn = f.cdn();
                 state.servers = cdn == null ? "" : cdn.summary();
                 long now = System.currentTimeMillis();
@@ -779,7 +782,8 @@ public class SetupService extends Service {
                     total += it.total;
                 }
                 step(state.step, total > 0 ? (int) (done * 100 / total) : -1,
-                        String.format(Locale.ROOT, "Downloading from Apple: %.1f of %.1f GB", done / 1e9, total / 1e9));
+                        String.format(Locale.ROOT, state.fromFile ? "Reading your IPSW file: %.1f of %.1f GB"
+                                : "Downloading from Apple: %.1f of %.1f GB", done / 1e9, total / 1e9));
             }
 
             @Override

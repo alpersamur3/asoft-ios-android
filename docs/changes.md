@@ -3,6 +3,12 @@
 What changed in each release since 0.1.8, as the README said it before it was shortened. The newest is
 first; the 0.1.x entries below it are in the order they came.
 
+Since 0.2.3, for the next version:
+
+- **iOS 7: the IPSW file you pick is used.** The app copies it first, and Set up could be pressed before the copy
+  was done: it then downloaded Apple's file instead. Set up now waits, the page shows how far the copy is, and
+  while the setup reads your file it no longer says "Downloading from Apple" (#1530).
+
 New in 0.2.3:
 
 - **iOS 27 starts on phones without pointer authentication (PAC).** 0.2.0 to 0.2.2 let these phones in, but
