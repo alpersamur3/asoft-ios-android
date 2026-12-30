@@ -450,8 +450,27 @@ test_TB7() {
   assert_closing_kind '@@FAILED'
   assert_nofile "$STAGE/control/store.given"
   rm -f "$TD/run_fail"
-  # a record that cannot be read
-  printf 'x y z\n' > "$STAGE/control/store.owner"
+  # a record that cannot be used (empty after a crash of the phone; another uid after the app was installed again):
+  # the owner of the app's own folder is taken
+  _u=$(/usr/bin/id -u)
+  _g=$(/usr/bin/id -g)
+  printf '%s\n' "$_B_CTX" > "$TD/store_context"
+  if [ "$_u" != 0 ]; then
+    for _rec in '' 'x y z' "4242 4242 $_B_CTX"; do
+      rm -f "$STAGE/control/store.given"
+      printf '%s' "$_rec" > "$STAGE/control/store.owner"
+      printf '%s\n' "$_u" > "$TD/app_uid"
+      run_root store-fix
+      assert_rc 0 "record [$_rec]: $OUT"
+      assert_out_line "@@RESULT store given"
+      assert_contains "$OUT" "the owner of the app's folder is taken (uid $_u)"
+    done
+    assert_no_trace '^RUN chown -R -h 4242'
+  fi
+  # and when that cannot be read either, nothing is given
+  rm -f "$STAGE/control/store.given"
+  printf '%s\n' 'a b' > "$TD/store_context"
+  : > "$STAGE/control/store.owner"
   run_root store-fix
   assert_rc 4
   # usage

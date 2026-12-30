@@ -11,6 +11,9 @@ Since 0.2.3, for the next version:
   why; before, an older setup error on the page hid that (#1530).
 - **A crash of iOS no longer turns the GPU off.** When the system itself crashed, the app took the end of its GPU
   process for a GPU failure, and the next start drew on the CPU, which is slow (#1531).
+- **Rooted mode: a crash of the phone no longer blocks Set up.** The note of who owns iOS's data could be left empty by
+  the crash, and Set up then stopped with "the Data store could not be given back to the app" every time. The app
+  now takes the owner of its own folder when the note is no use, also after the app was installed again (#1007).
 
 New in 0.2.3:
 

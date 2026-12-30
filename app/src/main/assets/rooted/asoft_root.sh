@@ -1787,15 +1787,27 @@ verb_image_list() {
   finish_ok image-list
 }
 
-# give_store: R-14.8, the root script's copy (the return has its own). Reads control/store.owner and gives the Data store
-# back to the app. Returns 0 when given, 1 when it could not.
-give_store() {
-  rd1 "$STAGE/control/store.owner" || return 1
-  _gu=${RD%% *}
-  _gr=${RD#* }
+# split_owner "<uid> <gid> <context>": _gu, _gg and _gc of it; fails when a part is missing or holds other characters
+split_owner() {
+  _gu=${1%% *}
+  _gr=${1#* }
   _gg=${_gr%% *}
   _gc=${_gr#* }
-  is_uint "$_gu" && is_uint "$_gg" && match '^[A-Za-z0-9_:,.]+$' "$_gc" || return 1
+  is_uint "$_gu" && is_uint "$_gg" && [ "$_gc" != "$_gr" ] && match '^[A-Za-z0-9_:,.]+$' "$_gc"
+}
+
+# give_store: R-14.8, the root script's copy (the return has its own). Reads control/store.owner and gives the Data store
+# back to the app. Returns 0 when given, 1 when it could not. A record a crash of the phone left empty, or one of an app
+# that was installed again since (another uid), is not used: the owner is then the app's own folder's (#1007).
+give_store() {
+  RD=
+  rd1 "$STAGE/control/store.owner" || RD=
+  if ! split_owner "$RD" || { is_uint "$APP_UID" && [ "$_gu" != "$APP_UID" ]; }; then
+    _go=$(stat -c '%u %g %C' "$APP/files/$SET" 2>/dev/null) || _go=
+    split_owner "$_go" || return 1
+    [ "$_gu" != 0 ] || return 1
+    printf '@@STEP %s\n' "the record of the Data store's owner is no use; the owner of the app's folder is taken (uid $_gu)"
+  fi
   plain_dir "$DATA" || return 1
   a_run chown -R -h "$_gu:$_gg" "$DATA_L" || return 1
   a_run chcon -R -h "$_gc" "$DATA_L" || return 1

@@ -2327,6 +2327,7 @@ record_store_owner() {
   is_uint "$rso_u" && is_uint "$rso_g" || return 1
   case $rso_c in ''|*[!A-Za-z0-9_:,.]*) return 1 ;; esac
   { printf '%s %s %s\n' "$rso_u" "$rso_g" "$rso_c" > "$CONTROL/store.owner"; } 2>/dev/null || return 1
+  a_sync        # a crash of the phone would leave the record empty, and the store root's for good (#1007)
   say "the Data store's owner is recorded (uid $rso_u, gid $rso_g, context $rso_c); the return gives it back"
   return 0
 }
