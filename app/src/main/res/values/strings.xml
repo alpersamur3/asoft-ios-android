@@ -567,4 +567,40 @@
     <string name="memory_before_kill_result_status">Kill background: %1$d MB -&gt; %2$d MB (freed %3$d MB)</string>
     <!-- %1$s: the error message -->
     <string name="memory_before_kill_failed_error">Could not free memory: %1$s</string>
+
+    <!-- Remaining home screen UI and shared SaveAs / Battery dialogs (MainActivity, SaveAs, Battery). Plain Java text
+         from OldQemuText, HostArch and MainActivity.nice() stays in Java on purpose. Reuses common_ok,
+         settings_toggle_on, settings_toggle_off, setup_not_arm_title and ipa27_file_open_error. -->
+    <string name="home_about_update_row">About the update</string>
+    <string name="home_mark_notices_seen_row">Mark the notices as seen</string>
+    <string name="home_old_install_delete_button">Delete for good</string>
+    <string name="home_not_now_button">Not now</string>
+    <!-- %1$s: release version tag (such as 0.2.3) -->
+    <string name="home_update_title">%1$s is out</string>
+    <!-- %1$s: the currently installed version -->
+    <string name="home_update_current_body">This is %1$s.</string>
+    <string name="home_update_get_button">Get it</string>
+    <string name="home_update_dismiss_link">Dismiss this update</string>
+    <string name="home_power_saver_body">Slower · power saving is on. Tap for the setting.</string>
+    <!-- %1$s: the CPU frequency cap (such as 1.56 GHz) -->
+    <string name="home_power_saver_cap_body">Slower · power saving is on (CPU at %1$s). Tap for the setting.</string>
+    <!-- %1$s: the CPU frequency cap (such as 1.56 GHz) -->
+    <string name="home_power_cpu_cap_body">Slower · the CPU is held at %1$s right now (heat, or a battery or performance setting). Tap for the battery settings.</string>
+    <!-- %1$s: release version tag (such as 0.2.3) -->
+    <string name="home_update_quiet_body">Update · %1$s is out. Tap to get it.</string>
+    <!-- %1$s: app name (Brand.NAME); %2$s: app version; %3$s: free storage in GB (such as 42.3) -->
+    <string name="home_footer_status">%1$s %2$s \u0020·\u0020 %3$s GB free on this phone</string>
+
+    <string name="save_as_no_picker_toast">No file picker is available on this phone</string>
+    <!-- %1$s: the saved file's name -->
+    <string name="save_as_saved_toast">Saved %1$s</string>
+    <!-- %1$s: why saving failed -->
+    <string name="save_as_failed_toast">The file was not saved: %1$s</string>
+    <string name="save_as_fallback_name">the file</string>
+
+    <string name="battery_exempt_title">Keep running in the background?</string>
+    <!-- %1$s: why the app needs to keep running; %2$s: app name (Brand.NAME) -->
+    <string name="battery_exempt_message">%1$s, and some phones close apps that run that long. Allow %2$s to keep running?</string>
+    <string name="battery_exempt_yes_button">Yes</string>
+    <string name="battery_exempt_no_button">No</string>
 </resources>

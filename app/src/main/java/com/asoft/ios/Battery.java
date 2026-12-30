@@ -55,16 +55,15 @@ final class Battery {
         }
         p.edit().putBoolean(ASKED, true).apply();
         new Ask(a)
-                .setTitle("Keep running in the background?")
-                .setMessage(why + ", and some phones close apps that run that long. "
-                        + "Allow " + Brand.NAME + " to keep running?")
-                .setPositiveButton("Yes", (d, w) -> {
+                .setTitle(R.string.battery_exempt_title)
+                .setMessage(a.getString(R.string.battery_exempt_message, why, Brand.NAME))
+                .setPositiveButton(R.string.battery_exempt_yes_button, (d, w) -> {
                     request(a);
                     if (goOnAfterYes) {
                         then.run();
                     }
                 })
-                .setNegativeButton("No", (d, w) -> then.run())
+                .setNegativeButton(R.string.battery_exempt_no_button, (d, w) -> then.run())
                 .setCancelable(false)
                 .show();
     }
