@@ -1089,6 +1089,7 @@ public class HostedService extends Service {
         // like the installer's; a failure stops the run (the guest's GPU reads all ones after it) and is kept, so the next start
         // draws on the CPU (HostedDevice.setVulkanFailed)
         Ipa27.Follower gpuLog = vulkanRun ? new Ipa27.Follower(new File(HostedRun.out(root), HostedRun.LOG), "") : null;
+        HostedRun.VulkanWatch gpuWatch = new HostedRun.VulkanWatch();
         String vulkanLost = null;
         long vulkanLostAt = 0;
         boolean vulkanStopped = false;
@@ -1116,7 +1117,7 @@ public class HostedService extends Service {
             }
             if (gpuLog != null && vulkanLost == null) {
                 for (String line : gpuLog.poll()) {
-                    String lost = HostedRun.vulkanFailure(line);
+                    String lost = gpuWatch.failure(line);
                     if (lost != null && vulkanLost == null) {
                         vulkanLost = lost;
                         vulkanLostAt = SystemClock.elapsedRealtime();
@@ -1225,10 +1226,10 @@ public class HostedService extends Service {
         final boolean guestHalted = halt != GuestHalt.Kind.NONE;
         // the engine ended by itself with its GPU process's failure in its log (it could not be started: the engine ends at once;
         // or it failed just before the end): kept as the loop's stop keeps it. Not after a stop asked for, a guest's own halt or a
-        // clean end, whose last lines say "gone" too.
+        // clean end, whose last lines say "gone" too, nor for a "gone" after the engine's "stopping" (VulkanWatch).
         if (gpuLog != null && vulkanLost == null) {
             for (String line : gpuLog.poll()) {
-                String lost = HostedRun.vulkanFailure(line);
+                String lost = gpuWatch.failure(line);
                 if (lost != null && vulkanLost == null) {
                     vulkanLost = lost;
                     note("vulkan: " + line.trim());

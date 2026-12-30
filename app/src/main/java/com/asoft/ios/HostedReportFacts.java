@@ -55,6 +55,7 @@ final class HostedReportFacts {
         boolean hostThere;
         /** its first failure or end, in HostedRun.vulkanFailure's words; "" = none seen */
         String hostEnd = "";
+        private final HostedRun.VulkanWatch gpuWatch = new HostedRun.VulkanWatch();
         int guilty, involved, highestFault = -1;
         /** per GPU client: {refusals, fence timeouts} as of its last line */
         final Map<String, int[]> clients = new LinkedHashMap<>();
@@ -67,6 +68,7 @@ final class HostedReportFacts {
         void line(String l) {
             Matcher p = PREFIX.matcher(l);
             String body = p.find() ? l.substring(p.end()) : l;
+            String gpuFailure = gpuWatch.failure(l);
             if (body.startsWith(GPU_ON)) {
                 gpuOn = body.substring("gpu: ".length()).trim();
             } else if (body.startsWith(GPU_OFF)) {
@@ -75,8 +77,8 @@ final class HostedReportFacts {
                 gpuVulkan = body.substring("gpu: ".length()).trim();
             } else if (body.startsWith(HOST_THERE)) {
                 hostThere = true;
-            } else if (body.startsWith("gpu") && hostEnd.isEmpty() && HostedRun.vulkanFailure(body) != null) {
-                hostEnd = HostedRun.vulkanFailure(body);
+            } else if (body.startsWith("gpu") && hostEnd.isEmpty() && gpuFailure != null) {
+                hostEnd = gpuFailure;
             } else if (body.startsWith(PRESSURE)) {
                 pressure = body.length() > MAX_PRESSURE ? body.substring(0, MAX_PRESSURE).trim() : body.trim();
             }

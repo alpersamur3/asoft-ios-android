@@ -843,6 +843,27 @@ final class HostedRun {
         return null;
     }
 
+    /**
+     * Reads a run's log line by line for the first failure of its GPU process. The engine says "stopping: WHY" and then ends the GPU
+     * process itself, so a "gone" after that line is the end of the run and no failure: an iOS that panics must not turn the
+     * phone's GPU off (issue 1531). A failure said before "stopping" counts, whatever the guest does after it.
+     */
+    static final class VulkanWatch {
+        private boolean stopping;
+
+        /** vulkanFailure's words when @line says the GPU process failed, else null. Every line of the log goes through here, in order. */
+        String failure(String line) {
+            if (line == null) {
+                return null;
+            }
+            if (line.contains("xnuhost I stopping: ")) {
+                stopping = true;
+                return null;
+            }
+            return stopping && line.contains(VK_GONE) ? null : vulkanFailure(line);
+        }
+    }
+
     /** The helper's file beside the engine (the native library folder). */
     static File audioHelperFile(File engine) {
         return new File(engine.getAbsoluteFile().getParentFile(), AUDIO_HELPER);

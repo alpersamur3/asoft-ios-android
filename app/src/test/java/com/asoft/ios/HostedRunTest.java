@@ -291,6 +291,30 @@ public class HostedRunTest {
         }
     }
 
+    /** Issue 1531: iOS panicked, the engine stopped and ended its GPU process; the app blamed the GPU and drew on the CPU after it. */
+    @Test
+    public void aGpuProcessThatEndsAfterTheEngineSaidStoppingDidNotFail() {
+        String stop = "[ 32100.249] xnuhost I stopping: the guest halted on cpu3 (reason 2, code 0)",
+                gone = "[ 32100.525] xnuhost I gpu-host: gone (pid 1191, exit 0)",
+                dead = "[ 32100.100] xnuhost E gpu-host: the register block is dead (a read timed out): reads give all ones, writes are dropped";
+        HostedRun.VulkanWatch w = new HostedRun.VulkanWatch();
+        assertNull(w.failure(null));
+        assertNull(w.failure(stop));
+        assertNull(w.failure("asoft-gpu-host: serve: bye: ending"));
+        assertNull(w.failure(gone));
+        // the GPU process went first, then the guest: that is its failure
+        w = new HostedRun.VulkanWatch();
+        assertEquals("the GPU process ended (exit 0)", w.failure(gone));
+        assertNull(w.failure(stop));
+        w = new HostedRun.VulkanWatch();
+        assertEquals("the GPU process stopped answering (a read timed out)", w.failure(dead));
+        // one that never started is told whichever side of "stopping" the engine says it on
+        w = new HostedRun.VulkanWatch();
+        assertNull(w.failure(stop));
+        assertEquals("the GPU process could not be started",
+                w.failure("[     0.210] xnuhost E gpu: asoft-gpu=remote: the GPU process could not be started"));
+    }
+
     @Test
     public void theGpuProcessFailureLinesOfTheEngineAreToldInWords() {
         assertEquals("the GPU process could not be started",

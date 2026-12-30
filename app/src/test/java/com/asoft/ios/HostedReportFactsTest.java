@@ -66,6 +66,8 @@ public class HostedReportFactsTest {
         assertEquals("Metal through the phone's Vulkan driver (the phone's Vulkan driver refused the GPU device: no shaderInt64), add-on SHA-256 not known",
                 HostedReportFacts.graphics(HostedReportFacts.VULKAN, "", scan(made, refused, gone)));
         assertEquals("Metal through the phone's Vulkan driver, add-on SHA-256 not known", HostedReportFacts.graphics(HostedReportFacts.VULKAN, "", null));
+        // the engine stopped first: its GPU process ended with it and did not fail (issue 1531)
+        assertEquals("", scan(made, there, "[    39.7] xnuhost I stopping: the guest halted on cpu3 (reason 2, code 0)", gone).hostEnd);
         // the first failure stays (the end's "gone" after a refusal does not replace it)
         assertEquals("the phone's Vulkan driver refused the GPU device: no shaderInt64", scan(made, refused, gone).hostEnd);
     }
