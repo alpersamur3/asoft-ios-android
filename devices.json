@@ -155,6 +155,15 @@
       "note": "one report: iOS 16 ran 18 min on Android 13 with 2 GB; first picture after 51 s; the phone reached thermal status severe; free memory went down to 317 MB"
     },
     {
+      "soc": "T606",
+      "gpu": "",
+      "os": ["ios16"],
+      "state": "works",
+      "phone": "Motorola moto g04s",
+      "phones": ["moto g04s"],
+      "note": "one report: iOS 16 ran 1 h 10 min on Android 14; the reporter says it runs with 2 GB"
+    },
+    {
       "soc": "MT6769H",
       "gpu": "",
       "os": ["ios16"],
