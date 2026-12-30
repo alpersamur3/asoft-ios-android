@@ -729,8 +729,10 @@ public class SetupActivity extends Activity {
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
         if (req == PICK_IPSW_7) {
-            if (hosted7 != null && res == RESULT_OK && data != null && data.getData() != null) {
-                hosted7.takeIpsw(data.getData());
+            if (hosted7 != null && res == RESULT_OK) {
+                hosted7.takeIpsw(data == null ? null : data.getData());
+            } else {
+                AppLog.note(this, "setup-hosted: iOS 7: the IPSW picker closed without a file (result " + res + ")");
             }
             return;
         }

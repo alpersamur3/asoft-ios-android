@@ -364,12 +364,19 @@ final class SetupHostedScreen {
      * the fetch step then checks what it takes from it.
      */
     void takeIpsw(Uri uri) {
-        if (plan == null || SetupService.state.running || !IpswCopy.IOS7.begin(plan.ipswBytes)) {
+        Context c = a.getApplicationContext();
+        String no = uri == null ? "the file picker gave no file" : plan == null ? "this build has no iOS 7 setup"
+                : SetupService.state.running ? "a setup is running, let it finish first"
+                : !IpswCopy.IOS7.begin(plan.ipswBytes) ? "another copy is still running" : null;
+        if (no != null) {
+            // never dropped without a word (#1530)
+            AppLog.note(c, "setup-hosted: iOS 7: the picked IPSW was not taken: " + no);
+            tell("The IPSW file was not taken: " + no + ".");
             return;
         }
         said = "";
-        Context c = a.getApplicationContext();
         long want = plan.ipswBytes;
+        AppLog.note(c, "setup-hosted: iOS 7: copying the picked IPSW, " + want + " bytes expected, " + a.getFilesDir().getUsableSpace() + " free");
         new Thread(() -> {
             String say = null;
             File dir = HostedKernelImport.importDir(PhoneSetupHosted.root(c, system));
@@ -392,10 +399,11 @@ final class SetupHostedScreen {
                 if (!part.renameTo(to)) {
                     throw new IOException("cannot keep " + to.getName());
                 }
+                AppLog.note(c, "setup-hosted: iOS 7: the picked IPSW is in");
             } catch (IOException | RuntimeException e) {
                 part.delete();
                 say = "The IPSW file was not taken: " + e.getMessage();
-                AppLog.note(c, "setup-hosted: choosing an IPSW: " + e);
+                AppLog.note(c, "setup-hosted: iOS 7: the picked IPSW was not taken: " + e);
             } finally {
                 IpswCopy.IOS7.end(say);
             }

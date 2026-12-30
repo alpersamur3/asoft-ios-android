@@ -7,7 +7,8 @@ Since 0.2.3, for the next version:
 
 - **iOS 7: the IPSW file you pick is used.** The app copies it first, and Set up could be pressed before the copy
   was done: it then downloaded Apple's file instead. Set up now waits, the page shows how far the copy is, and
-  while the setup reads your file it no longer says "Downloading from Apple" (#1530).
+  while the setup reads your file it no longer says "Downloading from Apple". A file that is not taken now says
+  why; before, an older setup error on the page hid that (#1530).
 - **A crash of iOS no longer turns the GPU off.** When the system itself crashed, the app took the end of its GPU
   process for a GPU failure, and the next start drew on the CPU, which is slow (#1531).
 
