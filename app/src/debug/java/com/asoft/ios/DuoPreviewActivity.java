@@ -145,7 +145,7 @@ public class DuoPreviewActivity extends Activity {
             bar.place();
         });
         if (getIntent().hasExtra("thin")) {
-            ui.postDelayed(() -> duo.bar().force(!getIntent().getBooleanExtra("thin", false)), 600);
+            ui.postDelayed(() -> duo.force(!getIntent().getBooleanExtra("thin", false)), 600);
         }
         if (getIntent().hasExtra("to")) {
             ui.postDelayed(() -> duo.sweep(getIntent().getFloatExtra("to", 180f)), 1500);

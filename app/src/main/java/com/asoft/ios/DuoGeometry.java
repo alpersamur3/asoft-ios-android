@@ -143,7 +143,7 @@ final class DuoGeometry {
      * The side bar's strip, and the fold control's, in dp: below the body upright, right of it sideways. LOW_DP: upright nothing stands
      * this near the lower edge, where Android takes a pull for its own (home, one-handed mode).
      */
-    static final float BAR_DP = 52f, FOLD_DP = 108f, FOLD_SIDE_DP = 128f, GAP_DP = 6f, LOW_DP = 36f;
+    static final float BAR_DP = 52f, FOLD_DP = 96f, FOLD_SIDE_DP = 128f, GAP_DP = 6f, LOW_DP = 36f;
 
     /**
      * The room on a view of @w x @h with @cut (left, top, right, bottom) taken by the cutout; @fold: the control is there. Upright

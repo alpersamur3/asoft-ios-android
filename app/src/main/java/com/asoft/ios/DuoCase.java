@@ -66,7 +66,9 @@ final class DuoCase extends ViewGroup implements Choreographer.FrameCallback, Sh
 
     private final Guest guest;
     private final View screen, cover;
+    /** What folds it: upright the tab on the Duo's own leaf, sideways the bar beside it. */
     private final DuoFoldBar bar;
+    private final DuoTab tab;
     /** "Repair screen", in the fold control's room while the screen is broken. */
     private final TextView chip;
     private final DuoBreak breaking = DuoBreak.GUEST;
@@ -109,7 +111,7 @@ final class DuoCase extends ViewGroup implements Choreographer.FrameCallback, Sh
         setClipChildren(false);
         addView(screen);
         addView(cover);
-        bar = new DuoFoldBar(c, new DuoFoldBar.Hand() {
+        DuoFoldBar.Hand hand = new DuoFoldBar.Hand() {
             @Override
             public void follow(float to) {
                 angle.follow(to);
@@ -130,9 +132,13 @@ final class DuoCase extends ViewGroup implements Choreographer.FrameCallback, Sh
             public void menu() {
                 DuoRows.menu((Activity) getContext(), breaking.crack() != null, DuoCase.this::repair);
             }
-        });
+        };
+        bar = new DuoFoldBar(c, hand);
         bar.setVisibility(GONE);
         addView(bar);
+        tab = new DuoTab(c, hand);
+        tab.setVisibility(GONE);
+        addView(tab);
         chip = chip(c);
         addView(chip);
         settings();
@@ -192,8 +198,10 @@ final class DuoCase extends ViewGroup implements Choreographer.FrameCallback, Sh
         }
     }
 
-    DuoFoldBar bar() {
-        return bar;
+    /** What folds it awake or at rest at once (the preview's pictures). */
+    void force(boolean awake) {
+        bar.force(awake);
+        tab.force(awake);
     }
 
     float angle() {
@@ -373,13 +381,20 @@ final class DuoCase extends ViewGroup implements Choreographer.FrameCallback, Sh
     }
 
     private void layoutAgain() {
-        bar.setVisibility(body() && told ? VISIBLE : GONE);
-        if (bar.getVisibility() == VISIBLE && DuoMode.hint(getContext())) {
+        controls();
+        if (body() && told && DuoMode.hint(getContext())) {
             bar.hint();
+            tab.hint();
         }
         chipLook();
         requestLayout();
         invalidate();
+    }
+
+    private void controls() {
+        boolean there = body() && told, upright = getHeight() >= getWidth();
+        bar.setVisibility(there && !upright ? VISIBLE : GONE);
+        tab.setVisibility(there && upright ? VISIBLE : GONE);
     }
 
     @Override
@@ -437,6 +452,11 @@ final class DuoCase extends ViewGroup implements Choreographer.FrameCallback, Sh
         }
         sized(screen, base[2] - base[0], base[3] - base[1]);
         sized(cover, base[2] - base[0], base[3] - base[1]);
+        controls();
+        if (tab.getVisibility() == VISIBLE) {
+            sized(tab, w, h);
+            tab.area(room.body);
+        }
         if (bar.getVisibility() == VISIBLE) {
             int fl = Math.round(room.fold[0]), ft = Math.round(room.fold[1]), fr = Math.round(room.fold[2]), fb = Math.round(room.fold[3]);
             bar.measure(MeasureSpec.makeMeasureSpec(fr - fl, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(fb - ft, MeasureSpec.EXACTLY));
@@ -467,6 +487,7 @@ final class DuoCase extends ViewGroup implements Choreographer.FrameCallback, Sh
             DuoGeometry.at(angle.at(), room.body[0], room.body[1], room.body[2], room.body[3], state);
         }
         bar.show(angle.at(), panel == DuoGeometry.INNER);
+        tab.show(angle.at());
     }
 
     private void run() {
@@ -624,7 +645,7 @@ final class DuoCase extends ViewGroup implements Choreographer.FrameCallback, Sh
     // Closed or flat and still, the screen's view takes its own touches.
     private boolean takes(MotionEvent e) {
         float x = e.getX(), y = e.getY();
-        return body() && (moved || !endAngle()) && x >= room.body[0] && x < room.body[2] && y >= room.body[1] && y < room.body[3];
+        return body() && (moved || !endAngle()) && !tab.takes(x, y) && x >= room.body[0] && x < room.body[2] && y >= room.body[1] && y < room.body[3];
     }
 
     @Override

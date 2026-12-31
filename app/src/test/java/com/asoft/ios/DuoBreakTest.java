@@ -158,13 +158,19 @@ public class DuoBreakTest {
             float w = 115 * dp, h = 30 * dp;
             DuoGeometry.chip(r.fold, upright, w, h, dp, to);
             assertTrue(to[0] >= r.fold[0] && to[0] + w <= r.fold[2] && to[1] >= r.fold[1] && to[1] + h <= r.fold[3]);
+            if (upright) {
+                DuoTab.Way way = new DuoTab.Way();
+                way.set(r.body, dp);
+                for (int a = 0; a <= 180; a++) {
+                    for (float x = to[0]; x <= to[0] + w; x += w / 8) {
+                        assertEquals("on the tab at " + a, -1, way.touch(x, to[1], a));
+                    }
+                }
+                continue;
+            }
             float[] track = DuoFoldBar.Touch.track(r.fold[2] - r.fold[0], r.fold[3] - r.fold[1], dp);
-            float cx = r.fold[0] + track[0], cy = r.fold[1] + track[1], half = track[2] / 2 + 20 * dp, thick = 18 * dp;
-            float hw = upright ? half : thick, hh = upright ? thick : half;
-            boolean onArc = to[0] < cx + hw && to[0] + w > cx - hw && to[1] < cy + hh && to[1] + h > cy - hh;
-            // the digits stand under the small Duo wherever it is: one place, open, may touch the chip's room
-            boolean onDigits = upright && to[0] < cx + track[2] / 2 + 18 * dp && to[1] < cy + 38 * dp;
-            assertFalse(view[0] + ": on the bar", onArc || onDigits);
+            float cy = r.fold[1] + track[1];
+            assertTrue(view[0] + ": on the bar", to[1] >= cy + track[2] / 2 + 18 * dp);
         }
     }
 
