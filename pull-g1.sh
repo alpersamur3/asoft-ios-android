@@ -9,7 +9,7 @@
 # A layer left in jniLibs by an older pull-g1.sh is removed (it would put 20 MB into every APK, a release's too).
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
-HOST=${1:-/c/asoft-runs/g1-020/libasoftgpuhost.so}
+HOST=${1:-/d/asoft-android/g1-024/libasoftgpuhost.so}
 LAYER=${2:-/c/asoft-runs/g1-020/libreims_vgpu.so}
 LIBS=$HERE/app/src/oneios/jniLibs/arm64-v8a
 ASSETS=$HERE/app/src/debug/assets/hosted
