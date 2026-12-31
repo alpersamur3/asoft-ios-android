@@ -22,8 +22,12 @@ final class HostedDuo {
     static final String CFG = "cfg", CONF = "duo.conf", IDENTITY = "identity.adt", CODE_MAP = "cache-x1.dpcm", ISLANDS = "cache.x1islands";
     /** The cache file's table beside the kernel (HostedCacheFile's settings; the Duo's is a file of its set, not an asset). */
     static final String CACHE_TABLE = "kernel.kc.cachetab";
-    /** The kernel's word for the arm64e.x1 userland (the engine's side of it is duo.conf's x1=on). */
-    static final String KERNEL_WORDS = "asoft-x1=1";
+    /**
+     * The kernel's words of the Duo. asoft-x1: the arm64e.x1 userland (the engine's side of it is duo.conf's x1=on).
+     * asoft-memlimit (kernel patch 0161): iOS's camera service may use 400 MB instead of 150 while no app has the camera open. It
+     * needs up to 333 MB here (S25, 2026-12-31); with 150 it was ended and started again every 10-15 s, and folding stood still.
+     */
+    static final String KERNEL_WORDS = "asoft-x1=1 asoft-memlimit=cameracaptured:400";
 
     static File conf(File root) {
         return new File(new File(root, CFG), CONF);

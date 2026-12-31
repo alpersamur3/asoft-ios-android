@@ -75,6 +75,13 @@ public class HostedDuoTest {
     }
 
     @Test
+    public void theCameraServicesRoomReachesTheKernel() {
+        List<String> cmd = HostedRun.command("/lib/libxnuhost.so", new File("i"), new File("d"), new File("s"), 4096,
+                Collections.emptyList(), "", HostedDuo.KERNEL_WORDS);
+        assertTrue(String.join(" ", cmd), String.join(" ", cmd).contains(" asoft-x1=1 asoft-memlimit=cameracaptured:400"));
+    }
+
+    @Test
     public void whatCannotStartSaysWhy() {
         assertNull(HostedDuo.refusal(true, false));
         assertTrue(HostedDuo.refusal(false, false).contains("cfg/duo.conf"));

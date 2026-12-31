@@ -176,7 +176,7 @@ final class HostedRun {
     }
 
     /** A boot word of the kernel kit (HostedBootWords): name=value, as setup/hosted27.json's plan checks it. */
-    private static final Pattern KIT_WORD = Pattern.compile("[a-z][a-z0-9_-]*=[A-Za-z0-9]{1,16}");
+    private static final Pattern KIT_WORD = Pattern.compile("[a-z][a-z0-9_-]*=[A-Za-z0-9]{1,16}(:[0-9]{1,5})?");
 
     /**
      * iOS 27's command with @kitWords too (HostedBootWords.forSet: the words of the kernel kit and Metal add-on the set has; "" or
