@@ -128,6 +128,15 @@
       "note": "one report: iOS 27 ran 4 min on Android 17 with 6 GB; free memory went down to 166 MB; drawn without 3D on the GPU"
     },
     {
+      "soc": "s5e8845",
+      "gpu": "",
+      "os": ["ios27-open"],
+      "state": "works",
+      "phone": "Samsung SM-A376B",
+      "phones": ["SM-A376B"],
+      "note": "one report: iOS 27 ran 14 min on Android 17 with 6 GB; first picture after 44 s; free memory went down to 756 MB"
+    },
+    {
       "soc": "SM8750",
       "gpu": "Turnip Adreno (TM) 830",
       "os": ["macos"],
