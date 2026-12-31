@@ -110,6 +110,15 @@
       "note": "one report: iOS 27 ran 19 min on Android 16; first picture after 1 min 49 s"
     },
     {
+      "soc": "SM6350",
+      "gpu": "",
+      "os": ["ios27-open"],
+      "state": "works",
+      "phone": "Sony SOG04",
+      "phones": ["SOG04"],
+      "note": "one report: iOS 27 ran 17 min on Android 13 with 3 GB; first picture after 1 min 34 s; the phone reached thermal status severe; free memory went down to 136 MB; drawn without 3D on the GPU; the reporter turned Reduce Transparency on"
+    },
+    {
       "soc": "SM8750",
       "gpu": "Turnip Adreno (TM) 830",
       "os": ["macos"],
@@ -171,6 +180,15 @@
       "phone": "OMIX X600 NFC",
       "phones": ["X600 NFC"],
       "note": "one report: iOS 16 ran 17 min on Android 12 with 2 GB; first picture after 1 min 55 s; free memory went down to 910 MB; the reporter saw 5 to 10 fps"
+    },
+    {
+      "soc": "SM7125",
+      "gpu": "",
+      "os": ["ios16"],
+      "state": "works",
+      "phone": "Xiaomi Redmi Note 9 Pro",
+      "phones": ["Redmi Note 9 Pro"],
+      "note": "one report: iOS 16 ran 16 min on Android 17 with 2 GB; first picture after 29 s; free memory went down to 428 MB; drawn without 3D on the GPU; the reporter had no Wi-Fi and calls it very laggy"
     },
     {
       "soc": "SM8750",
