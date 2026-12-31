@@ -12,13 +12,13 @@ import java.util.List;
 
 /**
  * The iPhone Duo's two panels, live, for the folding view (session/fold.sock, native libxhscreen.so, foldview.c): the app
- * hands the engine three buffers for each panel, asks for frames while the hinge is not at rest, and wraps the newest buffer of
+ * hands the engine four buffers for each panel, asks for frames while the hinge is not at rest, and wraps the newest buffer of
  * a panel as a hardware bitmap. A thread of its own connects (again, quietly, when the engine goes; an engine without the socket
  * is only ever tried) and reads; everything else is the UI thread's.
  */
 final class HostedFoldView {
     private static final String TAG = "hosted";
-    private static final int BUFFERS = 3;
+    private static final int BUFFERS = 4;
     private static final long PAUSE_MS = 500;
 
     static {

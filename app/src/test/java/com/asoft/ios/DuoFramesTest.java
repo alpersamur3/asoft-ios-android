@@ -97,11 +97,11 @@ public class DuoFramesTest {
         assertTrue(f.dark(0, 1, 3, 61_010));
         assertEquals("the black buffer goes back at once", 3, f.tick(61_011).get(0).sequence);
         assertEquals(0, f.index(0));
-        assertEquals(1f, f.alpha(0, 63_900), 1e-3);
-        f.frame(0, 1, 4, 63_900);
-        assertFalse(f.holding(0, 63_901));
+        assertEquals(1f, f.alpha(0, 62_400), 1e-3);
+        f.frame(0, 1, 4, 62_400);
+        assertFalse(f.holding(0, 62_401));
         assertEquals(1, f.index(0));
-        assertEquals(1f, f.alpha(0, 63_901), 1e-3);
+        assertEquals(1f, f.alpha(0, 62_401), 1e-3);
     }
 
     @Test

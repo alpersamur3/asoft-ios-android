@@ -15,10 +15,10 @@ final class DuoFrames {
     /** A picture comes onto dark glass, or leaves it, in this long (ms). */
     static final float FADE_MS = 200f;
     /**
-     * iOS draws a panel it has just switched on black first, for 0.5 to 5 s on the S25 (2026-12-23). For this long the panel's last
-     * real picture stays instead (ms).
+     * iOS draws a panel it has just switched on black first, for 0.2 to 1.4 s on the S25 (38 folds, 2026-12-31). For this long the
+     * panel's last real picture stays instead (ms); after that it is only an old screen.
      */
-    static final long HOLD_MS = 8000;
+    static final long HOLD_MS = 1500;
     private static final long WAITS = -1;
 
     /** A buffer to give back: XHVR's words. */

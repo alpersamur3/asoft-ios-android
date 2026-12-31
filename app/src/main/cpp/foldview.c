@@ -32,7 +32,7 @@
 #define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, TAG, __VA_ARGS__)
 
 #define PANELS 2
-#define BUFFERS 3
+#define BUFFERS 4
 #define ANSWER_MS 3000
 #define MIN_SIDE 64
 #define MAX_SIDE 8192
