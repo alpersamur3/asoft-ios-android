@@ -48,7 +48,7 @@ final class SaveAs {
         } catch (RuntimeException e) {
             source = null;
             done = null;
-            Toast.makeText(a, "No file picker is available on this phone", Toast.LENGTH_LONG).show();
+            Toast.makeText(a, R.string.save_as_no_picker_toast, Toast.LENGTH_LONG).show();
         }
     }
 
@@ -75,14 +75,14 @@ final class SaveAs {
             String error = null;
             try (OutputStream out = cr.openOutputStream(u, "wt")) {
                 if (out == null) {
-                    throw new IOException("the file could not be opened");
+                    throw new IOException(a.getString(R.string.ipa27_file_open_error));
                 }
                 src.write(out);
             } catch (IOException | RuntimeException e) {
                 error = String.valueOf(e.getMessage());
             }
             final String err = error;
-            String name = nameOf(cr, u);
+            String name = nameOf(a, cr, u);
             a.runOnUiThread(() -> {
                 if (a.isFinishing() || a.isDestroyed()) {
                     return;
@@ -90,14 +90,15 @@ final class SaveAs {
                 if (then != null) {
                     then.saved(err == null ? name : null, err);
                 } else {
-                    Toast.makeText(a, err == null ? "Saved " + name : "The file was not saved: " + err, Toast.LENGTH_LONG).show();
+                    Toast.makeText(a, err == null ? a.getString(R.string.save_as_saved_toast, name)
+                            : a.getString(R.string.save_as_failed_toast, err), Toast.LENGTH_LONG).show();
                 }
             });
         }, "save-as").start();
         return true;
     }
 
-    private static String nameOf(ContentResolver cr, Uri u) {
+    private static String nameOf(Activity a, ContentResolver cr, Uri u) {
         try (Cursor c = cr.query(u, new String[] {OpenableColumns.DISPLAY_NAME}, null, null, null)) {
             if (c != null && c.moveToFirst() && c.getString(0) != null) {
                 return c.getString(0);
@@ -106,6 +107,6 @@ final class SaveAs {
             // the picker's provider gave no name
         }
         String last = u.getLastPathSegment();
-        return last == null ? "the file" : last;
+        return last == null ? a.getString(R.string.save_as_fallback_name) : last;
     }
 }
