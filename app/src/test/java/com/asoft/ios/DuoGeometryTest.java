@@ -124,8 +124,8 @@ public class DuoGeometryTest {
     public void bodyFoldBarAndSideBarHaveRoomsOfTheirOwn() {
         DuoGeometry.Room r = new DuoGeometry.Room();
         DuoGeometry.room(1440, 3120, new float[] {0, 110, 0, 0}, 3.5f, r);
-        assertTrue(r.body[1] >= 110 && r.body[3] <= r.bar && r.bar < r.fold[1] && r.fold[3] <= 3120);
-        assertTrue("the bar's row", r.fold[1] - r.bar >= 50 * 3.5f);
+        assertTrue(r.body[1] >= 110 && r.body[3] <= r.fold[1] && r.fold[3] <= r.bar && r.bar < 3120);
+        assertTrue("clear of Android's gestures at the lower edge", 3120 - r.fold[3] >= 80 * 3.5f && 3120 - r.bar >= 80 * 3.5f);
         DuoGeometry.room(3120, 1440, new float[] {110, 0, 0, 0}, 3.5f, r);
         assertTrue(r.body[0] >= 110 && r.body[2] <= r.fold[0] && r.fold[2] <= r.bar && r.bar < 3120 - 50 * 3.5f);
     }

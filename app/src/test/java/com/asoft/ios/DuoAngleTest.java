@@ -85,15 +85,24 @@ public class DuoAngleTest {
 
     @Test
     public void theBarsArcIsTheHingesAngle() {
-        assertEquals(0f, DuoFoldBar.Touch.angle(100, 0), 0f);
-        assertEquals(90f, DuoFoldBar.Touch.angle(0, -100), 0.01f);
-        assertEquals(135f, DuoFoldBar.Touch.angle(-50, -50), 0.01f);
-        assertEquals(180f, DuoFoldBar.Touch.angle(-100, 30), 0f);
-        assertEquals(0f, DuoFoldBar.Touch.angle(100, 30), 0f);
-        assertEquals(2, DuoFoldBar.Touch.stop(-95, 8, 100, 26));
-        assertEquals(0, DuoFoldBar.Touch.stop(100, 0, 100, 26));
-        assertEquals(1, DuoFoldBar.Touch.stop(-34, -94, 100, 26));
-        assertEquals(-1, DuoFoldBar.Touch.stop(20, -40, 100, 26));
+        assertEquals(0f, DuoFoldBar.Touch.angle(-100, 5, 200, false), 0f);
+        assertEquals(90f, DuoFoldBar.Touch.angle(0, -40, 200, false), 0.01f);
+        assertEquals(135f, DuoFoldBar.Touch.angle(50, 0, 200, false), 0.01f);
+        assertEquals(180f, DuoFoldBar.Touch.angle(160, 30, 200, false), 0f);
+        assertEquals(0f, DuoFoldBar.Touch.angle(-160, 30, 200, false), 0f);
+        // sideways it runs down: open is up
+        assertEquals(180f, DuoFoldBar.Touch.angle(5, -100, 200, true), 0f);
+        assertEquals(0f, DuoFoldBar.Touch.angle(5, 100, 200, true), 0f);
+        assertEquals(2, DuoFoldBar.Touch.stop(95, 8, 200, false, 26));
+        assertEquals(0, DuoFoldBar.Touch.stop(-120, 0, 200, false, 26));
+        assertEquals(1, DuoFoldBar.Touch.stop(20, -20, 200, false, 26));
+        assertEquals(2, DuoFoldBar.Touch.stop(8, -95, 200, true, 26));
+        assertEquals("beside the track", -1, DuoFoldBar.Touch.stop(20, -40, 200, false, 26));
+        assertEquals("past its end", -1, DuoFoldBar.Touch.stop(130, 0, 200, false, 26));
+        assertEquals("not moved yet", 0, DuoFoldBar.Touch.pull(5, 3, false, 20));
+        assertEquals(1, DuoFoldBar.Touch.pull(-40, 25, false, 20));
+        assertEquals("down from the track", -1, DuoFoldBar.Touch.pull(10, 60, false, 20));
+        assertEquals(1, DuoFoldBar.Touch.pull(10, 60, true, 20));
         assertEquals(180f, DuoFoldBar.Touch.other(20), 0f);
         assertEquals(0f, DuoFoldBar.Touch.other(110), 0f);
         assertEquals(110f, DuoFoldBar.next(0, true), 0f);

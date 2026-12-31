@@ -139,25 +139,28 @@ final class DuoGeometry {
         }
     }
 
-    /** The side bar's strip, and the fold control's, in dp: below the body upright, right of it sideways. */
-    static final float BAR_DP = 52f, FOLD_DP = 148f, FOLD_SIDE_DP = 176f, GAP_DP = 6f;
+    /**
+     * The side bar's strip, and the fold control's, in dp: below the body upright, right of it sideways. LOW_DP: upright nothing stands
+     * this near the lower edge, where Android takes a pull for its own (home, one-handed mode).
+     */
+    static final float BAR_DP = 52f, FOLD_DP = 108f, FOLD_SIDE_DP = 128f, GAP_DP = 6f, LOW_DP = 36f;
 
     /**
      * The room on a view of @w x @h with @cut (left, top, right, bottom) taken by the cutout; @fold: the control is there. Upright
-     * the bar's row is right under the body and the control under it; sideways the control is right of the body and the bar at the
+     * the control is right under the body and the bar's row (taps only) under it, clear of the lower edge; sideways the control is right of the body and the bar at the
      * far right. The guest is under neither.
      */
     static void room(float w, float h, float[] cut, float dp, Room to) {
         boolean upright = h >= w;
         float gap = GAP_DP * dp, l = cut[0] + gap, t = cut[1] + gap, r = w - cut[2] - (upright ? gap : 0), b = h - cut[3] - (upright ? 0 : gap);
         if (upright) {
-            float f = Math.min(FOLD_DP * dp, h * 0.24f);
+            float f = Math.min(FOLD_DP * dp, h * 0.18f);
             to.fold[0] = l;
             to.fold[2] = r;
-            to.fold[3] = b;
-            to.fold[1] = b - f;
-            to.bar = b - f - BAR_DP * dp;
-            set(to.body, l, t, r, to.bar);
+            to.bar = Math.min(b, h - LOW_DP * dp) - BAR_DP * dp;
+            to.fold[3] = to.bar;
+            to.fold[1] = to.bar - f;
+            set(to.body, l, t, r, to.fold[1]);
         } else {
             float f = Math.min(FOLD_SIDE_DP * dp, w * 0.24f);
             to.bar = r - BAR_DP * dp;
@@ -171,11 +174,11 @@ final class DuoGeometry {
 
     /**
      * Where the repair chip (@w x @h pixels) stands in the fold control's room, {left, top} into @to: the lower right corner
-     * upright, the bottom's middle sideways, clear of the bar's arc and its digits.
+     * upright, the bottom's middle sideways, clear of the track and its digits.
      */
     static void chip(float[] fold, boolean upright, float w, float h, float dp, float[] to) {
         to[0] = upright ? fold[2] - w - 4 * dp : (fold[0] + fold[2] - w) / 2;
-        to[1] = fold[3] - h - 4 * dp;
+        to[1] = fold[3] - h - 2 * dp;
     }
 
     private static void set(float[] a, float l, float t, float r, float b) {

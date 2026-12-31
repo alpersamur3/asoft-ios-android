@@ -2,10 +2,9 @@ package com.asoft.ios;
 
 import android.content.Context;
 import android.graphics.Canvas;
-import android.graphics.LinearGradient;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.RectF;
-import android.graphics.Shader;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.view.HapticFeedbackConstants;
@@ -15,9 +14,9 @@ import android.view.ViewConfiguration;
 import android.view.accessibility.AccessibilityNodeInfo;
 
 /**
- * The fold bar: the Duo itself seen from its side, two thin halves at a hinge. A finger turns the upper one along its arc from closed
- * to flat; at the three stops (closed, a book, flat) it holds with a tick, and a tap on a stop's dot lets the Duo go there by itself.
- * A few seconds after the last touch only the two halves' thin line stays.
+ * The fold bar: a track with the Duo drawn closed, half open and flat at its places, and a small Duo on it that opens as a finger
+ * slides it. It holds at the three places with a tick; a tap on a place lets the Duo go there by itself. Upright it lies right
+ * under the Duo and not at the screen's lower edge, where Android takes a pull for a gesture of its own.
  */
 final class DuoFoldBar extends View {
     interface Hand {
@@ -38,45 +37,57 @@ final class DuoFoldBar extends View {
     static final class Touch {
         private Touch() {}
 
-        /** The arc's angle under (@dx, @dy) from the hinge, y down; under the hinge's line the nearer end. */
-        static float angle(float dx, float dy) {
-            if (dy >= 0) {
-                return dx < 0 ? DuoAngle.OPEN : DuoAngle.CLOSED;
-            }
-            return (float) Math.toDegrees(Math.atan2(-dy, dx));
+        /** The track on a bar of @w x @h pixels, @d pixels a dp: {its middle's x, y, its length}. Upright (@w > @h) it runs across. */
+        static float[] track(float w, float h, float d) {
+            return w >= h ? new float[] {w / 2, Math.min(h / 2, 38 * d), Math.min(w - 130 * d, 250 * d)}
+                    : new float[] {w / 2, h / 2 - 12 * d, Math.min(h - 180 * d, 230 * d)};
         }
 
-        /** The stop whose dot on the arc of radius @r is within @near of (@dx, @dy); -1: none. */
-        static int stop(float dx, float dy, float r, float near) {
-            for (int i = 0; i < DuoAngle.STOPS.length; i++) {
-                double a = Math.toRadians(DuoAngle.STOPS[i]);
-                if (Math.hypot(dx - Math.cos(a) * r, dy + Math.sin(a) * r) <= near) {
-                    return i;
+        /** The angle at (@dx, @dy) from the middle of a track of @length: closed at its left end, or at its lower one (@down: it runs down). */
+        static float angle(float dx, float dy, float length, boolean down) {
+            return DuoAngle.clamp((0.5f + (down ? -dy : dx) / length) * DuoAngle.OPEN);
+        }
+
+        /** What a finger that moved by (@dx, @dy) does: 1 it goes along the track, -1 across it, 0 neither yet (@slop). */
+        static int pull(float dx, float dy, boolean down, float slop) {
+            return Math.hypot(dx, dy) <= slop ? 0 : Math.abs(down ? dy : dx) >= Math.abs(down ? dx : dy) ? 1 : -1;
+        }
+
+        /** The place nearest to (@dx, @dy), as an index into STOPS; -1: more than @near beside the track or past its end. */
+        static int stop(float dx, float dy, float length, boolean down, float near) {
+            float along = down ? -dy : dx, beside = down ? dx : dy;
+            if (Math.abs(beside) > near || Math.abs(along) > length / 2 + near) {
+                return -1;
+            }
+            int best = 0;
+            for (int i = 1; i < DuoAngle.STOPS.length; i++) {
+                float a = angle(dx, dy, length, down);
+                if (Math.abs(a - DuoAngle.STOPS[i]) < Math.abs(a - DuoAngle.STOPS[best])) {
+                    best = i;
                 }
             }
-            return -1;
+            return best;
         }
 
-        /** The hinge's place {cx, cy} and the arc's radius on a bar of @w x @h pixels, @d pixels a dp. */
-        static float[] arc(float w, float h, float d) {
-            float radius = Math.min(w / 2f - 14 * d, Math.min(h - 60 * d, 92 * d));
-            return new float[] {w / 2f, h > w ? h / 2f + radius / 2 : radius + 8 * d + Math.max(0, (h - radius - 60 * d) / 2), radius};
-        }
-
-        /** Where a tap on the halves themselves goes: open if it is nearer closed, else closed. */
+        /** Where a tap on the small Duo itself goes: open if it is nearer closed, else closed. */
         static float other(float at) {
             return at < DuoAngle.OPEN / 2 ? DuoAngle.OPEN : DuoAngle.CLOSED;
         }
     }
 
     private static final long REST_MS = 2600, FADE_MS = 320;
+    /** How much of the bar there is while nobody uses it: always enough to see what it is. */
+    private static final float QUIET = 0.7f;
+    /** The small Duo, a page of it in dp. */
+    private static final float PAGE_W = 22f, PAGE_H = 32f;
 
     private final Hand hand;
     private final float d;
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG), text = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final RectF r = new RectF(), arc = new RectF();
-    private Shader metal;
-    private float length, thick, cx, cy, radius;
+    private final RectF r = new RectF();
+    private final Path leaf = new Path();
+    private float length, cx, cy;
+    private boolean runsDown;
     private float at;
     private int digitsOf = -1;
     private String digits = "";
@@ -104,9 +115,11 @@ final class DuoFoldBar extends View {
             menu();
         }
     };
-    private float downX, downY, grab;
+    private float downX, downY;
+    /** Where the finger wants the hinge. */
+    private float want;
     private int held = DuoAngle.stop(at);
-    /** Uptime of the last touch or move, and how much of the bar is there (0: the thin line alone). */
+    /** Uptime of the last touch or move, and how awake the bar is (0: at rest). */
     private long lastUse = SystemClock.uptimeMillis();
     private float there = 1f;
     private long lastDraw;
@@ -161,7 +174,7 @@ final class DuoFoldBar extends View {
         }
     }
 
-    /** The bar at its fullest or thinnest at once (the preview's pictures). */
+    /** The bar awake or at rest at once (the preview's pictures). */
     void force(boolean awake) {
         there = awake ? 1f : 0f;
         forced = awake;
@@ -183,14 +196,11 @@ final class DuoFoldBar extends View {
 
     @Override
     protected void onSizeChanged(int w, int h, int ow, int oh) {
-        thick = dp(8);
-        float[] a = Touch.arc(w, h, d);
+        float[] a = Touch.track(w, h, d);
         cx = a[0];
         cy = a[1];
-        radius = a[2];
-        length = radius - dp(14);
-        arc.set(cx - radius, cy - radius, cx + radius, cy + radius);
-        metal = new LinearGradient(0, 0, Math.max(1, length), 0, new int[] {0xff5c626f, 0xffb4bac6, 0xff7d8390}, new float[] {0f, 0.55f, 1f}, Shader.TileMode.CLAMP);
+        length = a[2];
+        runsDown = h > w;
     }
 
     @Override
@@ -203,48 +213,48 @@ final class DuoFoldBar extends View {
         }
         lastDraw = now;
         float w = DuoGeometry.smooth(there);
-        // the arc and its stops
-        p.setShader(null);
+        float seen = QUIET + (1 - QUIET) * w;
+        // the track, open where a Duo stands on it
         p.setStyle(Paint.Style.STROKE);
         p.setStrokeCap(Paint.Cap.ROUND);
-        p.setStrokeWidth(dp(1.25f));
+        p.setStrokeWidth(dp(2f));
         p.setColor(0xffffffff);
-        p.setAlpha(Math.round(44 * w));
-        c.drawArc(arc, 180, 180, false, p);
-        // the way gone, a little brighter
-        p.setAlpha(Math.round(130 * w));
-        if (at > 0.5f) {
-            c.drawArc(arc, -at, at, false, p);
+        for (int i = 1; i < DuoAngle.STOPS.length; i++) {
+            float from = along(DuoAngle.STOPS[i - 1]) + room(DuoAngle.STOPS[i - 1]), to = along(DuoAngle.STOPS[i]) - room(DuoAngle.STOPS[i]);
+            p.setAlpha(Math.round(60 * seen));
+            line(c, from, to);
+            // the way gone, brighter
+            p.setAlpha(Math.round(190 * seen));
+            line(c, from, Math.min(to, along(at)));
         }
+        // the three places, as outlines
+        p.setStrokeWidth(dp(1.5f));
+        for (float stop : DuoAngle.STOPS) {
+            p.setColor(0xffffffff);
+            p.setAlpha(Math.round(120 * seen));
+            duo(c, along(stop), stop, 0, false);
+        }
+        // the small Duo where the hinge is, on a ground of its own so that no line runs through it
         p.setStyle(Paint.Style.FILL);
-        for (int i = 0; i < DuoAngle.STOPS.length; i++) {
-            double a = Math.toRadians(DuoAngle.STOPS[i]);
-            p.setAlpha(Math.round((i == held ? 255 : 120) * w));
-            c.drawCircle(cx + (float) Math.cos(a) * radius, cy - (float) Math.sin(a) * radius, dp(i == held ? 3.6f : 2.4f), p);
-        }
-        // the halves: metal while in use, a thin line at rest
-        float t = dp(1.5f) + (thick - dp(1.5f)) * w;
-        c.save();
-        c.translate(cx, cy);
-        half(c, 0, t, w, inner ? 1 : 0);
-        c.rotate(-at);
-        half(c, -t, 0, w, inner ? 1 : -1);
-        c.restore();
-        // the hinge
-        p.setShader(null);
-        p.setColor(0xff30343e);
-        p.setAlpha(Math.round(255 * w));
-        c.drawCircle(cx, cy, dp(3.2f), p);
+        p.setColor(0xff000000);
+        duo(c, along(at), at, dp(4), true);
+        p.setColor(0xffffffff);
+        p.setAlpha(Math.round(255 * seen));
+        duo(c, along(at), at, 0, true);
         text.setColor(0xffffffff);
         text.setAlpha(Math.round(204 * w));
-        c.drawText(digits, cx, cy + thick + dp(24), text);
+        if (runsDown) {
+            c.drawText(digits, cx + dp(44), cy - along(at) + dp(4.5f), text);
+        } else {
+            c.drawText(digits, cx + along(at), cy + dp(38), text);
+        }
         if (now < hintUntil) {
             float size = text.getTextSize();
             text.setTextSize(size * 0.85f);
             text.setAlpha(150);
-            // beside the digits' place, where the repair chip is not: the lower left upright, above the bottom sideways
+            // where the repair chip is not: the lower left upright, above the bottom sideways
             boolean upright = getWidth() > getHeight();
-            c.drawText(DuoMenu.HINT, upright ? text.measureText(DuoMenu.HINT) / 2 + dp(8) : cx, getHeight() - dp(upright ? 8 : 52), text);
+            c.drawText(DuoMenu.HINT, upright ? text.measureText(DuoMenu.HINT) / 2 + dp(8) : cx, getHeight() - dp(upright ? 8 : 46), text);
             text.setTextSize(size);
         }
         if (there != goal) {
@@ -254,21 +264,64 @@ final class DuoFoldBar extends View {
         }
     }
 
-    /** One half from the hinge outwards, y @t0 to @t1. @lit: 1 its inner face shines, -1 its outer one, 0 none. */
-    private void half(Canvas c, float t0, float t1, float w, int lit) {
-        p.setShader(metal);
-        p.setAlpha(Math.round(140 + 115 * w));
-        r.set(dp(0.75f), t0, length, t1);
-        float round = Math.min((t1 - t0) / 2, dp(3));
-        c.drawRoundRect(r, round, round, p);
-        p.setShader(null);
-        if (lit != 0) {
-            boolean top = (t0 == 0) == (lit > 0);           // the lower half's inner face is up, the upper half's down
-            float y = top ? t0 + dp(0.9f) : t1 - dp(0.9f);
-            p.setColor(0xffffffff);
-            p.setAlpha(Math.round(235 * w));
-            r.set(dp(6), y - dp(0.9f), length - dp(5), y + dp(0.9f));
-            c.drawRoundRect(r, dp(0.9f), dp(0.9f), p);
+    /** How far from the track's middle, towards open, @angle's place is. */
+    private float along(float angle) {
+        return (angle / DuoAngle.OPEN - 0.5f) * length;
+    }
+
+    /** How much of the track the Duo at @angle takes to each side. */
+    private float room(float angle) {
+        return dp(runsDown ? PAGE_H / 2 : angle > 90 ? PAGE_W : PAGE_W / 2) + dp(7);
+    }
+
+    private void line(Canvas c, float from, float to) {
+        if (to <= from) {
+            return;
+        }
+        if (runsDown) {
+            c.drawLine(cx, cy - from, cx, cy - to, p);
+        } else {
+            c.drawLine(cx + from, cy, cx + to, cy, p);
+        }
+    }
+
+    /** The Duo from the front, opened to @angle, with its middle @along the track; @more pixels larger all around. @solid: filled, its leaf a shade darker. */
+    private void duo(Canvas c, float along, float angle, float more, boolean solid) {
+        float pw = dp(PAGE_W), ph = dp(PAGE_H) / 2, round = dp(3.5f);
+        double a = Math.toRadians(angle);
+        // the leaf turns about the page's left side: over the page while closed, beside it when flat, nearer (taller) in between
+        float reach = -(float) Math.cos(a) * pw, taller = (float) Math.sin(a) * dp(3f);
+        boolean two = solid && more == 0;
+        float middleX = runsDown ? cx : cx + along, middleY = runsDown ? cy - along : cy;
+        float hinge = middleX - pw / 2 + Math.max(0, reach) / 2;
+        int alpha = p.getAlpha();
+        r.set(hinge - more, middleY - ph - more, hinge + pw + more, middleY + ph + more);
+        if (two) {
+            // the page is in the leaf's shade until that has turned past it
+            p.setAlpha(Math.round(alpha * (0.45f + 0.55f * DuoGeometry.smooth(Math.max(0, Math.min(1, (angle - 70) / 40))))));
+        }
+        c.drawRoundRect(r, round + more, round + more, p);
+        p.setAlpha(alpha);
+        if (two && reach < 0) {
+            r.set(hinge, middleY - ph - taller, hinge - reach, middleY + ph + taller);
+            float k = Math.min(round, -reach / 2);
+            c.drawRoundRect(r, k, k, p);
+        }
+        if (reach > 0) {
+            float out = hinge - reach - more, in = hinge + (more > 0 ? more : 0), hi = ph + more, ho = ph + taller + more, k = Math.min(round + more, reach / 2);
+            leaf.rewind();
+            leaf.moveTo(in, middleY - hi);
+            leaf.lineTo(out + k, middleY - ho);
+            leaf.quadTo(out, middleY - ho, out, middleY - ho + k);
+            leaf.lineTo(out, middleY + ho - k);
+            leaf.quadTo(out, middleY + ho, out + k, middleY + ho);
+            leaf.lineTo(in, middleY + hi);
+            leaf.close();
+            if (two) {
+                p.setAlpha(alpha * 7 / 10);
+            }
+            c.drawPath(leaf, p);
+            p.setAlpha(alpha);
         }
     }
 
@@ -283,7 +336,6 @@ final class DuoFoldBar extends View {
                 postDelayed(hold, ViewConfiguration.getLongPressTimeout());
                 downX = e.getX();
                 downY = e.getY();
-                grab = at - Touch.angle(dx, dy);
                 lastUse = SystemClock.uptimeMillis();
                 if (getParent() != null) {
                     getParent().requestDisallowInterceptTouchEvent(true);
@@ -294,35 +346,36 @@ final class DuoFoldBar extends View {
                 if (held1) {
                     return true;
                 }
-                if (!dragging && Math.hypot(e.getX() - downX, e.getY() - downY) > ViewConfiguration.get(getContext()).getScaledTouchSlop()) {
-                    dragging = true;
-                    removeCallbacks(hold);
-                    // from here on, so that the slop is no jump
-                    grab = at - Touch.angle(dx, dy);
+                if (!dragging) {
+                    int pull = Touch.pull(e.getX() - downX, e.getY() - downY, runsDown, ViewConfiguration.get(getContext()).getScaledTouchSlop());
+                    if (pull != 0) {
+                        removeCallbacks(hold);
+                    }
+                    dragging = pull > 0;
+                    // a pull across the track is not for the bar, and no tap either
+                    held1 = pull < 0;
                 }
                 if (dragging) {
-                    float finger = Touch.angle(dx, dy);
-                    // the finger may have taken hold beside the half: what is left of that is used up at the ends
-                    float want = finger + grab;
-                    if (want < 0 || want > DuoAngle.OPEN) {
-                        grab = DuoAngle.clamp(want) - finger;
-                    }
-                    hand.follow(DuoAngle.held(want));
+                    // the small Duo is under the finger: at the track's end the hinge is at its own (DuoAngle makes the way there a hand's)
+                    want = DuoAngle.held(Touch.angle(dx, dy, length, runsDown));
+                    hand.follow(want);
                 }
                 lastUse = SystemClock.uptimeMillis();
                 return true;
             case MotionEvent.ACTION_UP:
                 removeCallbacks(hold);
                 if (held1) {
+                    down = false;
+                    lastUse = SystemClock.uptimeMillis();
+                    invalidate();
                     return true;
                 }
                 if (!dragging) {
-                    int stop = Touch.stop(dx, dy, radius, dp(26));
+                    int stop = Touch.stop(dx, dy, length, runsDown, dp(30));
                     performClick();
                     if (stop >= 0) {
-                        hand.sweep(DuoAngle.STOPS[stop]);
-                    } else if (Math.hypot(dx, dy) < radius) {
-                        hand.sweep(Touch.other(at));
+                        // a tap on the small Duo where it stands turns it over
+                        hand.sweep(stop == DuoAngle.stop(at) ? Touch.other(at) : DuoAngle.STOPS[stop]);
                     }
                 }
                 // (falls through)
@@ -332,8 +385,8 @@ final class DuoFoldBar extends View {
                 down = dragging = false;
                 lastUse = SystemClock.uptimeMillis();
                 hand.rest();
-                if (dragged && nearly(at) >= 0) {
-                    hand.sweep(nearly(at));
+                if (dragged && nearly(want) >= 0) {
+                    hand.follow(nearly(want));
                 }
                 invalidate();
                 return true;
