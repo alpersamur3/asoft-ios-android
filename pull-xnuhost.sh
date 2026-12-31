@@ -7,7 +7,7 @@
 # The SHA-256 of each must be the one app/src/main/assets/hosted/runtime.json records (engine, audio_helper). The files are gitignored: no commit carries them, every APK does (app/build.gradle).
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
-SRC=${1:-/c/asoft-runs/three/libxnuhost-023.so}
+SRC=${1:-/c/asoft-runs/three/libxnuhost-024.so}
 HELPER=${2:-/d/asoft-android/tmp-979/engine-rgba/liboneiosaudio.so}
 OUT=$HERE/app/src/oneios/jniLibs/arm64-v8a
 JSON=$HERE/app/src/main/assets/hosted/runtime.json

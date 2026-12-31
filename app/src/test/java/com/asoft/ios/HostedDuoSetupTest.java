@@ -71,7 +71,7 @@ public class HostedDuoSetupTest {
         assertTrue(HostedKernelJob.profile(p).endsWith("ios-27.3-24C69/profile.toml"));
         assertTrue(HostedBootWords.hasVm16k(p.kernelKit.bootWords.words));
         assertTrue(PhoneSetupHosted.kitFetched(p));
-        assertEquals("hosted/hostedduo-kernel-kit-24C69.tar.gz.asset", PhoneSetupHosted.assetName(p.kernelKit.kit.url));
+        assertEquals("hosted/hostedduo-kernel-kit-24C69-smooth.tar.gz.asset", PhoneSetupHosted.assetName(p.kernelKit.kit.url));
         // the add-on in the kit is without launchd's job cache, which is Apple's
         for (HostedSetupPlan.KitFile f : p.kernelKit.kit.files) {
             assertFalse(f.path, f.path.contains("launchd") || f.path.contains("identity"));

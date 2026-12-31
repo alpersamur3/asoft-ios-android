@@ -383,9 +383,9 @@
   ]
  },
  "kernelKit": {
-  "url": "https://github.com/alpersamur3/asoft-ios-android/releases/download/kits-0.2.0/hostedduo-kernel-kit-24C69.tar.gz",
-  "size": 20147500,
-  "sha256": "061437bfa44288b4bba0a74d79a428c03381b225933444422098cdde833220b1",
+  "url": "https://github.com/alpersamur3/asoft-ios-android/releases/download/kits-0.2.0/hostedduo-kernel-kit-24C69-smooth.tar.gz",
+  "size": 20152815,
+  "sha256": "b3eef477cd15134660662f2c682bb833fe144079557e9885bf72419383ebe92b",
   "files": [
    {
     "path": "device/cache-x1.dpcm",
@@ -424,8 +424,8 @@
    },
    {
     "path": "kernel/xnu.macho",
-    "size": 25386304,
-    "sha256": "fd7796b1b3d0aba473db9e65312aee9aaa8ff7440813ddae2bea95670a57f293"
+    "size": 25390504,
+    "sha256": "cd87567e0c9c008e1e949e09598385c00d73e1d1e71f06e0c4c8e50e82864180"
    },
    {
     "path": "oneios/external/XnuPrelink/fileset_match.py",
@@ -490,11 +490,11 @@
   "result": {
    "kernel": {
     "size": 96829440,
-    "sha256": "cd65d2b752b8d9a4bd4fd32da602aa680f525bb4a04e639c65dbce09d4863be9"
+    "sha256": "bd09d0224bebe495285c33dc02d856e290b9f77e17973911adf462159b2bd7c4"
    },
    "hashes": {
     "size": 3008,
-    "sha256": "7cc82b922f0d8bff78492ac6c4b16c8839e6415c266ae465eb6f0f7851758a92"
+    "sha256": "17384bc7a3f1ab1559cf2871c992802108c429b026d295e0e3a000866fe20e5a"
    },
    "summary": {
     "size": 47,
@@ -514,7 +514,7 @@
    "hashes": "ee49d736902229bfb64c8d2244a1ff9be7e50d6b4f1e1c7d70230697e754b4e2",
    "cacheUuid": "35b15eeb00c53d1db44db6ec1505d5df",
    "fixup": "a1f9388be661a68f",
-   "kernel": "cd65d2b752b8d9a4bd4fd32da602aa680f525bb4a04e639c65dbce09d4863be9"
+   "kernel": "bd09d0224bebe495285c33dc02d856e290b9f77e17973911adf462159b2bd7c4"
   },
   "files": [
    {
