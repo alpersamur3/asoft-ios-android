@@ -119,6 +119,15 @@
       "note": "one report: iOS 27 ran 17 min on Android 13 with 3 GB; first picture after 1 min 34 s; the phone reached thermal status severe; free memory went down to 136 MB; drawn without 3D on the GPU; the reporter turned Reduce Transparency on"
     },
     {
+      "soc": "SM8150",
+      "gpu": "",
+      "os": ["ios27-open"],
+      "state": "works",
+      "phone": "OnePlus GM1911",
+      "phones": ["GM1911"],
+      "note": "one report: iOS 27 ran 4 min on Android 17 with 6 GB; free memory went down to 166 MB; drawn without 3D on the GPU"
+    },
+    {
       "soc": "SM8750",
       "gpu": "Turnip Adreno (TM) 830",
       "os": ["macos"],

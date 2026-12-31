@@ -5,7 +5,7 @@ A row is about a chip (SoC) and names the phones of that chip that were tried: p
 The lists of iOS 16 and watchOS start anew with 0.2.0: what earlier versions reported is at the end of the page.
 
 <details>
-<summary><b>iOS 27 (native, experimental)</b>: 13 chips, 65 phones</summary>
+<summary><b>iOS 27 (native, experimental)</b>: 14 chips, 66 phones</summary>
 
 Runs as a program of the app on the phone's own kernel: a Snapdragon phone with an Adreno GPU. Phones of one chip differ (speed, heat, a foldable's touch), so a report is wanted from every phone model.
 
@@ -24,6 +24,7 @@ Runs as a program of the app on the phone's own kernel: a Snapdragon phone with 
 | OnePlus CPH2795 | SM8735 | Adreno 825 | Two reports: iOS 27 ran 21 min on Android 17; first picture after 1 min 55 s. A Nothing A024: ran 10 min on Android 17 with 4 GB; first picture after 1 min 34 s; free memory went down to 1262 MB. |
 | Samsung SM-M558B | SM7450 | Adreno 644 | One report: iOS 27 ran 19 min on Android 16; first picture after 1 min 49 s. |
 | Sony SOG04 | SM6350 |  | One report: iOS 27 ran 17 min on Android 13 with 3 GB; first picture after 1 min 34 s; the phone reached thermal status severe; free memory went down to 136 MB; drawn without 3D on the GPU; the reporter turned Reduce Transparency on. |
+| OnePlus GM1911 | SM8150 |  | One report: iOS 27 ran 4 min on Android 17 with 6 GB; free memory went down to 166 MB; drawn without 3D on the GPU. |
 
 </details>
 
