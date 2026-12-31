@@ -62,9 +62,24 @@ final class HostedRam {
         return false;
     }
 
-    /** Whether @mib can be picked for @s on a phone of @totalBytes: it fits, or it stays open with the warning. */
+    /**
+     * Whether @mib can be picked for @s on a phone of @totalBytes: it fits, it is what @s starts with there anyway, or it or a
+     * larger size stays open with the warning. Without the last two an 8 GB phone that took iOS 27's 6 GB had no way back to its
+     * own default of 3 GB, which does not fit it by a few MB (issue 1577).
+     */
     static boolean selectable(HostedSystem s, int mib, long totalBytes) {
-        return offers(s, mib) && (fits(totalBytes, mib) || openAnyway(s, mib));
+        if (!offers(s, mib)) {
+            return false;
+        }
+        if (fits(totalBytes, mib) || mib == defaultFor(s, totalBytes)) {
+            return true;
+        }
+        for (int c : choices(s)) {
+            if (c >= mib && openAnyway(s, c)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** What @s offers, smallest first (a copy). */
@@ -184,11 +199,12 @@ final class HostedRam {
 
     /**
      * One choice of the memory list: the size, how it stands to this phone's default, and for a size that has never run on a
-     * phone, that it has not. A size that does not fit says why instead ({@link #reason}).
+     * phone, that it has not. A size that does not fit says why instead ({@link #reason}), or warns when it can be picked; the
+     * phone's default is called that even where it does not fit (the gate's caution says the rest).
      */
     static String label(HostedSystem s, int mib, int defaultMiB, long totalBytes) {
-        if (!fits(totalBytes, mib)) {
-            return gb(mib) + (openAnyway(s, mib) ? ": " + warning(s, mib, totalBytes) : ": " + reason(mib, totalBytes));
+        if (!fits(totalBytes, mib) && mib != defaultMiB) {
+            return gb(mib) + (selectable(s, mib, totalBytes) ? ": " + warning(s, mib, totalBytes) : ": " + reason(mib, totalBytes));
         }
         return gb(mib) + " (" + relation(s.shortName, mib, defaultMiB) + (triedOnPhone(s, mib) ? "" : ", not tried on a phone yet") + ")";
     }

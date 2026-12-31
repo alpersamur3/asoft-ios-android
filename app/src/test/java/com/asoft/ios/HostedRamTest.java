@@ -140,6 +140,33 @@ public class HostedRamTest {
     }
 
     @Test
+    public void aSizeThatWasLeftCanBeTakenAgain() {
+        // issue 1577: a Pixel 8 and a OnePlus 7 Pro, where not even iOS 27's 3 GB fits by the rule; 6 GB is open there
+        for (long mem : new long[] {7669 * MIB, 7463 * MIB}) {
+            assertFalse(HostedRam.fits(mem, 3072));
+            assertEquals(3072, HostedRam.defaultFor(HostedSystem.IOS27, mem));
+            for (int mib : HostedRam.choices(HostedSystem.IOS27)) {
+                assertTrue(mem + " " + mib, HostedRam.selectable(HostedSystem.IOS27, mib, mem));
+                assertEquals(mib, HostedRam.resolve(HostedSystem.IOS27, mib, mem));
+            }
+            assertEquals("3 GB (default for this phone, not tried on a phone yet)", HostedRam.label(HostedSystem.IOS27, 3072, 3072, mem));
+            assertTrue(HostedRam.label(HostedSystem.IOS27, 4096, 3072, mem).startsWith("4 GB: more than this phone has room for."));
+        }
+        // whatever the phone and the system: what it starts with can always be picked, and so can everything under a size that can
+        for (long total : PHONES) {
+            for (HostedSystem s : HostedSystem.EVERY) {
+                assertTrue(s.name + " on " + total, HostedRam.selectable(s, HostedRam.defaultFor(s, total), total));
+                int[] ch = HostedRam.choices(s);
+                for (int i = 1; i < ch.length; i++) {
+                    if (HostedRam.selectable(s, ch[i], total)) {
+                        assertTrue(s.name + " " + ch[i - 1] + " on " + total, HostedRam.selectable(s, ch[i - 1], total));
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
     public void onlySizesThatRanOnAPhoneAreNotMarked() {
         assertTrue(HostedRam.triedOnPhone(HostedSystem.IOS27, 4096));
         assertTrue(HostedRam.triedOnPhone(HostedSystem.MACOS, 4096));
