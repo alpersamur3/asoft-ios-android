@@ -5,7 +5,7 @@ A row is about a chip (SoC) and names the phones of that chip that were tried: p
 The lists of iOS 16 and watchOS start anew with 0.2.0: what earlier versions reported is at the end of the page.
 
 <details>
-<summary><b>iOS 27 (native, experimental)</b>: 12 chips, 64 phones</summary>
+<summary><b>iOS 27 (native, experimental)</b>: 13 chips, 65 phones</summary>
 
 Runs as a program of the app on the phone's own kernel: a Snapdragon phone with an Adreno GPU. Phones of one chip differ (speed, heat, a foldable's touch), so a report is wanted from every phone model.
 
@@ -23,6 +23,7 @@ Runs as a program of the app on the phone's own kernel: a Snapdragon phone with 
 | Samsung SM-S901E | SM8450 | Adreno 730 | Three reports: iOS 27 ran 31 min on Android 16 with 3 GB; first picture after 2 min 7 s; free memory went down to 894 MB. A Samsung SM-S9010: ran 20 min on Android 14; first picture after 3 min 2 s. A Samsung SM-S908W: ran 42 min on Android 16 with 4 GB; first picture after 1 min 56 s; free memory went down to 1312 MB. |
 | OnePlus CPH2795 | SM8735 | Adreno 825 | Two reports: iOS 27 ran 21 min on Android 17; first picture after 1 min 55 s. A Nothing A024: ran 10 min on Android 17 with 4 GB; first picture after 1 min 34 s; free memory went down to 1262 MB. |
 | Samsung SM-M558B | SM7450 | Adreno 644 | One report: iOS 27 ran 19 min on Android 16; first picture after 1 min 49 s. |
+| Sony SOG04 | SM6350 |  | One report: iOS 27 ran 17 min on Android 13 with 3 GB; first picture after 1 min 34 s; the phone reached thermal status severe; free memory went down to 136 MB; drawn without 3D on the GPU; the reporter turned Reduce Transparency on. |
 
 </details>
 
@@ -100,7 +101,7 @@ The rooted mode starts macOS while Android is stopped, and it needs root.
 </details>
 
 <details>
-<summary><b>iOS 16</b>: 5 chips, 5 phones</summary>
+<summary><b>iOS 16</b>: 6 chips, 6 phones</summary>
 
 Since 0.2.0 it runs as a program of the app, like iOS 27, and the phone's GPU draws its screen.
 
@@ -111,6 +112,7 @@ Since 0.2.0 it runs as a program of the app, like iOS 27, and the phone's GPU dr
 | Sony SOG04 | SM6350 |  | One report: iOS 16 ran 18 min on Android 13 with 2 GB; first picture after 51 s; the phone reached thermal status severe; free memory went down to 317 MB. |
 | Motorola moto g04s | T606 |  | One report: iOS 16 ran 1 h 10 min on Android 14; the reporter says it runs with 2 GB. |
 | OMIX X600 NFC | MT6769H |  | One report: iOS 16 ran 17 min on Android 12 with 2 GB; first picture after 1 min 55 s; free memory went down to 910 MB; the reporter saw 5 to 10 fps. |
+| Xiaomi Redmi Note 9 Pro | SM7125 |  | One report: iOS 16 ran 16 min on Android 17 with 2 GB; first picture after 29 s; free memory went down to 428 MB; drawn without 3D on the GPU; the reporter had no Wi-Fi and calls it very laggy. |
 
 </details>
 
