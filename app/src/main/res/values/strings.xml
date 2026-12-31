@@ -603,4 +603,93 @@
     <string name="battery_exempt_message">%1$s, and some phones close apps that run that long. Allow %2$s to keep running?</string>
     <string name="battery_exempt_yes_button">Yes</string>
     <string name="battery_exempt_no_button">No</string>
+
+    <!-- Hosted setup screen (SetupHostedScreen). Plain Java text from HostedSetupWords, HostedSetupText, HostedUpdate,
+         SetupState, SetupFormat, PauseAfter, and the legacy 1-arg removeRefusal(HostedSystem) still called by
+         HostedPanel/MacHomeSystem stays in Java on purpose. Reuses common_ok, common_cancel, setup_title,
+         ipa27_remove_button, vision_vr_keep_button and hosted_limit_checking_status. -->
+    <string name="setup_hosted_keep_going_button">Keep going</string>
+    <string name="setup_hosted_cancel_title">Cancel the install?</string>
+    <string name="setup_hosted_cancel_message">What was downloaded and made so far is deleted.</string>
+    <string name="setup_hosted_cancel_confirm_button">Cancel install</string>
+    <string name="setup_hosted_choose_kernel_button">Choose kernel file…</string>
+    <string name="setup_hosted_choose_hashes_link">Choose kernel.kc.hashes (optional)</string>
+    <string name="setup_hosted_choose_ipsw_link">Choose Apple\'s IPSW file instead of the download…</string>
+    <string name="setup_hosted_download_title">Download</string>
+    <string name="setup_hosted_steps_title">Steps</string>
+    <!-- %1$s: the running system's name -->
+    <string name="setup_hosted_refusal_running_error">Turn %1$s off first: the setup needs its memory and its files.</string>
+    <string name="setup_hosted_refusal_other_error">Another install is running: let it finish first.</string>
+    <string name="setup_hosted_battery_why">The setup takes about an hour</string>
+    <string name="setup_hosted_replace_duo_title">Replace the iPhone Duo files?</string>
+    <string name="setup_hosted_replace_duo_message">There are iPhone Duo files on this phone that this setup did not make (put here from a PC), and they are not whole. Set up replaces the images, the kernel, the GPU plug-in and the other files of the set with its own. The iPhone Duo\'s data stays. Cancelling the setup on the way deletes the files of the set, the ones put here from a PC too.</string>
+    <string name="setup_hosted_replace_vision_title">Replace the visionOS files?</string>
+    <string name="setup_hosted_replace_vision_message">There are visionOS files on this phone that this setup did not make (put here from a PC), and they are not whole. Set up replaces the OS image, the kernel, the GPU plug-in and the other files of the set with its own. The visionOS data stays; if it was started from another seed than the one Set up makes, the seed is not put in place and nothing of the data is erased. Cancelling the setup on the way deletes the files of the set, the ones put here from a PC too.</string>
+    <string name="setup_hosted_replace_button">Replace</string>
+    <string name="setup_hosted_checking_prestart_status">Checking before anything is fetched…</string>
+    <string name="setup_hosted_cannot_begin_title">Set up cannot begin</string>
+    <!-- %1$s: required free space in GB (such as 2.1) -->
+    <string name="setup_hosted_ipsw_space_error">a copy needs about %1$s GB free</string>
+    <string name="setup_hosted_file_open_error">the file cannot be opened</string>
+    <!-- %1$s: expected OS title from the plan; %2$d: picked file size in bytes; %3$d: expected size in bytes -->
+    <string name="setup_hosted_ipsw_size_error">it is not Apple\'s IPSW of this version (%1$s): %2$d bytes, not %3$d</string>
+    <!-- %1$s: destination file name -->
+    <string name="setup_hosted_cannot_keep_error">cannot keep %1$s</string>
+    <!-- %1$s: why the IPSW file was rejected -->
+    <string name="setup_hosted_ipsw_rejected_error">The IPSW file was not taken: %1$s</string>
+    <!-- %1$s: the running system's name -->
+    <string name="setup_hosted_remove_in_use_error">Turn %1$s off first: its files are in use.</string>
+    <!-- %1$s: the running system's name -->
+    <string name="setup_hosted_remove_one_at_a_time_error">Turn %1$s off first: the phone runs one system at a time.</string>
+    <string name="setup_hosted_remove_other_running_error">Another system or install is running: let it finish first.</string>
+    <string name="setup_hosted_size_about_17_gb">about 17 GB</string>
+    <string name="setup_hosted_size_about_2_gb">about 2 GB</string>
+    <string name="setup_hosted_size_about_20_gb">about 20 GB</string>
+    <!-- %1$s: the system's name -->
+    <string name="setup_hosted_remove_title">Remove %1$s\'s files?</string>
+    <!-- %1$s: hash list file name; %2$d: file size in bytes -->
+    <string name="setup_hosted_hashes_size_error">%1$s is %2$d bytes: that is not the kernel\'s hash list (about 3 KB)</string>
+    <string name="setup_hosted_chosen_file_label">The file you chose</string>
+    <!-- %1$s: why the hash list was rejected -->
+    <string name="setup_hosted_hashes_rejected_error">The hash list was not taken: %1$s</string>
+    <!-- %1$s: why the kernel file was rejected -->
+    <string name="setup_hosted_kernel_rejected_error">The kernel was not taken: %1$s</string>
+    <string name="setup_hosted_removing_status">Removing…</string>
+    <string name="setup_hosted_paused_status">Paused</string>
+    <!-- %1$s: free storage on phone; %2$s: space needed for the next step -->
+    <string name="setup_hosted_free_next_step_body">%1$s free on this phone; the next step needs about %2$s free.</string>
+    <!-- %1$s: free storage on phone; %2$s: space needed for the setup -->
+    <string name="setup_hosted_free_setup_body">%1$s free on this phone; the setup needs about %2$s free.</string>
+    <!-- %1$s: free storage on phone -->
+    <string name="setup_hosted_free_only_body">%1$s free on this phone.</string>
+    <string name="setup_hosted_start_from_home_body">Start it from the home screen.</string>
+    <string name="setup_hosted_copying_file_status">Copying the file…</string>
+    <!-- %1$s: chosen kernel file size -->
+    <string name="setup_hosted_kernel_chosen_body">Your kernel file is chosen (%1$s). Tap Resume to take it in.</string>
+    <!-- %1$s: the other system currently being set up -->
+    <string name="setup_hosted_other_installing_body">%1$s is being set up: one install at a time.</string>
+    <string name="setup_hosted_resume_button">Resume</string>
+    <!-- %1$s: downloaded size; %2$s: total download size -->
+    <string name="setup_hosted_download_progress_status">%1$s of %2$s from Apple</string>
+    <!-- %1$s: downloaded size; %2$s: total download size -->
+    <string name="setup_hosted_file_progress_status">%1$s of %2$s from your IPSW file</string>
+    <string name="setup_hosted_downloaded_status">Downloaded and checked</string>
+    <!-- %1$s: planned download size -->
+    <string name="setup_hosted_planned_download_status">%1$s from Apple</string>
+    <string name="setup_hosted_from_apple_status">From Apple</string>
+    <!-- %1$s: download speed in MB/s; %2$s: estimated time left; %3$d: number of connections -->
+    <string name="setup_hosted_download_rate_status">%1$s MB/s · %2$s left · %3$d connections</string>
+    <!-- %1$s: download speed in MB/s; %2$s: estimated time left; %3$d: number of connections; %4$s: server list -->
+    <string name="setup_hosted_download_rate_servers_status">%1$s MB/s · %2$s left · %3$d connections · %4$s</string>
+    <string name="setup_hosted_no_internet_status">No internet connection: it goes on by itself when the phone is online again</string>
+    <string name="setup_hosted_waiting_wifi_status">Waiting for Wi-Fi (Download on Wi-Fi only is on)</string>
+    <string name="setup_hosted_paused_detail_status">Paused: what came stays, Resume goes on from there</string>
+    <string name="setup_hosted_finding_servers_status">Finding Apple\'s fastest servers…</string>
+    <!-- %1$s: member file size -->
+    <string name="setup_hosted_member_checked_status">✓ %1$s checked</string>
+    <string name="setup_hosted_member_failed_status">✕ failed</string>
+    <!-- %1$s: download error message -->
+    <string name="setup_hosted_member_error_status">✕ %1$s</string>
+    <!-- %1$s: downloaded size; %2$s: total member size -->
+    <string name="setup_hosted_member_progress_status">%1$s of %2$s</string>
 </resources>

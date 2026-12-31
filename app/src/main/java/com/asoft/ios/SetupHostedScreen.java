@@ -128,15 +128,15 @@ final class SetupHostedScreen {
                     .setTitle(HostedUpdate.CANCEL_TITLE)
                     .setMessage(HostedUpdate.cancelText(system))
                     .setPositiveButton(HostedUpdate.CANCEL_YES, (d, w) -> SetupService.cancel(a, system.id))
-                    .setNegativeButton("Keep going", null)
+                    .setNegativeButton(R.string.setup_hosted_keep_going_button, null)
                     .show();
             return;
         }
         new Ask(a)
-                .setTitle("Cancel the install?")
-                .setMessage("What was downloaded and made so far is deleted.")
-                .setPositiveButton("Cancel install", (d, w) -> SetupService.cancel(a, system.id))
-                .setNegativeButton("Keep going", null)
+                .setTitle(R.string.setup_hosted_cancel_title)
+                .setMessage(R.string.setup_hosted_cancel_message)
+                .setPositiveButton(R.string.setup_hosted_cancel_confirm_button, (d, w) -> SetupService.cancel(a, system.id))
+                .setNegativeButton(R.string.setup_hosted_keep_going_button, null)
                 .show();
     }
 
@@ -144,21 +144,21 @@ final class SetupHostedScreen {
         sec.error.setVisibility(View.GONE);
         errorButtons = SetupFormat.logButtons(a, sec.main, () -> SetupService.state.record);
 
-        primary = Ui.capsule(a, "Set up", false, v -> onPrimary());
+        primary = Ui.capsule(a, a.getString(R.string.setup_title), false, v -> onPrimary());
         sec.actions.addView(primary, new LinearLayout.LayoutParams(-2, -2));
-        cancel = Ui.link(a, "Cancel", RED, v -> askCancel());
+        cancel = Ui.link(a, a.getString(R.string.common_cancel), RED, v -> askCancel());
         sec.actions.addView(cancel, new LinearLayout.LayoutParams(-2, -2));
-        remove = Ui.link(a, "Remove", RED, v -> onRemove());
+        remove = Ui.link(a, a.getString(R.string.ipa27_remove_button), RED, v -> onRemove());
         sec.actions.addView(remove, new LinearLayout.LayoutParams(-2, -2));
         // under the actions, not among them: Resume, this and Cancel side by side do not fit a phone's width
-        chooseKernel = Ui.capsule(a, "Choose kernel file…", false, v -> pickKernel(false));
+        chooseKernel = Ui.capsule(a, a.getString(R.string.setup_hosted_choose_kernel_button), false, v -> pickKernel(false));
         sec.main.addView(chooseKernel, Ui.top(Ui.dp(a, 10)));
         ((LinearLayout.LayoutParams) chooseKernel.getLayoutParams()).width = -2;
-        chooseHashes = Ui.link(a, "Choose kernel.kc.hashes (optional)", Ui.DIM, v -> pickKernel(true));
+        chooseHashes = Ui.link(a, a.getString(R.string.setup_hosted_choose_hashes_link), Ui.DIM, v -> pickKernel(true));
         sec.main.addView(chooseHashes, Ui.top(Ui.dp(a, 2)));
         ((LinearLayout.LayoutParams) chooseHashes.getLayoutParams()).width = -2;
         if (system.ios7()) {
-            chooseIpsw = Ui.link(a, "Choose Apple's IPSW file instead of the download…", Ui.DIM, v -> pickIpsw());
+            chooseIpsw = Ui.link(a, a.getString(R.string.setup_hosted_choose_ipsw_link), Ui.DIM, v -> pickIpsw());
             sec.main.addView(chooseIpsw, Ui.top(Ui.dp(a, 6)));
             ((LinearLayout.LayoutParams) chooseIpsw.getLayoutParams()).width = -2;
         }
@@ -182,7 +182,7 @@ final class SetupHostedScreen {
         free = text(sec.body, "", 12.5f, Ui.FAINT);
         free.setPadding(0, Ui.dp(a, 8), 0, 0);
 
-        sec.heading("Download");
+        sec.heading(a.getString(R.string.setup_hosted_download_title));
         total = text(sec.body, "", 15, Ui.TEXT);
         totalBar = sec.bar(sec.body, 4);
         details = text(sec.body, "", 13, GRAY);
@@ -191,7 +191,7 @@ final class SetupHostedScreen {
         files.setOrientation(LinearLayout.VERTICAL);
         sec.body.addView(files, Ui.top(Ui.dp(a, 6)));
 
-        sec.heading("Steps");
+        sec.heading(a.getString(R.string.setup_hosted_steps_title));
         steps = HostedSetupWords.steps(system, plan);
         for (String[] s : steps) {
             TextView t = text(sec.body, "○  " + s[1], 14.5f, GRAY);
@@ -218,10 +218,10 @@ final class SetupHostedScreen {
             return IpswCopy.IOS7.line();
         }
         if (HostedService.running()) {
-            return "Turn " + HostedService.system().name + " off first: the setup needs its memory and its files.";
+            return a.getString(R.string.setup_hosted_refusal_running_error, HostedService.system().name);
         }
         if (SetupService.state.running) {
-            return "Another install is running: let it finish first.";
+            return a.getString(R.string.setup_hosted_refusal_other_error);
         }
         return null;
     }
@@ -272,33 +272,26 @@ final class SetupHostedScreen {
             return;
         }
         if (system.ios27()) {
-            Battery.askOnce(a, "The setup takes about an hour", true, () -> SetupService.startHosted(a, system));
+            Battery.askOnce(a, a.getString(R.string.setup_hosted_battery_why), true, () -> SetupService.startHosted(a, system));
             return;
         }
         // the iPhone Duo: files that are there and were not made by a setup of this phone were put there from a PC
         // (a whole set never comes here: PhoneSetupHosted.prestart refuses to start over one)
         if (system.duo() && PhoneSetupHosted.filesThere(a, system) && !PhoneSetupHosted.started(a, system) && !whole()) {
-            new Ask(a).setTitle("Replace the iPhone Duo files?")
-                    .setMessage("There are iPhone Duo files on this phone that this setup did not make (put here from a PC), and they are "
-                            + "not whole. Set up replaces the images, the kernel, the GPU plug-in and the other files of the set with its "
-                            + "own. The iPhone Duo's data stays. Cancelling the setup on the way deletes the files of the set, the ones put "
-                            + "here from a PC too.")
-                    .setPositiveButton("Replace", (d, w) -> startAfterChecks())
-                    .setNegativeButton("Keep", null)
+            new Ask(a).setTitle(R.string.setup_hosted_replace_duo_title)
+                    .setMessage(R.string.setup_hosted_replace_duo_message)
+                    .setPositiveButton(R.string.setup_hosted_replace_button, (d, w) -> startAfterChecks())
+                    .setNegativeButton(R.string.vision_vr_keep_button, null)
                     .show();
             return;
         }
         // visionOS: files that are there and were not made by a setup of this phone were put there from a PC
         if (system.vision() && new File(HostedRun.image(PhoneSetupHosted.root(a, system)), HostedImage.MANIFEST).isFile()
                 && !PhoneSetupHosted.started(a, system)) {
-            new Ask(a).setTitle("Replace the visionOS files?")
-                    .setMessage("There are visionOS files on this phone that this setup did not make (put here from a PC), and they are "
-                            + "not whole. Set up replaces the OS image, the kernel, the GPU plug-in and the other files of the set with its "
-                            + "own. The visionOS data stays; if it was started from another seed than the one Set up makes, the seed is "
-                            + "not put in place and nothing of the data is erased. Cancelling the setup on the way deletes the files of "
-                            + "the set, the ones put here from a PC too.")
-                    .setPositiveButton("Replace", (d, w) -> startAfterChecks())
-                    .setNegativeButton("Keep", null)
+            new Ask(a).setTitle(R.string.setup_hosted_replace_vision_title)
+                    .setMessage(R.string.setup_hosted_replace_vision_message)
+                    .setPositiveButton(R.string.setup_hosted_replace_button, (d, w) -> startAfterChecks())
+                    .setNegativeButton(R.string.vision_vr_keep_button, null)
                     .show();
             return;
         }
@@ -316,7 +309,7 @@ final class SetupHostedScreen {
             return;
         }
         checkingStart = true;
-        tell("Checking before anything is fetched…");
+        tell(a.getString(R.string.setup_hosted_checking_prestart_status));
         Context c = a.getApplicationContext();
         new Thread(() -> {
             HostedSetupStart.Outcome o = PhoneSetupHosted.prestart(c, system);
@@ -327,11 +320,11 @@ final class SetupHostedScreen {
                     return;
                 }
                 if (o.kind == HostedSetupStart.Kind.STOP) {
-                    new android.app.AlertDialog.Builder(a).setTitle("Set up cannot begin").setMessage(o.words)
-                            .setPositiveButton("OK", null).show();
+                    new android.app.AlertDialog.Builder(a).setTitle(R.string.setup_hosted_cannot_begin_title).setMessage(o.words)
+                            .setPositiveButton(R.string.common_ok, null).show();
                     return;
                 }
-                Battery.askOnce(a, "The setup takes about an hour", true, () -> {
+                Battery.askOnce(a, a.getString(R.string.setup_hosted_battery_why), true, () -> {
                     if (o.kind == HostedSetupStart.Kind.ASK) {
                         HostedAccountDialog.ask(a, PhoneSetupHosted.root(c, system), () -> SetupService.startHosted(a, system));
                     } else if (needsKey(c)) {
@@ -371,7 +364,7 @@ final class SetupHostedScreen {
         if (no != null) {
             // never dropped without a word (#1530)
             AppLog.note(c, "setup-hosted: iOS 7: the picked IPSW was not taken: " + no);
-            tell("The IPSW file was not taken: " + no + ".");
+            tell(c.getString(R.string.setup_hosted_ipsw_rejected_error, no) + ".");
             return;
         }
         said = "";
@@ -384,25 +377,24 @@ final class SetupHostedScreen {
             try {
                 dir.mkdirs();
                 if (dir.getUsableSpace() < want + (long) (HostedSetupWords.MARGIN_GB * 1e9)) {
-                    throw new IOException(String.format(Locale.ROOT, "a copy needs about %.1f GB free", want / 1e9));
+                    throw new IOException(c.getString(R.string.setup_hosted_ipsw_space_error, String.format(Locale.ROOT, "%.1f", want / 1e9)));
                 }
                 try (InputStream in = c.getContentResolver().openInputStream(uri)) {
                     if (in == null) {
-                        throw new IOException("the file cannot be opened");
+                        throw new IOException(c.getString(R.string.setup_hosted_file_open_error));
                     }
                     IpswCopy.IOS7.run(in, part);
                 }
                 if (part.length() != want) {
-                    throw new IOException("it is not Apple's IPSW of this version (" + plan.title() + "): " + part.length()
-                            + " bytes, not " + want);
+                    throw new IOException(c.getString(R.string.setup_hosted_ipsw_size_error, plan.title(), part.length(), want));
                 }
                 if (!part.renameTo(to)) {
-                    throw new IOException("cannot keep " + to.getName());
+                    throw new IOException(c.getString(R.string.setup_hosted_cannot_keep_error, to.getName()));
                 }
                 AppLog.note(c, "setup-hosted: iOS 7: the picked IPSW is in");
             } catch (IOException | RuntimeException e) {
                 part.delete();
-                say = "The IPSW file was not taken: " + e.getMessage();
+                say = c.getString(R.string.setup_hosted_ipsw_rejected_error, e.getMessage());
                 AppLog.note(c, "setup-hosted: iOS 7: the picked IPSW was not taken: " + e);
             } finally {
                 IpswCopy.IOS7.end(say);
@@ -412,7 +404,7 @@ final class SetupHostedScreen {
 
     private void onRemove() {
         said = "";
-        String no = removeRefusal(system);
+        String no = removeRefusal(a, system);
         if (no != null) {
             tell(no);
             return;
@@ -430,22 +422,32 @@ final class SetupHostedScreen {
                 : SetupService.state.running ? "Another system or install is running: let it finish first." : null;
     }
 
+    static String removeRefusal(Context c, HostedSystem system) {
+        if (HostedService.running()) {
+            return c.getString(HostedService.system() == system ? R.string.setup_hosted_remove_in_use_error
+                    : R.string.setup_hosted_remove_one_at_a_time_error, HostedService.system().name);
+        }
+        return SetupService.state.running ? c.getString(R.string.setup_hosted_remove_other_running_error) : null;
+    }
+
     /**
      * "Remove <system>'s files?": @bytes is what the set takes (0 or less: not known), @extra a paragraph after the text (or ""),
      * @go what Remove does when confirmed. The setup screen's link and the home cards ask the same.
      */
     static void askRemove(Activity a, HostedSystem system, long bytes, String extra, Runnable go) {
-        String size = bytes > 0 ? SetupState.size(bytes) : system.ios27() ? "about 17 GB" : system.ios7() ? "about 2 GB" : "about 20 GB";
+        String size = bytes > 0 ? SetupState.size(bytes)
+                : a.getString(system.ios27() ? R.string.setup_hosted_size_about_17_gb
+                        : system.ios7() ? R.string.setup_hosted_size_about_2_gb : R.string.setup_hosted_size_about_20_gb);
         // what the user is told about the iPhone's data: it stays, but the files it was started from go with the set, and a set made
         // with other files makes iOS 27 start the iPhone over (HostedStoreSeed)
         File data = HostedRun.data(HostedRun.root(a, system));
         boolean store = HostedData.store(data).isFile();
         new Ask(a)
-                .setTitle("Remove " + system.name + "'s files?")
+                .setTitle(a.getString(R.string.setup_hosted_remove_title, system.name))
                 .setMessage(HostedSetupWords.removeText(system, size, store, store ? HostedData.bytes(data, STORE_SIZER) : 0)
                         + (extra.isEmpty() ? "" : "\n\n" + extra))
-                .setPositiveButton("Remove", (d, w) -> go.run())
-                .setNegativeButton("Keep", null)
+                .setPositiveButton(R.string.ipa27_remove_button, (d, w) -> go.run())
+                .setNegativeButton(R.string.vision_vr_keep_button, null)
                 .show();
     }
 
@@ -484,28 +486,29 @@ final class SetupHostedScreen {
                 dir.mkdirs();
                 try (InputStream in = c.getContentResolver().openInputStream(uri)) {
                     if (in == null) {
-                        throw new IOException("the file cannot be opened");
+                        throw new IOException(c.getString(R.string.setup_hosted_file_open_error));
                     }
                     TarIo.copy(in, part);
                 }
                 if (hashes) {
                     // a chunk list of a 96 MB kernel is 3 KB; anything big is not one
                     if (part.length() > (1 << 20)) {
-                        throw new IOException(to.getName() + " is " + part.length() + " bytes: that is not the kernel's hash list (about 3 KB)");
+                        throw new IOException(c.getString(R.string.setup_hosted_hashes_size_error, to.getName(), part.length()));
                     }
                 } else {
                     String why = HostedKernelImport.problem(part, PhoneSetupHosted.plan(c, system).kernelBuild(), () -> false);
                     if (why != null) {
-                        throw new IOException(why.replace(part.getName(), "The file you chose"));
+                        throw new IOException(why.replace(part.getName(), c.getString(R.string.setup_hosted_chosen_file_label)));
                     }
                 }
                 if (!part.renameTo(to)) {
-                    throw new IOException("cannot keep " + to.getName());
+                    throw new IOException(c.getString(R.string.setup_hosted_cannot_keep_error, to.getName()));
                 }
                 // (no word of success here: the info line says that a file is chosen, for as long as it is)
             } catch (IOException | RuntimeException e) {
                 part.delete();
-                say = (hashes ? "The hash list" : "The kernel") + " was not taken: " + e.getMessage();
+                say = c.getString(hashes ? R.string.setup_hosted_hashes_rejected_error : R.string.setup_hosted_kernel_rejected_error,
+                        e.getMessage());
                 AppLog.note(c, "setup-hosted: choosing " + to.getName() + ": " + e);
             } finally {
                 copying = false;
@@ -604,18 +607,18 @@ final class SetupHostedScreen {
                 : started && !there ? SetupState.progress(SetupState.planHosted(a, system, true), -1) : null;
         String stateLine;
         if (removing) {
-            stateLine = "Removing…";
+            stateLine = a.getString(R.string.setup_hosted_removing_status);
         } else if (noPlan && !there && !running && !started) {
             // a build that does not carry the system's plan: it says so, plainly (a set copied in by hand still shows as there)
             stateLine = HostedSetupWords.noSetup(system);
         } else if (running && SetupService.hostedUpdate()) {
             // an update of the finished set (the home panel starts it): no step count, the set's steps are all done
-            stateLine = s.paused ? "Paused" : HostedUpdate.RUNNING;
+            stateLine = s.paused ? a.getString(R.string.setup_hosted_paused_status) : HostedUpdate.RUNNING;
         } else if (there && !setOk) {
             // every step is done: the set is whole unless a file has gone since, and the check says which (not yet: "Checking…")
-            stateLine = img == null ? "Checking…" : HostedSetupText.notWhole(img.problem);
+            stateLine = img == null ? a.getString(R.string.hosted_limit_checking_status) : HostedSetupText.notWhole(img.problem);
         } else if (!running && !there && img == null && !started) {
-            stateLine = "Checking…";
+            stateLine = a.getString(R.string.hosted_limit_checking_status);
         } else {
             long when = setOk ? new File(HostedRun.image(HostedRun.root(a, system)), HostedImage.MANIFEST).lastModified() : 0;
             stateLine = SetupState.line(there, running, s.paused, progress, setBytes > 0 && setOk ? SetupState.size(setBytes) : "",
@@ -627,9 +630,9 @@ final class SetupHostedScreen {
         // a line under it: what to know now
         long freeBytes = a.getFilesDir().getUsableSpace();
         long need = PhoneSetupHosted.needBytes(a, system);
-        String freeLine = need > 0 ? String.format(Locale.ROOT, "%s free on this phone; %s needs about %s free.",
-                SetupFormat.gb(freeBytes), system.ios27() ? "the next step" : "the setup", SetupFormat.gb(need))
-                : SetupFormat.gb(freeBytes) + " free on this phone.";
+        String freeLine = need > 0 ? a.getString(system.ios27() ? R.string.setup_hosted_free_next_step_body : R.string.setup_hosted_free_setup_body,
+                SetupFormat.gb(freeBytes), SetupFormat.gb(need))
+                : a.getString(R.string.setup_hosted_free_only_body, SetupFormat.gb(freeBytes));
         free.setText(freeLine);
         free.setTextColor(freeBytes < need ? ORANGE : Ui.FAINT);
         free.setVisibility(there ? View.GONE : View.VISIBLE);
@@ -639,18 +642,18 @@ final class SetupHostedScreen {
         File brought = new File(HostedKernelImport.importDir(PhoneSetupHosted.root(a, system)), HostedKernelImport.KERNEL);
         String info;
         if (there) {
-            info = setOk ? "Start it from the home screen." : "";
+            info = setOk ? a.getString(R.string.setup_hosted_start_from_home_body) : "";
         } else if (askKernel && copying) {
-            info = "Copying the file…";
+            info = a.getString(R.string.setup_hosted_copying_file_status);
         } else if (askKernel && brought.isFile()) {
-            info = "Your kernel file is chosen (" + SetupState.size(brought.length()) + "). Tap Resume to take it in.";
+            info = a.getString(R.string.setup_hosted_kernel_chosen_body, SetupState.size(brought.length()));
         } else if (askKernel && !running && mine && HostedSetupText.kernelAsk(s.error)) {
             // the setup stopped for want of the kernel: that is its own answer, the words say how to bring one
             info = s.error;
         } else if (askKernel) {
             info = HostedSetupText.kernelNext(HostedKernelImport.importDir(PhoneSetupHosted.root(a, system)), plan);
         } else if (other) {
-            info = HostedSetupWords.installName(s.target) + " is being set up: one install at a time.";
+            info = a.getString(R.string.setup_hosted_other_installing_body, HostedSetupWords.installName(s.target));
         } else if (running && s.held && s.holdNote != null) {
             info = s.holdNote;      // a hot or flat phone holds the decrypt: say so (HoldRule)
         } else if (running) {
@@ -694,7 +697,8 @@ final class SetupHostedScreen {
 
         // the buttons: only the download and the decrypt pause at once (the hash lists and the check would have to start over:
         // there the button asks for a pause after the step)
-        primary.setText(running ? PauseAfter.label(s.paused, SetupService.pausable(s.step), s.pauseAfter) : started ? "Resume" : "Set up");
+        primary.setText(running ? PauseAfter.label(s.paused, SetupService.pausable(s.step), s.pauseAfter)
+                : a.getString(started ? R.string.setup_hosted_resume_button : R.string.setup_title));
         primary.setVisibility(there || removing ? View.GONE : View.VISIBLE);
         primary.setEnabled(!other && !noPlan && !copyingIpsw);
         primary.setAlpha(other || noPlan || copyingIpsw ? 0.4f : 1f);
@@ -730,29 +734,34 @@ final class SetupHostedScreen {
             }
         }
         if (size > 0 && fetching) {
-            total.setText(String.format(Locale.ROOT, s.fromFile ? "%s of %s from your IPSW file" : "%s of %s from Apple",
+            total.setText(a.getString(s.fromFile ? R.string.setup_hosted_file_progress_status : R.string.setup_hosted_download_progress_status,
                     SetupFormat.gb(got), SetupFormat.gb(size)));
             totalBar.setProgress((int) (got * 1000 / size));
         } else {
             boolean downloaded = fetchDone || there;
-            total.setText(downloaded ? "Downloaded and checked" : planned > 0 ? SetupFormat.gb(planned) + " from Apple" : "From Apple");
+            total.setText(downloaded ? a.getString(R.string.setup_hosted_downloaded_status)
+                    : planned > 0 ? a.getString(R.string.setup_hosted_planned_download_status, SetupFormat.gb(planned))
+                    : a.getString(R.string.setup_hosted_from_apple_status));
             totalBar.setProgress(downloaded ? 1000 : 0);
         }
         if (fetching && !s.fromFile && s.mbps > 0) {
-            details.setText(String.format(Locale.ROOT, "%.1f MB/s · %s left · %d connections%s", s.mbps,
-                    SetupFormat.minutes((size - got) / 1e6 / s.mbps), s.connections, s.servers.isEmpty() ? "" : " · " + s.servers));
+            String rate = String.format(Locale.ROOT, "%.1f", s.mbps);
+            String left = SetupFormat.minutes((size - got) / 1e6 / s.mbps);
+            details.setText(s.servers.isEmpty()
+                    ? a.getString(R.string.setup_hosted_download_rate_status, rate, left, s.connections)
+                    : a.getString(R.string.setup_hosted_download_rate_servers_status, rate, left, s.connections, s.servers));
         } else if (running && s.waitingForNetwork) {
-            details.setText("No internet connection: it goes on by itself when the phone is online again");
+            details.setText(R.string.setup_hosted_no_internet_status);
         } else if (running && s.waitingForWifi) {
-            details.setText("Waiting for Wi-Fi (Download on Wi-Fi only is on)");
+            details.setText(R.string.setup_hosted_waiting_wifi_status);
         } else if (running && s.held) {
-            details.setText(s.holdNote != null ? s.holdNote : "Paused");
+            details.setText(s.holdNote != null ? s.holdNote : a.getString(R.string.setup_hosted_paused_status));
         } else if (running && s.paused) {
-            details.setText("Paused: what came stays, Resume goes on from there");
+            details.setText(R.string.setup_hosted_paused_detail_status);
         } else if (running && s.pauseAfter) {
             details.setText(PauseAfter.PENDING_TEXT);
         } else {
-            details.setText(fetching && !s.fromFile ? "Finding Apple's fastest servers…" : "");
+            details.setText(fetching && !s.fromFile ? a.getString(R.string.setup_hosted_finding_servers_status) : "");
         }
         for (String[] st : steps) {
             String key = system.id + ":" + st[0];
@@ -789,23 +798,25 @@ final class SetupHostedScreen {
         int color = GRAY;
         switch (st0) {
             case "ok":
-                state = "✓ " + SetupFormat.gb(size) + " checked";
+                state = a.getString(R.string.setup_hosted_member_checked_status, SetupFormat.gb(size));
                 color = GREEN;
                 break;
             case "verifying":
-                state = "Checking…";
+                state = a.getString(R.string.hosted_limit_checking_status);
                 color = Ui.TEXT;
                 break;
             case "failed":
-                state = "✕ " + (err == null ? "failed" : err);
+                state = err == null ? a.getString(R.string.setup_hosted_member_failed_status)
+                        : a.getString(R.string.setup_hosted_member_error_status, err);
                 color = RED;
                 break;
             case "fetching":
-                state = SetupFormat.gb(d) + " of " + SetupFormat.gb(size);
+                state = a.getString(R.string.setup_hosted_member_progress_status, SetupFormat.gb(d), SetupFormat.gb(size));
                 color = Ui.TEXT;
                 break;
             default:
-                state = d > 0 ? SetupFormat.gb(d) + " of " + SetupFormat.gb(size) : SetupFormat.gb(size);
+                state = d > 0 ? a.getString(R.string.setup_hosted_member_progress_status, SetupFormat.gb(d), SetupFormat.gb(size))
+                        : SetupFormat.gb(size);
                 break;
         }
         r[1].setText(state);
