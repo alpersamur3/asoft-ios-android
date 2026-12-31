@@ -316,10 +316,10 @@ public class MainActivity extends Activity {
             }, it.color);
         }
         if (updateNotice != null && !quietItems.isEmpty() && "update".equals(quietItems.get(0).key)) {
-            s.row("About the update", "", this::showUpdateSheet);
+            s.row(getString(R.string.home_about_update_row), "", this::showUpdateSheet);
         }
         if (unseenRecord != null) {
-            s.row("Mark the notices as seen", "", () -> {
+            s.row(getString(R.string.home_mark_notices_seen_row), "", () -> {
                 CrashReport.seenAll(this);
                 recordNotice.look();
             });
@@ -342,7 +342,7 @@ public class MainActivity extends Activity {
             // (SmallWindow.label is shared with each system's own panel: it stays as it is)
             s.row(getString(R.string.settings_setup_window_title), SmallWindow.label(SetupService.smallWindow(this)), this::toggleSetupWindow);
         }
-        s.row(getString(R.string.settings_updates_title), UpdateCheck.enabled(this) ? "On" : "Off", () -> {
+        s.row(getString(R.string.settings_updates_title), UpdateCheck.enabled(this) ? on : off, () -> {
             UpdateCheck.setEnabled(this, !UpdateCheck.enabled(this));
             showUpdate();
             UpdateCheck.check(this, this::showUpdate);
@@ -502,7 +502,7 @@ public class MainActivity extends Activity {
         new Ask(this)
                 .setTitle(OldQemuText.confirmTitle(f))
                 .setMessage(OldQemuText.confirmMessage(f, Brand.NAME))
-                .setPositiveButton("Delete for good", (d, w) -> new Thread(() -> {
+                .setPositiveButton(R.string.home_old_install_delete_button, (d, w) -> new Thread(() -> {
                     OldQemuInstall.Result r = OldQemuInstall.delete(getFilesDir(), f.system);
                     AppLog.note(this, "old install " + f.system + ": deleted " + r.freedBytes + " bytes, " + r.failures.size() + " failures");
                     runOnUiThread(() -> {
@@ -510,7 +510,7 @@ public class MainActivity extends Activity {
                         scanOldInstalls();
                     });
                 }, "old-install-delete").start())
-                .setNegativeButton("Not now", (d, w) -> {
+                .setNegativeButton(R.string.home_not_now_button, (d, w) -> {
                     oldInstallsHidden = true;
                     refreshQuiet();
                 })
@@ -531,13 +531,15 @@ public class MainActivity extends Activity {
         if (n == null) {
             return;
         }
-        Sheet.with(this).title(n.tag + " is out").text("This is " + UpdateCheck.version(this) + ".").text(n.text == null ? "" : n.text)
-                .button("Get it", false, this::getUpdate)
-                .link("Dismiss this update", () -> {
+        Sheet.with(this).title(getString(R.string.home_update_title, n.tag))
+                .text(getString(R.string.home_update_current_body, UpdateCheck.version(this)))
+                .text(n.text == null ? "" : n.text)
+                .button(getString(R.string.home_update_get_button), false, this::getUpdate)
+                .link(getString(R.string.home_update_dismiss_link), () -> {
                     UpdateCheck.dismiss(this, n.tag);
                     showUpdate();
                 })
-                .link("Not now", null).show();
+                .link(getString(R.string.home_not_now_button), null).show();
     }
 
     private void showUpdate() {
@@ -548,8 +550,9 @@ public class MainActivity extends Activity {
 
     private void showPowerWarning() {
         String cap = PowerCheck.capped();
-        powerText = PowerCheck.saverOn(this) ? "Slower \u00b7 power saving is on" + (cap != null ? " (CPU at " + cap + ")" : "") + ". Tap for the setting."
-                : cap != null ? "Slower \u00b7 the CPU is held at " + cap + " right now (heat, or a battery or performance setting). Tap for the battery settings."
+        powerText = PowerCheck.saverOn(this)
+                ? (cap != null ? getString(R.string.home_power_saver_cap_body, cap) : getString(R.string.home_power_saver_body))
+                : cap != null ? getString(R.string.home_power_cpu_cap_body, cap)
                 : null;
         refreshQuiet();
     }
@@ -562,7 +565,7 @@ public class MainActivity extends Activity {
         List<QuietLine.Item> items = new ArrayList<>();
         UpdateCheck.Notice n = updateNotice;
         if (n != null) {
-            items.add(new QuietLine.Item(QuietLine.updateRank(n.level), "update", "Update \u00b7 " + n.tag + " is out. Tap to get it.",
+            items.add(new QuietLine.Item(QuietLine.updateRank(n.level), "update", getString(R.string.home_update_quiet_body, n.tag),
                     n.level == UpdateCheck.CRITICAL ? RED : n.level == UpdateCheck.IMPORTANT ? ORANGE : Ui.LINK));
         }
         if (unseenRecord != null) {
@@ -614,8 +617,8 @@ public class MainActivity extends Activity {
 
     /** An Android emulator on a PC: the engine is arm64 only (HostArch). */
     private void notArmDialog() {
-        new Ask(this).setTitle("Not an ARM phone").setMessage(HostArch.MESSAGE)
-                .setPositiveButton("OK", null).show();
+        new Ask(this).setTitle(R.string.setup_not_arm_title).setMessage(HostArch.MESSAGE)
+                .setPositiveButton(R.string.common_ok, null).show();
     }
 
     // -- Saves... (the card menu): a system's saves, with Rename and Delete
@@ -908,8 +911,8 @@ public class MainActivity extends Activity {
     private void refresh() {
         showWorks();
         showPowerWarning();
-        footer.setText(String.format(java.util.Locale.ROOT, "%s %s  ·  %.1f GB free on this phone", Brand.NAME,
-                UpdateCheck.version(this), getFilesDir().getUsableSpace() / 1e9));
+        footer.setText(getString(R.string.home_footer_status, Brand.NAME, UpdateCheck.version(this),
+                String.format(java.util.Locale.ROOT, "%.1f", getFilesDir().getUsableSpace() / 1e9)));
         updateFront();
     }
 }
