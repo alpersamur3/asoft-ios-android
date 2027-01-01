@@ -39,8 +39,9 @@ final class StartConfirm {
         TextView line = Ui.text(a, box, StartMemory.line(h), 14, Ui.ORANGE);
         line.setLineSpacing(0, 1.1f);
         line.setPadding(0, Ui.dp(a, 10), 0, 0);
-        String word = h == StartMemory.Hint.TURN_ON ? "Turn on " + a.getString(R.string.settings_free_memory_title)
-                : "Pair with " + a.getString(R.string.settings_wadb_title);
+        String word = h == StartMemory.Hint.TURN_ON
+                ? a.getString(R.string.start_confirm_turn_on_link, a.getString(R.string.settings_free_memory_title))
+                : a.getString(R.string.start_confirm_pair_with_link, a.getString(R.string.settings_wadb_title));
         TextView action = Ui.quietLink(a, word, null);
         action.setTextColor(Ui.TEXT);
         action.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
@@ -70,8 +71,8 @@ final class StartConfirm {
         if (mem != null) {
             q.setView(mem);
         }
-        q.setPositiveButton("Start", (d, w) -> go.run())
-                .setNegativeButton("Cancel", (d, w) -> LowMemory.clearAsked())
+        q.setPositiveButton(a.getString(R.string.memory_before_start_button), (d, w) -> go.run())
+                .setNegativeButton(a.getString(R.string.common_cancel), (d, w) -> LowMemory.clearAsked())
                 .setOnCancelListener(d -> LowMemory.clearAsked())
                 .show();
     }
