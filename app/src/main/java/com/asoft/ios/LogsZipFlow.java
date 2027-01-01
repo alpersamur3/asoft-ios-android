@@ -151,7 +151,8 @@ final class LogsZipFlow {
         String text = appLogPart(c, filter, (int) LogsZip.APP_LOG_MAX);
         if (!text.isEmpty()) {
             byte[] b = utf8(CrashText.scrub(text, pre) + "\n");
-            String name = filter == null ? "The app's log" : "The app's log around " + p.filterName + "'s runs and setups";
+            String name = filter == null ? c.getString(R.string.logs_zip_app_log_label)
+                    : c.getString(R.string.logs_zip_app_log_system_label, p.filterName);
             p.srcs.add(new Src(new LogsZip.Item(filter == null ? "app-log.txt" : "app-log-" + filter + ".txt", name, b.length,
                     LogsZip.APP_LOG_MAX, null), b, null, null));
         }
@@ -173,7 +174,7 @@ final class LogsZipFlow {
                 }
                 byte[] b = utf8(CrashText.scrub(String.join("\n", l.lastLines), pre) + "\n");
                 p.srcs.add(new Src(new LogsZip.Item("rooted/" + LogsZip.safe(l.id) + ".txt",
-                        "Rooted mode: " + l.heading(rp.lastSessionSystem()) + " (its last lines)", b.length, LogsZip.LOG_MAX, lastSys),
+                        c.getString(R.string.logs_zip_rooted_log_label, l.heading(rp.lastSessionSystem())), b.length, LogsZip.LOG_MAX, lastSys),
                         b, null, null));
             }
         }
@@ -187,7 +188,7 @@ final class LogsZipFlow {
                 p.portFile = "not included (this phone has no port file)";
             } else {
                 byte[] b = utf8(CrashText.scrub(port.conf.text(), pre));
-                p.srcs.add(new Src(new LogsZip.Item("rooted/port.conf", "Rooted mode: this phone's port file", b.length,
+                p.srcs.add(new Src(new LogsZip.Item("rooted/port.conf", c.getString(R.string.logs_zip_rooted_port_label), b.length,
                         LogsZip.LOG_MAX, null), b, null, null));
                 p.portFile = "included (rooted/port.conf)";
             }
@@ -200,7 +201,7 @@ final class LogsZipFlow {
     private static void sheet(Activity a, Plan p) {
         LinearLayout list = new LinearLayout(a);
         list.setOrientation(LinearLayout.VERTICAL);
-        list.addView(fixedRow(a, "report.txt", "the phone, the app, your words"));
+        list.addView(fixedRow(a, "report.txt", a.getString(R.string.logs_zip_report_desc)));
         for (Src s : p.srcs) {
             list.addView(itemRow(a, s));
         }
@@ -246,7 +247,9 @@ final class LogsZipFlow {
         name.setTextColor(Ui.TEXT);
         col.addView(name);
         TextView sub = new TextView(a);
-        sub.setText(s.item.entry + "  ·  " + LogsZip.size(s.item.size) + (s.item.size > s.item.max ? " (its last " + LogsZip.size(s.item.max) + " go in)" : ""));
+        sub.setText(s.item.size > s.item.max
+                ? a.getString(R.string.logs_zip_item_cut_sub, s.item.entry, LogsZip.size(s.item.size), LogsZip.size(s.item.max))
+                : s.item.entry + "  ·  " + LogsZip.size(s.item.size));
         sub.setTextSize(12.5f);
         sub.setTextColor(Ui.DIM);
         col.addView(sub);

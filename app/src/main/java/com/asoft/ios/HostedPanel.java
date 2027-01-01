@@ -1022,7 +1022,7 @@ final class HostedPanel implements HomeSystem {
             rows.add(Row.of(activity.getString(R.string.hosted_panel_show_logs_row), "", () -> HostedGuestPanel.showLogs(activity, HostedSystem.IOS27)));
             // iOS 27's own log, read from the iPhone's data (IosLogShare): for a GitHub issue
             if (dataThere && !setupRuns() && IosLogShare.reader(activity).isFile()) {
-                rows.add(Row.of(IosLogShare.TITLE + "\u2026", "", () -> IosLogShare.ask(activity)));
+                rows.add(Row.of(activity.getString(R.string.ios_log_share_menu_row), "", () -> IosLogShare.ask(activity)));
             }
             // (nothing to erase, or a setup making the files: no erase)
             if (dataThere && !setupRuns()) {

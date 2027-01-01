@@ -22,9 +22,6 @@ import java.util.Locale;
 final class IosLogShare {
     private IosLogShare() {}
 
-    /** The menu's and the log list's title. */
-    static final String TITLE = "Share iOS 27's own log";
-
     /** The reader's file in the native library folder. */
     static File reader(Context c) {
         return new File(c.getApplicationInfo().nativeLibraryDir, HostedIosLog.READER);
@@ -55,13 +52,10 @@ final class IosLogShare {
                     return;
                 }
                 new AlertDialog.Builder(a)
-                        .setTitle(TITLE)
-                        .setMessage("This reads the log iOS 27 kept during its last start from the iPhone's data and makes one .zip you can "
-                                + "attach to a GitHub issue. iOS 27 must be off, and it stays off while this runs. The data is only read, "
-                                + "never changed.\n\nThe log can hold the names of apps, Wi-Fi networks and accounts of this iPhone: "
-                                + "look at it before you post it in public.")
-                        .setPositiveButton("Read it", (d, w) -> read(a))
-                        .setNegativeButton("Cancel", null)
+                        .setTitle(R.string.ios_log_share_title)
+                        .setMessage(R.string.ios_log_share_confirm_message)
+                        .setPositiveButton(R.string.port_request_read_it_link, (d, w) -> read(a))
+                        .setNegativeButton(R.string.common_cancel, null)
                         .show();
             });
         }, "ioslog-ask").start();
@@ -72,10 +66,10 @@ final class IosLogShare {
         final boolean[] cancelled = {false};
         final Process[] running = {null};
         AlertDialog wait = new AlertDialog.Builder(a)
-                .setTitle(TITLE)
-                .setMessage("Reading iOS 27's log from the iPhone's data… This can take a minute or two.")
+                .setTitle(R.string.ios_log_share_title)
+                .setMessage(R.string.ios_log_share_reading_message)
                 .setCancelable(false)
-                .setNegativeButton("Cancel", (d, w) -> {
+                .setNegativeButton(R.string.common_cancel, (d, w) -> {
                     synchronized (cancelled) {
                         cancelled[0] = true;
                         if (running[0] != null) {
@@ -127,7 +121,8 @@ final class IosLogShare {
                     AppLog.note(app, "ioslog: " + r.line());
                 } catch (IOException e) {
                     zip.delete();
-                    error = "cancelled".equals(e.getMessage()) ? "" : "The log could not be read: " + e.getMessage();
+                    error = "cancelled".equals(e.getMessage()) ? ""
+                            : app.getString(R.string.ios_log_share_read_failed_error, e.getMessage());
                     AppLog.note(app, "ioslog: " + e.getMessage());
                 }
             }
@@ -140,7 +135,8 @@ final class IosLogShare {
                 }
                 if (done == null) {
                     if (text != null && !text.isEmpty()) {
-                        new AlertDialog.Builder(a).setTitle(TITLE).setMessage(text).setPositiveButton("OK", null).show();
+                        new AlertDialog.Builder(a).setTitle(R.string.ios_log_share_title).setMessage(text)
+                                .setPositiveButton(R.string.common_ok, null).show();
                     }
                     return;
                 }
@@ -152,11 +148,11 @@ final class IosLogShare {
     private static void share(Activity a, HostedIosLog.Result r) {
         Uri u = ShareProvider.uri(a, r.zip);
         Intent send = new Intent(Intent.ACTION_SEND).setType("application/zip")
-                .putExtra(Intent.EXTRA_SUBJECT, Brand.NAME + ": iOS 27's log")
+                .putExtra(Intent.EXTRA_SUBJECT, a.getString(R.string.ios_log_share_subject, Brand.NAME))
                 .putExtra(Intent.EXTRA_TEXT, r.line())
                 .putExtra(Intent.EXTRA_STREAM, u)
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         send.setClipData(ClipData.newRawUri(r.zip.getName(), u));
-        a.startActivity(Intent.createChooser(send, "Share iOS 27's log"));
+        a.startActivity(Intent.createChooser(send, a.getString(R.string.ios_log_share_chooser)));
     }
 }
