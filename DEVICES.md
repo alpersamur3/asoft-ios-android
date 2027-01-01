@@ -49,6 +49,7 @@ Read Back to Android before you try. No means the owner had to restart the phone
 | Samsung SM-F966U1 (q7q) | SM8750 | 17 | yes | mixed | mixed | yes | · | · | · | yes | · | yes | 2 reports. On the Fold7 iOS showed on the inner screen while touch worked only on the outer one. |
 | Samsung SM-F976U (q8q) | SM8850 | 17 | yes | mixed | yes | yes | · | · | · | yes | · | yes | 2 reports. The reporter says touch works on the inner screen only when the mode is started with the phone unfolded; overheating warnings. |
 | Samsung SM-M558B (m55xq) | SM7450 | 16 | yes | yes | partly | yes | yes | · | · | · | · | yes |  |
+| Samsung SM-S9010 (r0q) | SM8450 | 14 | yes | yes | partly | · | · | · | · | · | · | yes | 2 reports. Slow: with 0.2.3 iOS had 2 GB of memory there. |
 | Samsung SM-S901E (r0q) | SM8450 | 16 | yes | partly | no | yes | no | partly | · | partly | · | yes | 3 reports |
 | Samsung SM-S908U1 (b0q) | SM8450 | 16 | yes | yes | yes | · | · | · | · | · | · | yes | The reporter calls it very slow. |
 | Samsung SM-S911B (dm1q) | SM8550 | 15 | yes | yes | partly | · | · | · | · | · | · | yes | The reporter saw about 1 fps. |
@@ -75,7 +76,6 @@ Read Back to Android before you try. No means the owner had to restart the phone
 | OnePlus CPH2655 (OP5D55L1) | SM8750 | 16 | yes | yes | yes | yes | yes | no | yes | yes | · | no |  |
 | Sony XQ-DQ54 | SM8550 | 17 | yes | yes | yes | · | · | · | · | partly | · | no | The reporter calls it very slow. |
 | Xiaomi 25091RP04G (piano) | SM8750P | 17 | yes | no | yes | · | · | · | · | · | · | no |  |
-| Samsung SM-S9010 (r0q) | SM8450 | 14 | yes | yes | partly | · | · | · | · | · | · | yes | slow: with 0.2.3 iOS had 2 GB of memory there |
 | Xiaomi 25053PC47G (onyx) | SM8735 | 16 | no | · | · | · | · | · | · | · | · | · |  |
 
 </details>

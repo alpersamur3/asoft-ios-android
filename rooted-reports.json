@@ -65,8 +65,9 @@
       "device": "r0q",
       "soc": "SM8450",
       "android": ["14"],
-      "reports": 1,
-      "status": {"boot": "no", "touch": "untested", "gpu3d": "untested", "audio": "untested", "wifi": "untested", "calls": "untested", "sms": "untested", "data": "untested", "camera": "untested", "return": "untested"}
+      "reports": 2,
+      "status": {"boot": "ok", "touch": "ok", "gpu3d": "partial", "audio": "untested", "wifi": "untested", "calls": "untested", "sms": "untested", "data": "untested", "camera": "untested", "return": "ok"},
+      "note": "slow: with 0.2.3 iOS had 2 GB of memory there"
     },
     {
       "maker": "Samsung",
