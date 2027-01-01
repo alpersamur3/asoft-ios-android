@@ -927,6 +927,9 @@ SCRIPT=$STAGE/bin/asoft_session.sh
 # would be bytes). RAM_HOST_FLOOR is iOS 27's, RAM_HOST_FLOOR_MAC macOS's (ram_floor picks by SET; RootedMemory.java
 # holds the same two numbers for the start's question)
 RAM_HOST_FLOOR=4960M
+# an "8 GB" phone (MemTotal from 6912 MiB): iOS 27 gets RAM_LEAST_IOS27 MiB and Android keeps the rest (ram_floor says why)
+RAM_LEAST_IOS27=3072
+RAM_LEAST_FROM=6912
 RAM_HOST_FLOOR_MAC=6500M
 NL='
 '
@@ -2578,10 +2581,24 @@ ipa_prepare() {
 # 2 minutes after the desktop, twice (unevictable 6.2 GB, 2026-12-14). With 6500M it got 4608 MiB: MemAvailable stayed
 # 2.3-3.0 GB, the page tables about 270 MB, and macOS ran until it was shut down (2026-12-14). iOS 27's page tables
 # stay about 200 MB at 6 GiB.
+#
+# iOS 27 on an "8 GB" phone: 4960M left it 2048-2560 MiB, less than the 3072 it gets there without root. A Galaxy S22 ran it with
+# 2048 (#1222, 2027-01-01): 13-68 MiB free from the first minute on, up to 921 MiB held by its compressor, touches answered late.
+# So from RAM_LEAST_FROM MiB of MemTotal up to where 4960M gives as much, the floor is what leaves the guest RAM_LEAST_IOS27 MiB:
+# Android keeps 3840 MiB or more, with its framework stopped. A smaller phone keeps 4960M. Not run on an "8 GB" phone yet.
 ram_floor() {
   case ${SET:-} in
     hostedmac) RF_DEF=$RAM_HOST_FLOOR_MAC ;;
-    *) RF_DEF=$RAM_HOST_FLOOR ;;
+    *)
+      RF_DEF=$RAM_HOST_FLOOR
+      rf_kb=$(awk '$1 == "MemTotal:" { print $2; exit }' "$TR/proc/meminfo" 2> /dev/null)
+      if is_uint "$rf_kb"; then
+        rf_t=$(awk -v k="$rf_kb" 'BEGIN { printf "%d", k / 1024 }')
+        if ! num_lt "$rf_t" "$RAM_LEAST_FROM" && num_lt "$((rf_t - ${RAM_HOST_FLOOR%M}))" "$RAM_LEAST_IOS27"; then
+          RF_DEF=$((rf_t - RAM_LEAST_IOS27))M
+        fi
+      fi
+      ;;
   esac
   IN_FLOOR=$RF_DEF
   RF_NOTE=
@@ -2850,7 +2867,7 @@ mode_inner() {
   # guest held 7393 of its 7424 MiB, about 1.7 GB of it in zram, and Android had 626-690 MiB available. 4960 MiB gives
   # the guest 6 GiB there (11112 - 4960 = 6152, down to 256 MiB steps): with App Store use Android had 970-1090 MiB
   # available, swap was about 0.6 GB instead of 2.6, and nothing was killed (2026-12-08). An "8 GB" phone (MemTotal
-  # about 7300-7700 MiB) would give the guest 2.25-2.5 GiB; under 5984 MiB (a "6 GB" phone) the guest would be less
+  # about 7000-7700 MiB) gives the guest 3 GiB instead (ram_floor); under 5984 MiB (a "6 GB" phone) the guest would be less
   # than 1 GiB and the engine does not start (the preflight refuses that first: pf_memory). macOS has its own floor,
   # 6500M (ram_floor says why): 4608 MiB on the S25 Ultra, 768-1024 MiB on an "8 GB" phone.
   guest_name

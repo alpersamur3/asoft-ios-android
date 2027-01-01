@@ -30,8 +30,25 @@ public class RootedMemoryTest {
         String s = new String(Files.readAllBytes(new File("src/main/assets/rooted/asoft_session.sh").toPath()), StandardCharsets.UTF_8);
         assertEquals(floorIn(s, "RAM_HOST_FLOOR"), RootedMemory.FLOOR_IOS27_MIB);
         assertEquals(floorIn(s, "RAM_HOST_FLOOR_MAC"), RootedMemory.FLOOR_MAC_MIB);
-        assertEquals(4960, RootedMemory.floorMiB(HostedSystem.IOS27));
-        assertEquals(6500, RootedMemory.floorMiB(HostedSystem.MACOS));
+        assertEquals(4960, RootedMemory.floorMiB(mib(11113), HostedSystem.IOS27));
+        assertEquals(6500, RootedMemory.floorMiB(mib(11113), HostedSystem.MACOS));
+        assertTrue(s.contains("\nRAM_LEAST_IOS27=" + RootedMemory.LEAST_IOS27_MIB + "\n"));
+        assertTrue(s.contains("\nRAM_LEAST_FROM=" + RootedMemory.LEAST_FROM_MIB + "\n"));
+    }
+
+    /** #1222: a Galaxy S22 with 8 GB ran iOS 27 with 2 GB in the rooted mode and 3 GB without root. */
+    @Test
+    public void anEightGigabytePhoneGivesIosThreeGigabytes() {
+        for (int total = 6912; total < 8288; total++) {
+            assertEquals(total + " MiB", 3072, RootedMemory.guestMiB(mib(total), HostedSystem.IOS27));
+            assertTrue(total + " MiB", RootedMemory.floorMiB(mib(total), HostedSystem.IOS27) >= 3840);
+        }
+        // (with the kB a real MemTotal has)
+        assertEquals(3072, RootedMemory.guestMiB(mib(7263) + 700_000, HostedSystem.IOS27));
+        assertEquals(3328, RootedMemory.guestMiB(mib(8288), HostedSystem.IOS27));
+        // smaller phones and macOS as before
+        assertEquals(1792, RootedMemory.guestMiB(mib(6911), HostedSystem.IOS27));
+        assertEquals(6500, RootedMemory.floorMiB(mib(7500), HostedSystem.MACOS));
     }
 
     /** The same phones as T-172; the S25 Ultra's numbers are what the engine logged on 2026-12-08 and 2026-12-14. */
@@ -40,7 +57,7 @@ public class RootedMemoryTest {
         assertEquals(6144, RootedMemory.guestMiB(mib(11113), HostedSystem.IOS27));
         assertEquals(4608, RootedMemory.guestMiB(mib(11113), HostedSystem.MACOS));
         assertEquals(8448, RootedMemory.guestMiB(mib(15000), HostedSystem.MACOS));
-        assertEquals(2304, RootedMemory.guestMiB(mib(7500), HostedSystem.IOS27));
+        assertEquals(3072, RootedMemory.guestMiB(mib(7500), HostedSystem.IOS27));
         assertEquals(0, RootedMemory.guestMiB(mib(7500), HostedSystem.MACOS));
         assertEquals(1024, RootedMemory.guestMiB(mib(7524), HostedSystem.MACOS));
         assertEquals(0, RootedMemory.guestMiB(mib(5800), HostedSystem.IOS27));
@@ -64,7 +81,7 @@ public class RootedMemoryTest {
         assertTrue(RootedMemory.startable(mib(7524), HostedSystem.MACOS));
         assertEquals("macOS gets 1 GB of memory on this phone (Android keeps 6.3 GB while it runs). It has only been run with "
                 + "4 GB or more: it may not reach its desktop.", RootedMemory.note(mib(7524), HostedSystem.MACOS));
-        // iOS 27 there: no line (its 2.25 GB is the script's own estimate, not a macOS-like limit)
+        // iOS 27 there: no line (it gets 3 GB, as without root)
         assertTrue(RootedMemory.startable(mib(7500), HostedSystem.IOS27));
         assertNull(RootedMemory.note(mib(7500), HostedSystem.IOS27));
         // a "6 GB" phone: iOS 27 refused too

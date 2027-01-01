@@ -18,6 +18,12 @@ test_T182() {
   assert_rc 0
   assert_eq '--set ram-host-floor=4960M' "$(_rf_floor)"
   assert_contains "$OUT" "memory: the engine takes --set ram-host-floor=4960M (Android keeps at least that much; iOS gets the rest, at most 90%)"
+  # an "8 GB" phone: what leaves iOS 3 GiB
+  inner_phone
+  _mem 7263
+  run_inner
+  assert_rc 0
+  assert_eq '--set ram-host-floor=4191M' "$(_rf_floor)"
   # macOS: its own floor (the engine takes the command line's over its set's xnuhost.conf)
   inner_phone
   _g_mac
@@ -76,12 +82,21 @@ test_T183() {
   _mem 15000
   run_session --preflight bin/xnuhost 1 full
   assert_out_line "@@RESULT preflight memory 8448 6500 15000"
-  # an "8 GB" phone: iOS 27 2304 MiB; macOS 1024 MiB at 7524, under 1 GiB below that: refused, one line
+  # an "8 GB" phone: iOS 27 3072 MiB, as without root (#1222); macOS 1024 MiB at 7524, under 1 GiB below that: refused, one line
   _g_fresh
   _mem 7500
   run_session --preflight bin/xnuhost 1 full
   assert_rc 0
-  assert_out_line "@@RESULT preflight memory 2304 4960 7500"
+  assert_out_line "@@RESULT preflight memory 3072 4428 7500"
+  # its ends: the first phone that gets it, the last one below, and where 4960M gives as much by itself
+  for _v in "6911 1792 4960" "6912 3072 3840" "8031 3072 4959" "8032 3072 4960" "8288 3328 4960"; do
+    set -- $_v
+    _mem "$1"
+    run_session --preflight bin/xnuhost 1 full
+    assert_rc 0
+    assert_out_line "@@RESULT preflight memory $2 $3 $1"
+  done
+  _mem 7500
   _g_mac
   run_session --preflight bin/xnuhost 1 full
   assert_rc 2
