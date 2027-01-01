@@ -46,15 +46,14 @@ final class RootedReportDialog {
         col.setPadding(dp(20), dp(8), dp(20), dp(8));
         scroll.addView(col);
         TextView intro = new TextView(a);
-        intro.setText("Say how each part went on this phone. Parts you did not try stay \"Did not test\". The next step shows the report; "
-                + "it opens as an issue on GitHub that you read and submit yourself. The app sends nothing.");
+        intro.setText(R.string.rooted_report_intro_body);
         intro.setTextSize(13.5f);
         col.addView(intro);
         for (String row : PortFile.STATUS_ROWS) {
             col.addView(rowView(row));
         }
         EditText line = new EditText(a);
-        line.setHint("Anything else? One short line");
+        line.setHint(R.string.rooted_report_note_hint);
         line.setSingleLine(true);
         line.setFilters(new InputFilter[] {new InputFilter.LengthFilter(PortStatusReport.MAX_NOTE)});
         line.setText(note);
@@ -62,9 +61,9 @@ final class RootedReportDialog {
         lp.topMargin = dp(16);
         col.addView(line, lp);
         new Ask(a)
-                .setTitle("How did it go?")
+                .setTitle(a.getString(R.string.rooted_report_title))
                 .setView(scroll)
-                .setPositiveButton("Next", (d, w) -> {
+                .setPositiveButton(a.getString(R.string.rooted_report_next_button), (d, w) -> {
                     note = line.getText().toString();
                     PortFile port = RootedDevice.portOf(RootedDevice.here());
                     if (port != null && port.auto) {
@@ -75,7 +74,7 @@ final class RootedReportDialog {
                         preview();
                     }
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(a.getString(R.string.common_cancel), null)
                 .show();
     }
 
@@ -128,13 +127,12 @@ final class RootedReportDialog {
         String title = PortStatusReport.title(in.model);
         String body = PortStatusReport.fit(CrashReport.REPO, in, CrashReport.MAX_URL);
         String url = CrashText.issueUrl(CrashReport.REPO, title, body);
-        String left = PortStatusReport.noteLeftOut(note)
-                ? "Your line was left out: it looked like it holds a serial number, an address or a phone number.\n\n" : "";
+        boolean leftOut = PortStatusReport.noteLeftOut(note);
         new Ask(a)
-                .setTitle("This is the report")
-                .setMessage("It opens as a new issue on GitHub, where you read it and submit it, or not; the app sends nothing.\n\n"
-                        + left + title + "\n\n" + body)
-                .setPositiveButton("Open on GitHub", (d, w) -> {
+                .setTitle(a.getString(R.string.rooted_report_preview_title))
+                .setMessage(a.getString(leftOut ? R.string.rooted_report_preview_left_out_message : R.string.rooted_report_preview_message,
+                        title, body))
+                .setPositiveButton(a.getString(R.string.works_report_open_github_button), (d, w) -> {
                     new RootedPrefs(a).setReported(System.currentTimeMillis() / 1000);
                     AppLog.note(a, "rooted report: opened on GitHub (" + PortStatusReport.machineLine(answers) + ")");
                     CrashReport.open(a, url);
@@ -142,7 +140,7 @@ final class RootedReportDialog {
                         then.run();
                     }
                 })
-                .setNegativeButton("Back", (d, w) -> form())
+                .setNegativeButton(a.getString(R.string.hosted_limit_back_button), (d, w) -> form())
                 .show();
     }
 }

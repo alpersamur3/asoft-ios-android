@@ -262,7 +262,7 @@ public class RootedActivity extends Activity {
             return null;
         }
         final List<String> texts = new ArrayList<>(more);
-        return quiet("Details", Ui.FAINT, () -> {
+        return quiet(getString(R.string.setup_details_link), Ui.FAINT, () -> {
             Sheet sh = Sheet.with(this).title(sheetTitle);
             for (String t : texts) {
                 sh.text(t);
@@ -302,7 +302,7 @@ public class RootedActivity extends Activity {
         LinearLayout top = new LinearLayout(this);
         top.setOrientation(LinearLayout.HORIZONTAL);
         top.setGravity(Gravity.CENTER_VERTICAL);
-        TextView home = Ui.quietLink(this, "‹ Home", v -> finish());
+        TextView home = Ui.quietLink(this, getString(R.string.common_home_back), v -> finish());
         home.setPadding(0, dp(8), dp(12), dp(8));
         top.addView(home);
         final boolean reportEntry = PortStatusReport.menuEntry(prefs.lastStartAt());
@@ -316,7 +316,7 @@ public class RootedActivity extends Activity {
             corner.setTextSize(22);
             corner.setTextColor(Ui.DIM);
             corner.setGravity(Gravity.CENTER);
-            corner.setContentDescription("More");
+            corner.setContentDescription(getString(R.string.rooted_more_label));
             corner.setBackground(new RippleDrawable(ColorStateList.valueOf(0x30ffffff), null, Ui.round(this, Color.WHITE, 20)));
             corner.setOnClickListener(v -> {
                 PopupMenu m = new PopupMenu(this, corner, Gravity.END);
@@ -482,13 +482,13 @@ public class RootedActivity extends Activity {
         if (bar != null && s.total > 0) {
             bar.setMax(1000);
             bar.setProgress((int) (s.done * 1000 / s.total));
-            barText.setText(bytes(s.done) + " of " + bytes(s.total));
+            barText.setText(getString(R.string.setup_hosted_member_progress_status, bytes(s.done), bytes(s.total)));
         }
     }
 
     /** The wait: what is going on in one line and a thin bar under it (it fills when the byte counts are known). */
     private void busyLine(RootedJob.State s, int topDp) {
-        TextView t = body(s.message == null ? "Working…" : s.message, Ui.TEXT, topDp);
+        TextView t = body(s.message == null ? getString(R.string.rooted_working_status) : s.message, Ui.TEXT, topDp);
         t.setTextSize(15);
         bar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         ColorStateList ring = ColorStateList.valueOf(Ui.RING_B);
@@ -518,28 +518,27 @@ public class RootedActivity extends Activity {
                 render(RootedJob.state());
             });
         }
-        title(offer ? MadePort.OFFER_TITLE + "." : "Not supported on this phone yet.", 26);
+        title(offer ? getString(R.string.rooted_offer_title, MadePort.OFFER_TITLE)
+                : getString(R.string.rooted_unsupported_title), 26);
         body(shorten(why, 130), Ui.DIM, 10);
         if (offer) {
             body(shorten(MadePort.NOTE, 130), Ui.DIM, 6);
-            more.add("Experimental. \"" + MadePort.TRY_BUTTON + "\" asks for root and reads whether this phone can run the rooted mode at all "
-                    + "(the processor, the kernel and the GPU). It reads only and changes nothing.");
+            more.add(getString(R.string.rooted_offer_details_body, MadePort.TRY_BUTTON));
         } else {
-            more.add("The rooted mode needs the runtime's profile of the phone: the clocks, the panel, the touch and the heat limits are "
-                    + "different on every model. Nothing was changed on this phone.");
+            more.add(getString(R.string.rooted_unsupported_details_body));
         }
         if (portCheckNote != null) {
             body(shorten(portCheckNote, 130), Ui.TEXT, 14);
         }
         // a port may have come to GitHub since this app was built: one plain read of ports/bundle.json, no data about the phone
         View request = quiet(StartChoice.REQUEST_PORT, Ui.DIM, () -> PortRequestFlow.forNewPort(this));
-        View check = quiet(portChecking ? "Reading GitHub…" : PortBundle.CHECK_BUTTON, Ui.DIM, this::checkForPort);
+        View check = quiet(portChecking ? getString(R.string.rooted_reading_github_status) : PortBundle.CHECK_BUTTON, Ui.DIM, this::checkForPort);
         if (offer) {
             primary(MadePort.TRY_BUTTON, () -> MadeUpFlow.offer(this, () -> {
                 shownKey = "";
                 render(RootedJob.state());
             }, null, text -> new Ask(this).setTitle(MadePort.OFFER_TITLE).setMessage(text)
-                    .setPositiveButton("OK", (d, w) -> {
+                    .setPositiveButton(getString(R.string.common_ok), (d, w) -> {
                         shownKey = "";
                         render(RootedJob.state());
                     }).show()));
@@ -626,40 +625,34 @@ public class RootedActivity extends Activity {
     }
 
     /** {title, the line the page shows, the full text (Details)}, in @s's words ("iOS" or "macOS" where the guest is meant). */
-    static String[][] warnings(HostedSystem s) {
+    private String[][] warnings(HostedSystem s) {
         String g = s.shortName;
         return new String[][] {
-            {"Experimental", "It can crash, freeze, or end in a restart of the phone.",
-                "It can crash, freeze, or end in a restart of the phone."},
-            {"Needs root", "Root is asked for when you continue, never before.",
-                "Root is asked for when you continue, never before. Your root manager shows its own question."},
-            {"Android stops while " + g + " runs", "No calls, SMS, alarms or notifications from Android, emergency calls included.",
-                "No calls, SMS, alarms or notifications from Android, emergency calls included. "
-                    + "Android's apps are closed without saving."},
-            {"The way back", "Press both volume keys together for 3 seconds.",
-                "Press both volume keys together for 3 seconds. It works whatever " + g + " does. "
-                    + "If Android cannot be brought back in place, the phone restarts."},
-            {"A minute or more before " + g, "The display shows ASoftware's boot screen until " + g + " draws its first picture.",
-                "From the switch until " + g + " draws its first picture the display shows ASoftware's boot "
-                    + "screen and how far the boot has got (it is dark if that cannot be drawn). Longer the first time: " + g
-                    + " makes its data then."},
-            {"Heat", "The phone gets hot and slows itself down while " + g + " runs.",
-                "The phone gets hot and slows itself down while " + g + " runs"
-                    + (s.ios27() ? ", and iOS may show its own cool-down screen. " : ". ")
-                    + "The start is refused on a battery under 30% off the charger, or a warm one."},
-            {"Tested phones", "Most tested on the Galaxy S25 Ultra.",
-                "Most tested on the Galaxy S25 Ultra. What owners of other phones reported is in the list of tested phones."},
+            {getString(R.string.rooted_warn_experimental_title), getString(R.string.rooted_warn_experimental_body),
+                getString(R.string.rooted_warn_experimental_body)},
+            {getString(R.string.rooted_warn_root_title), getString(R.string.rooted_warn_root_short),
+                getString(R.string.rooted_warn_root_full)},
+            {getString(R.string.rooted_warn_android_stops_title, g), getString(R.string.rooted_warn_android_stops_short),
+                getString(R.string.rooted_warn_android_stops_full)},
+            {getString(R.string.rooted_warn_way_back_title), getString(R.string.rooted_warn_way_back_short),
+                getString(R.string.rooted_warn_way_back_full, g)},
+            {getString(R.string.rooted_warn_boot_wait_title, g), getString(R.string.rooted_warn_boot_wait_short, g),
+                getString(R.string.rooted_warn_boot_wait_full, g)},
+            {getString(R.string.rooted_warn_heat_title), getString(R.string.rooted_warn_heat_short, g),
+                getString(s.ios27() ? R.string.rooted_warn_heat_ios_full : R.string.rooted_warn_heat_other_full, g)},
+            {getString(R.string.rooted_warn_tested_title), getString(R.string.rooted_warn_tested_short),
+                getString(R.string.rooted_warn_tested_full)},
         };
     }
 
     private void warningsPage() {
-        title("Read this first", 26);
-        body(sys.name + " here is not an app of Android's: it takes the phone over.", Ui.DIM, 10);
+        title(getString(R.string.rooted_warnings_title), 26);
+        body(getString(R.string.rooted_warnings_intro_body, sys.name), Ui.DIM, 10);
         LinearLayout g = column(14);
         for (String[] w : warnings(sys)) {
             factRow(g, w[0], w[1], 13.5f);
         }
-        primary("I understand, continue", () -> {
+        primary(getString(R.string.rooted_warnings_continue_button), () -> {
             prefs.setWarningsRead(versionCode);
             warningsAgain = false;
             shownKey = "";
@@ -670,22 +663,21 @@ public class RootedActivity extends Activity {
             }
         });
         // each warning in full, one tap down (the page keeps to its first sentence)
-        View full = quiet("Details", Ui.FAINT, () -> {
+        View full = quiet(getString(R.string.setup_details_link), Ui.FAINT, () -> {
             LinearLayout list = new LinearLayout(this);
             list.setOrientation(LinearLayout.VERTICAL);
             for (String[] w : warnings(sys)) {
                 factRow(list, w[0], w[2], 13.5f);
             }
-            Sheet.with(this).title("Read this first").view(list).show();
+            Sheet.with(this).title(getString(R.string.rooted_warnings_title)).view(list).show();
         });
-        linkRow(quiet("Not now", Ui.DIM, this::finish), full);
+        linkRow(quiet(getString(R.string.home_not_now_button), Ui.DIM, this::finish), full);
     }
 
     private void rootPage(RootedJob.State s) {
-        title("Root access", 26);
-        body("Your root manager asks now, once.", Ui.DIM, 10);
-        more.add("The app runs one command as root (the id of the user) to see that it is allowed; "
-                + "after that it only runs its own script, pinned by its SHA-256, kept in /data/adb/asoft-ios.");
+        title(getString(R.string.rooted_root_title), 26);
+        body(getString(R.string.rooted_root_intro_body), Ui.DIM, 10);
+        more.add(getString(R.string.rooted_root_details_body));
         if (s.busy()) {
             busyLine(s, 22);
             return;
@@ -693,11 +685,12 @@ public class RootedActivity extends Activity {
         if (s.message != null) {
             body(shorten(s.message, 140), s.failed ? Ui.RED : Ui.DIM, 14);
         }
-        primary(s.failed ? "Ask again" : "Allow root", () -> RootedJob.grant(this));
-        linkRow(quiet("Read the warnings again", Ui.DIM, () -> {
+        primary(getString(s.failed ? R.string.rooted_root_ask_again_button : R.string.rooted_root_allow_button),
+                () -> RootedJob.grant(this));
+        linkRow(quiet(getString(R.string.rooted_read_warnings_again_link), Ui.DIM, () -> {
             warningsAgain = true;
             render(RootedJob.state());
-        }), detailsLink("Root access"));
+        }), detailsLink(getString(R.string.rooted_root_title)));
     }
 
     private void statePage(RootedJob.State s) {
@@ -708,19 +701,19 @@ public class RootedActivity extends Activity {
         String primaryText = null;
         Runnable primaryGo = null;
         if (st.sessionOpen) {
-            primaryText = "Back to Android";
+            primaryText = getString(R.string.rooted_back_to_android_button);
             primaryGo = this::askBack;
         } else if (ready || !ck.preflightAsked && ck.mayStart() && ck.setUp()) {
-            primaryText = "Start " + sys.name;
+            primaryText = getString(R.string.mac_home_start_title, sys.name);
             primaryGo = this::askStart;
         } else if (!ck.setUp()) {
-            primaryText = "Set up";
+            primaryText = getString(R.string.setup_title);
             primaryGo = () -> RootedJob.setUp(this, sys);
         }
         final Runnable check = () -> RootedJob.check(this, sys);
         if (primaryGo == null) {
             // nothing else to do: Checking again is the one button
-            primaryText = "Check again";
+            primaryText = getString(R.string.hosted_limit_check_again_button);
             primaryGo = check;
         }
         final boolean checkIsPrimary = primaryGo == check;
@@ -757,17 +750,17 @@ public class RootedActivity extends Activity {
             String word, rest;
             int color = 0;
             if (st.sessionOpen) {
-                word = "A session is open";
-                rest = " \u00b7 " + sys.shortName + " runs now, or a session did not return";
-                sentence = "Press both volume keys together for 3 seconds, or go back from here.";
+                word = getString(R.string.rooted_state_session_open_word);
+                rest = getString(R.string.rooted_state_session_open_rest, sys.shortName);
+                sentence = getString(R.string.rooted_state_session_open_body);
             } else if (ready) {
-                word = "Ready";
+                word = getString(R.string.rooted_state_ready_word);
                 color = Ui.ROBOT;
-                rest = " \u00b7 rooted mode";
-                sentence = "The image set and the runtime are in place, and the preflight passed.";
+                rest = getString(R.string.rooted_state_ready_rest);
+                sentence = getString(R.string.rooted_state_ready_body);
             } else {
-                word = "Not ready";
-                String why = ck.notReady() == null ? "Not set up." : ck.notReady();
+                word = getString(R.string.rooted_state_not_ready_word);
+                String why = ck.notReady() == null ? getString(R.string.rooted_state_not_set_up_body) : ck.notReady();
                 String shown = shorten(why, 80);
                 rest = " \u00b7 " + lower(shown);
                 sentence = why;
@@ -778,10 +771,10 @@ public class RootedActivity extends Activity {
                 body(shorten(s.message, 140), s.failed ? Ui.RED : Ui.DIM, 6).setTextSize(13.5f);
             }
             primary(primaryText, tapGo);
-            TextView checkAgain = checkIsPrimary ? null : quiet("Check again", Ui.DIM, check);
+            TextView checkAgain = checkIsPrimary ? null : quiet(getString(R.string.hosted_limit_check_again_button), Ui.DIM, check);
             // the sheet is the system's settings and is called that, as on the home page (SystemPage.settingsLabel); "Details" in
             // faint 14 sp was taken for a footnote
-            TextView settings = quiet(sys.name + " settings", Ui.DIM, this::details);
+            TextView settings = quiet(getString(R.string.system_page_settings_label, sys.name), Ui.DIM, this::details);
             settings.setTextSize(16);
             if (checkAgain != null) {
                 checkAgain.setTextSize(16);
@@ -887,9 +880,9 @@ public class RootedActivity extends Activity {
         }
         final RootedStatus st = s.status;
         final RootedCheck ck = s.check;
-        String sentence = stateSentence.isEmpty() ? "Rooted mode, experimental: " + sys.shortName + " runs on this phone's own kernel, not in an emulator."
+        String sentence = stateSentence.isEmpty() ? getString(R.string.rooted_details_fallback_body, sys.shortName)
                 : stateSentence;
-        final Sheet sh = Sheet.with(this).title(sys.name + " settings").text(sentence);
+        final Sheet sh = Sheet.with(this).title(getString(R.string.system_page_settings_label, sys.name)).text(sentence);
         for (String t : stateMore) {
             if (!t.equals(sentence)) {
                 sh.text(t);
@@ -913,12 +906,12 @@ public class RootedActivity extends Activity {
         if (RootedDev.on(this)) {
             devTools(list, st);
         }
-        section(list, "More");
+        section(list, getString(R.string.rooted_more_label));
         if (PortStatusReport.menuEntry(prefs.lastStartAt())
                 || PortStatusReport.quietLine(prefs.lastStartAt(), prefs.reportedAt(), st.sessionOpen)) {
-            sheetRow(list, "How did it go? Send a report", "", "", true, Ui.TEXT, this::report);
+            sheetRow(list, getString(R.string.rooted_send_report_row), "", "", true, Ui.TEXT, this::report);
         }
-        sheetRow(list, "Read the warnings again", "", "", true, Ui.TEXT, () -> {
+        sheetRow(list, getString(R.string.rooted_read_warnings_again_link), "", "", true, Ui.TEXT, () -> {
             warningsAgain = true;
             render(RootedJob.state());
         });
@@ -1005,29 +998,35 @@ public class RootedActivity extends Activity {
      */
     private void startSettings(LinearLayout list, boolean sessionOpen) {
         final String os = sys.shortName;
-        section(list, "When " + sys.name + " starts");
-        toggleRow(list, "Screen", "2x draws smaller: about half the GPU work, a cooler phone", sessionOpen,
-                () -> prefs.fast(sys) ? "2x (faster)" : "Full", () -> prefs.setFast(sys, !prefs.fast(sys)));
-        toggleRow(list, "Frame rate", RootedPrefs.frameRateLine(sys), sessionOpen,
-                () -> prefs.hz60(sys) ? "60 Hz" : "The panel's", () -> prefs.setHz60(sys, !prefs.hz60(sys)));
-        toggleRow(list, "Frame counter", "A line a second in the session log, with the slowest frame", sessionOpen,
-                () -> prefs.fps(sys) ? "On" : "Off", () -> prefs.setFps(sys, !prefs.fps(sys)));
-        toggleRow(list, "Mobile network", "Gives " + os + " the phone's modem and SIM; Wi-Fi is not affected", sessionOpen,
-                () -> prefs.cell(sys) ? "On" : "Off", () -> prefs.setCell(sys, !prefs.cell(sys)));
-        toggleRow(list, "Keep memory out of swap", "Smoother while the phone has room; turn off if " + os + " is closed for memory", sessionOpen,
-                () -> prefs.ramLock(sys) ? "On" : "Off", () -> prefs.setRamLock(sys, !prefs.ramLock(sys)));
+        section(list, getString(R.string.rooted_when_starts_section, sys.name));
+        toggleRow(list, getString(R.string.duo_screen_label), getString(R.string.rooted_screen_sub), sessionOpen,
+                () -> getString(prefs.fast(sys) ? R.string.rooted_screen_fast_value : R.string.rooted_screen_full_value),
+                () -> prefs.setFast(sys, !prefs.fast(sys)));
+        toggleRow(list, getString(R.string.rooted_frame_rate_row), RootedPrefs.frameRateLine(sys), sessionOpen,
+                () -> getString(prefs.hz60(sys) ? R.string.duo_frame_rate_60_label : R.string.duo_frame_rate_panel_label),
+                () -> prefs.setHz60(sys, !prefs.hz60(sys)));
+        toggleRow(list, getString(R.string.rooted_frame_counter_row), getString(R.string.rooted_frame_counter_sub), sessionOpen,
+                () -> getString(prefs.fps(sys) ? R.string.settings_toggle_on : R.string.settings_toggle_off),
+                () -> prefs.setFps(sys, !prefs.fps(sys)));
+        toggleRow(list, getString(R.string.rooted_mobile_network_row), getString(R.string.rooted_mobile_network_sub, os), sessionOpen,
+                () -> getString(prefs.cell(sys) ? R.string.settings_toggle_on : R.string.settings_toggle_off),
+                () -> prefs.setCell(sys, !prefs.cell(sys)));
+        toggleRow(list, getString(R.string.rooted_ram_lock_row), getString(R.string.rooted_ram_lock_sub, os), sessionOpen,
+                () -> getString(prefs.ramLock(sys) ? R.string.settings_toggle_on : R.string.settings_toggle_off),
+                () -> prefs.setRamLock(sys, !prefs.ramLock(sys)));
         toggleRow(list, HostedPrefs.FAST_MEMORY_TITLE, HostedPrefs.fastMemoryLine(sys), sessionOpen,
                 () -> HostedPrefs.fastMemoryLabel(prefs.fastMemory(sys)), () -> prefs.setFastMemory(sys, !prefs.fastMemory(sys)));
         // only a phone with a hinge has a second panel to choose
         if (getPackageManager().hasSystemFeature("android.hardware.sensor.hinge_angle")) {
-            toggleRow(list, "Display", "Fold the phone before starting on the cover screen. Touch follows the screen chosen", sessionOpen,
-                    () -> prefs.coverScreen() ? "Cover screen" : "Inner screen", () -> prefs.setCoverScreen(!prefs.coverScreen()));
+            toggleRow(list, getString(R.string.hosted_panel_quick_display_label), getString(R.string.rooted_display_sub), sessionOpen,
+                    () -> getString(prefs.coverScreen() ? R.string.rooted_display_cover_value : R.string.rooted_display_inner_value),
+                    () -> prefs.setCoverScreen(!prefs.coverScreen()));
         }
         if (sys == HostedSystem.MACOS) {
             macInputRows(list, sessionOpen);
         }
         TextView n = new TextView(this);
-        n.setText(sessionOpen ? "Used from the next start on: " + os + " runs now." : "Used from the next start on.");
+        n.setText(sessionOpen ? getString(R.string.rooted_next_start_running_note, os) : getString(R.string.rooted_next_start_note));
         n.setTextSize(12.5f);
         n.setTextColor(Ui.FAINT);
         n.setPadding(0, dp(8), 0, 0);
@@ -1039,17 +1038,20 @@ public class RootedActivity extends Activity {
      * trackpad and its pointer speed. The sheet is not built again at a tap, so every row is always there.
      */
     private void macInputRows(LinearLayout list, boolean sessionOpen) {
-        toggleRow(list, "Keyboard on the screen", "A round button at the right edge opens a Mac keyboard", sessionOpen,
-                () -> prefs.macKeyboard() ? "On" : "Off", () -> prefs.setMacKeyboard(!prefs.macKeyboard()));
+        toggleRow(list, getString(R.string.rooted_mac_keyboard_row), getString(R.string.rooted_mac_keyboard_sub), sessionOpen,
+                () -> getString(prefs.macKeyboard() ? R.string.settings_toggle_on : R.string.settings_toggle_off),
+                () -> prefs.setMacKeyboard(!prefs.macKeyboard()));
         lookRow(list, sessionOpen);
-        toggleRow(list, "Trackpad", "The screen is a trackpad: a tap clicks, two fingers scroll", sessionOpen,
-                () -> prefs.macTrackpad() ? "On" : "Off", () -> prefs.setMacTrackpad(!prefs.macTrackpad()));
+        toggleRow(list, getString(R.string.rooted_mac_trackpad_row), getString(R.string.rooted_mac_trackpad_sub), sessionOpen,
+                () -> getString(prefs.macTrackpad() ? R.string.settings_toggle_on : R.string.settings_toggle_off),
+                () -> prefs.setMacTrackpad(!prefs.macTrackpad()));
         speedRow(list, sessionOpen);
     }
 
     /** The keyboard's look: its name on the right, and under the title the three looks drawn small; a tap on one chooses it. */
     private void lookRow(LinearLayout list, boolean sessionOpen) {
-        final LinearLayout r = sheetRow(list, "Keyboard look", "", MacKeyboardLook.name(prefs.macKeyboardLook()), false, Ui.TEXT, (Runnable) null);
+        final LinearLayout r = sheetRow(list, getString(R.string.rooted_mac_keyboard_look_row), "",
+                MacKeyboardLook.name(prefs.macKeyboardLook()), false, Ui.TEXT, (Runnable) null);
         r.setPadding(0, dp(10), 0, dp(2));
         LinearLayout strip = new LinearLayout(this);
         strip.setOrientation(LinearLayout.HORIZONTAL);
@@ -1067,7 +1069,7 @@ public class RootedActivity extends Activity {
             item.addView(pics[i], new LinearLayout.LayoutParams(-1, dp(64)));
             names[i] = Ui.text(this, item, MacKeyboardLook.name(l), 12.5f, chosen ? Ui.TEXT : Ui.DIM);
             names[i].setPadding(0, dp(6), 0, 0);
-            item.setContentDescription(MacKeyboardLook.name(l) + " keyboard");
+            item.setContentDescription(getString(R.string.rooted_mac_keyboard_look_desc, MacKeyboardLook.name(l)));
             if (!sessionOpen) {
                 item.setOnClickListener(v -> {
                     prefs.setMacKeyboardLook(l);
@@ -1091,7 +1093,8 @@ public class RootedActivity extends Activity {
 
     /** A row with a slider under it: the trackpad's pointer speed, kept as the finger moves it. */
     private void speedRow(LinearLayout list, boolean sessionOpen) {
-        final LinearLayout r = sheetRow(list, "Pointer speed", "", prefs.macSpeed() + "%", false, Ui.TEXT, (Runnable) null);
+        final LinearLayout r = sheetRow(list, getString(R.string.controller_pointer_speed_label), "",
+                getString(R.string.controller_percent_value, prefs.macSpeed()), false, Ui.TEXT, (Runnable) null);
         r.setPadding(0, dp(10), 0, dp(2));
         SeekBar bar = new SeekBar(this);
         bar.setMax((RootedPrefs.MAC_SPEED_MAX - RootedPrefs.MAC_SPEED_MIN) / RootedPrefs.MAC_SPEED_STEP);
@@ -1100,14 +1103,14 @@ public class RootedActivity extends Activity {
         bar.setThumbTintList(ColorStateList.valueOf(Ui.TEXT));
         bar.setProgressBackgroundTintList(ColorStateList.valueOf(Ui.FAINT));
         bar.setEnabled(!sessionOpen);
-        bar.setContentDescription("Trackpad pointer speed");
+        bar.setContentDescription(getString(R.string.rooted_mac_pointer_speed_desc));
         bar.setPadding(dp(8), dp(8), dp(8), dp(12));
         bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar s, int progress, boolean fromUser) {
                 if (fromUser) {
                     prefs.setMacSpeed(RootedPrefs.MAC_SPEED_MIN + progress * RootedPrefs.MAC_SPEED_STEP);
-                    ((TextView) r.getChildAt(1)).setText(prefs.macSpeed() + "%");
+                    ((TextView) r.getChildAt(1)).setText(getString(R.string.controller_percent_value, prefs.macSpeed()));
                 }
             }
 
@@ -1124,40 +1127,51 @@ public class RootedActivity extends Activity {
 
     /** What the phone, the port and the staged image set and runtime are: facts, no taps. */
     private void thisPhone(LinearLayout list, RootedCheck ck, RootedStatus st) {
-        section(list, "On this phone");
+        section(list, getString(R.string.rooted_on_this_phone_section));
         RootedDevice.Phone ph = RootedDevice.here();
-        sheetRow(list, "Phone", "", ph.model + " (" + ph.soc + ")", false, Ui.TEXT, (Runnable) null);
-        sheetRow(list, "Root", "", "Allowed", false, Ui.TEXT, (Runnable) null);
+        sheetRow(list, getString(R.string.rooted_phone_row), "", ph.model + " (" + ph.soc + ")", false, Ui.TEXT, (Runnable) null);
+        sheetRow(list, getString(R.string.rooted_root_row), "", getString(R.string.rooted_root_allowed_value), false, Ui.TEXT, (Runnable) null);
         PortFlags portFlags = RootedDevice.flagsHere();
         if (portFlags != null) {
             if (portFlags.port.auto) {
-                sheetRow(list, "Port", StartChoice.portNote(portFlags), MadePort.portWords(portFlags.port), false, Ui.TEXT, (Runnable) null);
-                sheetRow(list, "Port from", "", "Worked out from this phone", false, Ui.TEXT, (Runnable) null);
+                sheetRow(list, getString(R.string.rooted_port_row), StartChoice.portNote(portFlags), MadePort.portWords(portFlags.port),
+                        false, Ui.TEXT, (Runnable) null);
+                sheetRow(list, getString(R.string.rooted_port_from_row), "", getString(R.string.rooted_port_from_phone_value),
+                        false, Ui.TEXT, (Runnable) null);
             } else {
-                sheetRow(list, "Port", StartChoice.portNote(portFlags), portFlags.port.name + ", " + portFlags.port.tier, false, Ui.TEXT,
-                        (Runnable) null);
-                sheetRow(list, "Port from", "", portFlags.port.fromGithub() ? "GitHub, " + StartChoice.fetchedDate(portFlags.port.fetchedAt)
-                        + ", revision " + portFlags.port.revision : "This app", false, Ui.TEXT, (Runnable) null);
+                sheetRow(list, getString(R.string.rooted_port_row), StartChoice.portNote(portFlags),
+                        portFlags.port.name + ", " + portFlags.port.tier, false, Ui.TEXT, (Runnable) null);
+                sheetRow(list, getString(R.string.rooted_port_from_row), "",
+                        portFlags.port.fromGithub()
+                                ? getString(R.string.rooted_port_from_github_value, StartChoice.fetchedDate(portFlags.port.fetchedAt),
+                                        portFlags.port.revision)
+                                : getString(R.string.rooted_port_from_app_value),
+                        false, Ui.TEXT, (Runnable) null);
             }
         }
-        sheetRow(list, os() + " image set", ck.image == null ? "Made by the " + sys.name + " panel's setup: run that first" : "",
-                ck.image == null ? "Not ready"
+        sheetRow(list, getString(R.string.rooted_image_set_row, os()),
+                ck.image == null ? getString(R.string.rooted_image_set_missing_sub, sys.name) : "",
+                ck.image == null ? getString(R.string.rooted_state_not_ready_word)
                 : os() + " " + ck.image.version + " (" + ck.image.build + ")" + (ck.image.bytes > 0 ? ", " + bytes(ck.image.bytes) : ""),
                 false, Ui.TEXT, (Runnable) null);
-        sheetRow(list, "Runtime (xnuhost)", ck.runtime == null ? "Comes with this app; root copies it when setting up" : "",
-                ck.runtime == null ? "Not copied yet" : ck.runtime.version, false, Ui.TEXT, (Runnable) null);
-        sheetRow(list, "Session", "", st.sessionOpen ? "Open" + (st.sessionState == null ? "" : " (" + st.sessionState + ")") : "None",
+        sheetRow(list, getString(R.string.rooted_runtime_row),
+                ck.runtime == null ? getString(R.string.rooted_runtime_missing_sub) : "",
+                ck.runtime == null ? getString(R.string.rooted_runtime_missing_value) : ck.runtime.version, false, Ui.TEXT, (Runnable) null);
+        sheetRow(list, getString(R.string.rooted_session_row), "",
+                st.sessionOpen ? (st.sessionState == null ? getString(R.string.hosted_panel_open_button)
+                        : getString(R.string.rooted_session_open_state_value, st.sessionState))
+                        : getString(R.string.rooted_session_none_value),
                 false, Ui.TEXT, (Runnable) null);
     }
 
     /** Development builds only: the tools of RootedDev and this build's own preflight. None of them starts a session. */
     private void devTools(LinearLayout list, RootedStatus st) {
-        section(list, "For development");
+        section(list, getString(R.string.rooted_dev_section));
         // what each does is said by the question it opens
         Runnable setUp = st.sessionOpen ? null : this::askSetUp;
         Runnable bootScreen = st.sessionOpen ? null : this::askBootScreen;
-        sheetRow(list, "Preflight with this build's scripts", "", "Run", true, Ui.TEXT, setUp);
-        sheetRow(list, "Boot screen by itself", "", "Show", true, Ui.TEXT, bootScreen);
+        sheetRow(list, getString(R.string.rooted_dev_preflight_row), "", getString(R.string.rooted_dev_run_value), true, Ui.TEXT, setUp);
+        sheetRow(list, getString(R.string.rooted_dev_boot_screen_row), "", getString(R.string.hosted_panel_show_button), true, Ui.TEXT, bootScreen);
     }
 
     /** The page says how the session that was started ended: no notice is owed for it any more. */
@@ -1187,7 +1201,7 @@ public class RootedActivity extends Activity {
         }
         // the system that session was (kept with the record of the start): its name in the words below
         final HostedSystem ran = prefs.lastSessionSystem();
-        section(list, "Most recent session");
+        section(list, getString(R.string.rooted_last_session_section));
         if (st.lastReturn != null) {
             sheetRow(list, RootedLogs.returnLine(st.lastReturn),
                     st.lastReturn.equals("failsafe") && st.lastReturnDetail != null ? st.lastReturnDetail : "",
@@ -1217,7 +1231,8 @@ public class RootedActivity extends Activity {
                         Ui.TEXT, () -> RootedJob.openLog(this, e.id));
             }
         } else {
-            sheetRow(list, "Session logs", "", "Read", true, Ui.TEXT, () -> RootedJob.readLogs(this));
+            sheetRow(list, getString(R.string.rooted_session_logs_row), "", getString(R.string.rooted_session_logs_read_value),
+                    true, Ui.TEXT, () -> RootedJob.readLogs(this));
         }
     }
 
@@ -1227,15 +1242,15 @@ public class RootedActivity extends Activity {
         final List<String> lines = s.openLines == null ? new ArrayList<String>() : s.openLines;
         final String all = String.join("\n", lines);
         // a file to share, and the way back to the page: quiet, the text is what this page is for
-        linkRow(quiet("Share as a file", Ui.DIM, () -> CrashReport.shareFile(this, heading, all)),
-                quiet("Save as a file", Ui.DIM, () -> CrashReport.saveFile(this, all)),
-                quiet("Close", Ui.DIM, RootedJob::closeLog));
+        linkRow(quiet(getString(R.string.logs_share_file_button), Ui.DIM, () -> CrashReport.shareFile(this, heading, all)),
+                quiet(getString(R.string.logs_save_file_button), Ui.DIM, () -> CrashReport.saveFile(this, all)),
+                quiet(getString(R.string.common_close), Ui.DIM, RootedJob::closeLog));
         if (s.busy()) {
             busyLine(s, 14);
             return;
         }
         TextView body = new TextView(this);
-        body.setText(all.isEmpty() ? "(empty)" : all);
+        body.setText(all.isEmpty() ? getString(R.string.rooted_log_empty_body) : all);
         body.setTextSize(11);
         body.setTextColor(0xffcfcfcf);
         body.setTypeface(Typeface.MONOSPACE);
@@ -1250,24 +1265,19 @@ public class RootedActivity extends Activity {
 
     private void askSetUp() {
         new Ask(this)
-                .setTitle("Put this build's scripts in the stage?")
-                .setMessage("The stage " + RootedLauncher.STAGE + " is created when it does not exist. Where the session scripts or the "
-                        + "path to the boot screen differ from the ones this app carries, they are overwritten. Root also copies the "
-                        + "runtime this app carries into the stage and lists the " + sys.name + " image set (a few minutes). The image set and "
-                        + "the Data store stay where the app keeps them.\n\n"
-                        + "Then the preflight runs: it only reads. Android keeps running.")
-                .setPositiveButton("Set up and check", (d, w) -> RootedJob.setUp(this, sys))
-                .setNegativeButton("Cancel", null)
+                .setTitle(getString(R.string.rooted_dev_setup_title))
+                .setMessage(getString(R.string.rooted_dev_setup_message, RootedLauncher.STAGE, sys.name))
+                .setPositiveButton(getString(R.string.rooted_dev_setup_button), (d, w) -> RootedJob.setUp(this, sys))
+                .setNegativeButton(getString(R.string.common_cancel), null)
                 .show();
     }
 
     private void askBootScreen() {
         new Ask(this)
-                .setTitle("Show the boot screen?")
-                .setMessage("It covers the display for " + RootedDev.BOOT_SECONDS + " seconds and goes by itself. Nothing of Android "
-                        + "is stopped.")
-                .setPositiveButton("Show", (d, w) -> RootedJob.bootScreenAlone(this, RootedDev.BOOT_SECONDS))
-                .setNegativeButton("Cancel", null)
+                .setTitle(getString(R.string.rooted_dev_boot_title))
+                .setMessage(getString(R.string.rooted_dev_boot_message, RootedDev.BOOT_SECONDS))
+                .setPositiveButton(getString(R.string.hosted_panel_show_button), (d, w) -> RootedJob.bootScreenAlone(this, RootedDev.BOOT_SECONDS))
+                .setNegativeButton(getString(R.string.common_cancel), null)
                 .show();
     }
 
@@ -1275,9 +1285,9 @@ public class RootedActivity extends Activity {
         String busy = RootedBusy.now(this);
         if (busy != null) {
             new Ask(this)
-                    .setTitle("Not now")
+                    .setTitle(getString(R.string.home_not_now_button))
                     .setMessage(busy)
-                    .setPositiveButton("OK", null)
+                    .setPositiveButton(getString(R.string.common_ok), null)
                     .show();
             return;
         }
@@ -1295,21 +1305,18 @@ public class RootedActivity extends Activity {
         long memTotal = RootedMemory.memTotalBytes();
         String memNote = RootedMemory.note(memTotal, sys);
         if (!RootedMemory.startable(memTotal, sys)) {
-            new Ask(this).setTitle("Not enough memory for " + sys.name).setMessage(memNote).setPositiveButton("OK", null).show();
+            new Ask(this).setTitle(getString(R.string.rooted_low_memory_title, sys.name)).setMessage(memNote)
+                    .setPositiveButton(getString(R.string.common_ok), null).show();
             return;
         }
         PortFlags flags = RootedDevice.flagsHere();
         String portNote = flags == null ? "" : StartChoice.portNote(flags);
         Ask start = new Ask(this)
-                .setTitle("Start " + sys.name + "?")
-                .setMessage("Android's framework stops now. Calls, SMS, alarms and notifications stop with it, emergency calls "
-                        + "included, and Android's apps close without saving.\n\n"
-                        + "The display shows the boot screen for a minute or more (dark if it cannot be drawn). The way back: press "
-                        + "both volume keys together for 3 seconds; if Android cannot be brought back in place, the phone restarts.\n\n"
-                        + "Experimental. The phone gets hot. Most tested on the Galaxy S25 Ultra."
+                .setTitle(getString(R.string.rooted_start_title, sys.name))
+                .setMessage(getString(R.string.rooted_start_message)
                         + (memNote == null ? "" : "\n\n" + memNote)
                         + (portNote.isEmpty() ? "" : "\n\n" + portNote))
-                .setNegativeButton("Cancel", null);
+                .setNegativeButton(getString(R.string.common_cancel), null);
         if (flags != null && flags.warns()) {
             if (flags.port.auto) {
                 start.setNeutralButton(StartChoice.REQUEST_PORT, (d, w) -> PortRequestFlow.forNewPort(this));
@@ -1318,29 +1325,30 @@ public class RootedActivity extends Activity {
                         (d, w) -> PortRequestFlow.forUpdate(this, flags.port, StartChoice.warnText(flags)));
             }
         }
+        String startLabel = getString(R.string.mac_home_start_title, sys.name);
         if (RootedDev.on(this)) {
             // a first switch test: unchecked every time, so that it never sticks to a later start
             final CheckBox back = new CheckBox(this);
-            back.setText("Return on its own " + RootedDev.RETURN_FIRST + " s after the start unless " + sys.name + " is up (first switch test)");
+            back.setText(getString(R.string.rooted_dev_auto_return_checkbox, RootedDev.RETURN_FIRST, sys.name));
             back.setTextColor(Ui.TEXT);
             LinearLayout pad = new LinearLayout(this);
             pad.setPadding(dp(20), dp(6), dp(20), 0);
             pad.addView(back);
             start.setView(pad);
-            start.setPositiveButton("Start " + sys.name,
+            start.setPositiveButton(startLabel,
                     (d, w) -> RootedJob.startIos(this, sys, versionCode, back.isChecked() ? RootedDev.RETURN_FIRST : 0));
         } else {
-            start.setPositiveButton("Start " + sys.name, (d, w) -> RootedJob.startIos(this, sys, versionCode, 0));
+            start.setPositiveButton(startLabel, (d, w) -> RootedJob.startIos(this, sys, versionCode, 0));
         }
         start.show();
     }
 
     private void askBack() {
         new Ask(this)
-                .setTitle("Go back to Android?")
-                .setMessage("The session script is asked to bring Android back now. Where Android cannot come back in place, the phone restarts instead.")
-                .setPositiveButton("Go back", (d, w) -> RootedJob.back(this))
-                .setNegativeButton("Cancel", null)
+                .setTitle(getString(R.string.rooted_back_title))
+                .setMessage(getString(R.string.rooted_back_message))
+                .setPositiveButton(getString(R.string.rooted_back_button), (d, w) -> RootedJob.back(this))
+                .setNegativeButton(getString(R.string.common_cancel), null)
                 .show();
     }
 
