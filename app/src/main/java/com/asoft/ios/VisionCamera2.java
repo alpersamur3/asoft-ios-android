@@ -75,7 +75,7 @@ final class VisionCamera2 implements VisionCameraSource {
         try {
             choice = m == null ? null : VisionCameraPick.choose(lenses(m), needTanX);
             if (choice == null) {
-                end("no camera on the back says what it sees");
+                end(context.getString(R.string.vision_camera_no_back_error));
                 return;
             }
             Integer source = m.getCameraCharacteristics(choice.lens.id).get(CameraCharacteristics.SENSOR_INFO_TIMESTAMP_SOURCE);
@@ -99,17 +99,17 @@ final class VisionCamera2 implements VisionCameraSource {
 
                 @Override
                 public void onDisconnected(CameraDevice d) {
-                    lost(d, "another app took the camera");
+                    lost(d, context.getString(R.string.vision_camera_taken_error));
                 }
 
                 @Override
                 public void onError(CameraDevice d, int error) {
-                    lost(d, "camera error " + error);
+                    lost(d, context.getString(R.string.vision_camera_error, error));
                 }
             }, new Handler(Looper.getMainLooper()));
         } catch (Exception e) {     // CameraAccessException, and what vendors throw on their own (a disabled camera, a refused size)
             opening = false;
-            end("not opened: " + e);
+            end(context.getString(R.string.vision_camera_not_opened_error, e));
         }
     }
 
@@ -154,11 +154,11 @@ final class VisionCamera2 implements VisionCameraSource {
 
                         @Override
                         public void onConfigureFailed(CameraCaptureSession s) {
-                            end("the stream was refused");
+                            end(context.getString(R.string.vision_camera_stream_refused_error));
                         }
                     }));
         } catch (Exception e) {
-            end("no session: " + e);
+            end(context.getString(R.string.vision_camera_no_session_error, e));
         }
     }
 
@@ -173,7 +173,7 @@ final class VisionCamera2 implements VisionCameraSource {
             }
             s.setRepeatingRequest(b.build(), null, handler);
         } catch (Exception e) {
-            end("no pictures: " + e);
+            end(context.getString(R.string.vision_camera_no_pictures_error, e));
         }
     }
 

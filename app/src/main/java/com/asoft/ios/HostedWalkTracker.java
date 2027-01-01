@@ -310,16 +310,16 @@ final class HostedWalkTracker implements HostedWalkCamera {
         }
     }
 
-    private static String why(TrackingFailureReason r) {
+    private String why(TrackingFailureReason r) {
         switch (r) {
             case INSUFFICIENT_LIGHT:
-                return "Walking: too dark for the camera, the position is held";
+                return context.getString(R.string.vision_walk_too_dark_toast);
             case INSUFFICIENT_FEATURES:
-                return "Walking: the camera sees too little (a bare wall, a covered lens), the position is held";
+                return context.getString(R.string.vision_walk_too_little_toast);
             case EXCESSIVE_MOTION:
-                return "Walking: moving too fast for the camera, the position is held";
+                return context.getString(R.string.vision_walk_too_fast_toast);
             case CAMERA_UNAVAILABLE:
-                return "Walking: another app uses the camera, the position is held";
+                return context.getString(R.string.vision_walk_camera_busy_toast);
             default:
                 return null;
         }
@@ -352,9 +352,10 @@ final class HostedWalkTracker implements HostedWalkCamera {
         close();
         listener.failed();
         if (said) {
-            toast(e instanceof CameraNotAvailableException ? "Walking stopped: the camera is not available (another app may use it). Seated for now."
-                    : e instanceof UnavailableException ? "Walking does not run on this phone (Google Play Services for AR: " + e.getClass().getSimpleName() + "). Seated for now."
-                    : "Walking stopped: " + e.getMessage() + ". Seated for now.");
+            toast(e instanceof CameraNotAvailableException ? context.getString(R.string.vision_walk_camera_unavailable_toast)
+                    : e instanceof UnavailableException
+                            ? context.getString(R.string.vision_walk_ar_unavailable_toast, e.getClass().getSimpleName())
+                    : context.getString(R.string.vision_walk_stopped_toast, e.getMessage()));
         }
     }
 
