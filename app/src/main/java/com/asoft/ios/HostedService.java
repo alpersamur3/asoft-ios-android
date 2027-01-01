@@ -382,7 +382,7 @@ public class HostedService extends Service {
         } catch (RuntimeException e) {
             // the system refused the service (the app is not in the foreground, say): nothing is on its way
             if (fresh) {
-                startError(s.name + " could not be started: " + e.getMessage());
+                startError(c.getString(R.string.hosted_limit_start_failed_toast, s.name, e.getMessage()));
                 state = IDLE;
             }
             throw e;
@@ -420,7 +420,7 @@ public class HostedService extends Service {
                 .setOngoing(true);
         // K0: the stop ends xnuhost the way a TERM does (its tasks end, the Data store is synced); iOS's own shutdown
         // first is K1's (plan 1.12)
-        n.addAction(new Notification.Action.Builder(null, "Stop " + name, stop).build());
+        n.addAction(new Notification.Action.Builder(null, getString(R.string.hosted_service_stop_action, name), stop).build());
         startForeground(NOTIFICATION, n.build(), ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
     }
 
@@ -461,7 +461,7 @@ public class HostedService extends Service {
                 }
                 return;
             }
-            String text = l.text + (l.pct >= 0 ? " (" + l.pct + " %)" : "");
+            String text = l.pct >= 0 ? getString(R.string.hosted_service_ipa_progress_text, l.text, l.pct) : l.text;
             if (text.equals(ipaShown)) {
                 return;
             }
@@ -470,7 +470,7 @@ public class HostedService extends Service {
             PendingIntent open = PendingIntent.getActivity(this, 3, new Intent(this, Ipa27Activity.class), PendingIntent.FLAG_IMMUTABLE);
             nm.notify(NOTIFICATION_IPA, new Notification.Builder(this, CHANNEL)
                     .setSmallIcon(R.drawable.ic_stat_asoft)
-                    .setContentTitle("Installing " + l.name + " in iOS 27")
+                    .setContentTitle(getString(R.string.hosted_service_ipa_installing_title, l.name))
                     .setContentText(text)
                     .setProgress(100, Math.max(0, l.pct), l.pct < 0)
                     .setOnlyAlertOnce(true)
@@ -488,7 +488,7 @@ public class HostedService extends Service {
             PendingIntent open = PendingIntent.getActivity(this, 4, new Intent(this, Ipa27Activity.class), PendingIntent.FLAG_IMMUTABLE);
             nm.notify(NOTIFICATION_IPA_DONE, new Notification.Builder(this, CHANNEL)
                     .setSmallIcon(R.drawable.ic_stat_asoft)
-                    .setContentTitle(ok ? "App installed in iOS 27" : "App not installed in iOS 27")
+                    .setContentTitle(getString(ok ? R.string.hosted_service_ipa_installed_title : R.string.hosted_service_ipa_failed_title))
                     .setContentText(text)
                     .setStyle(new Notification.BigTextStyle().bigText(text))
                     .setContentIntent(open)
@@ -509,7 +509,7 @@ public class HostedService extends Service {
             PendingIntent open = PendingIntent.getActivity(this, 2, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
             nm.notify(NOTIFICATION_END, new Notification.Builder(this, channel)
                     .setSmallIcon(R.drawable.ic_stat_asoft)
-                    .setContentTitle(system.name + " was turned off")
+                    .setContentTitle(getString(R.string.hosted_service_turned_off_title, system.name))
                     .setContentText(text)
                     .setStyle(new Notification.BigTextStyle().bigText(text))
                     .setContentIntent(open)
@@ -522,7 +522,7 @@ public class HostedService extends Service {
     public int onStartCommand(Intent intent, int flags, int startId) {
         String action = intent == null ? null : intent.getAction();
         if (ACTION_STOP.equals(action)) {
-            foreground("Stopping " + system.name);
+            foreground(getString(R.string.hosted_service_stopping_status, system.name));
             stopGuest();
             return START_NOT_STICKY;
         }
@@ -530,7 +530,8 @@ public class HostedService extends Service {
         synchronized (LOCK) {
             if (runThread) {
                 // a second start of the guest that runs or is on its way: refused (the screens say "Open" for it)
-                foreground(STOPPING.equals(state) ? "Stopping " + system.name : system.name + " is running");
+                foreground(getString(STOPPING.equals(state) ? R.string.hosted_service_stopping_status
+                        : R.string.hosted_service_running_status, system.name));
                 note("start refused: " + system.name + " " + (STOPPING.equals(state) ? "is being stopped" : "runs already") + " (pid " + childPid + ")"
                         + (asked != system ? ", the start was for " + (asked == null ? "an unknown system" : asked.name) : ""));
                 return START_NOT_STICKY;
@@ -539,7 +540,7 @@ public class HostedService extends Service {
                 state = IDLE;
                 note("start refused: an unknown system");
                 // (a service started for the foreground must call startForeground before it goes)
-                foreground("Not started");
+                foreground(getString(R.string.hosted_service_not_started_status));
                 stopForeground(STOP_FOREGROUND_REMOVE);
                 stopSelf();
                 return START_NOT_STICKY;
@@ -558,7 +559,7 @@ public class HostedService extends Service {
             askedScreen = intent == null ? null
                     : HostedDisplay.upright(intent.getIntExtra(EXTRA_SCREEN_W, 0), intent.getIntExtra(EXTRA_SCREEN_H, 0));
         }
-        foreground("Starting " + system.name);
+        foreground(getString(R.string.hosted_service_starting_status, system.name));
         // a new run: what the last one's end left in the shade is old news, and so is its crash notice (CrashReport)
         Quiet.run(this, "hosted end notification", () -> getSystemService(NotificationManager.class).cancel(NOTIFICATION_END));
         CrashReport.startedAgain(this, HostedCrash.osOf(system));
@@ -578,7 +579,7 @@ public class HostedService extends Service {
             return device;
         }
         if (SetupService.busy()) {
-            return HostedRules.onlyOne(system, null) + ": a setup is running";
+            return getString(R.string.hosted_service_refusal_setup_running, HostedRules.onlyOne(system, null));
         }
         File root = HostedRun.root(this, system);
         if (system.ios27() || system.mac()) {
@@ -588,8 +589,7 @@ public class HostedService extends Service {
         // visionOS: a plug-in that went from a finished set opens its setup again; the words say what to do
         PhoneSetupHosted.reopenIfPlugInLost(this, system);
         if (system.vision() && HostedAddonVision.lost(HostedRun.image(root), planOf(system))) {
-            return "visionOS's GPU plug-in is not in its set as listed, and visionOS draws with it only. Open the setup and tap "
-                    + "Resume: it gets the plug-in again.";
+            return getString(R.string.hosted_service_vision_plugin_missing);
         }
         HostedImage.Check image = HostedImage.check(HostedRun.image(root), system);
         if (!image.ok) {
@@ -610,7 +610,7 @@ public class HostedService extends Service {
             try {
                 HostedAddon.ensure(this);
             } catch (IOException e) {
-                return "The GPU plug-in of this version could not be put beside the kernel: " + e.getMessage();
+                return getString(R.string.hosted_service_addon_failed, e.getMessage());
             }
         } else if (system.watch() && HostedPrefs.watchMetal(this) && !HostedDevice.cpuDraw(system)) {
             // the watch on the phone's GPU (the default): its add-on beside the kernel (HostedAddonWatch), as iOS 16's below
@@ -649,8 +649,8 @@ public class HostedService extends Service {
         }
         long free = getFilesDir().getUsableSpace();
         if (free < MIN_FREE_BYTES) {
-            return String.format(Locale.ROOT, "Not enough room for the Data store: %.1f GB free, %.1f GB needed",
-                    free / 1e9, MIN_FREE_BYTES / 1e9);
+            return getString(R.string.hosted_service_no_room_for_store,
+                    String.format(Locale.ROOT, "%.1f", free / 1e9), String.format(Locale.ROOT, "%.1f", MIN_FREE_BYTES / 1e9));
         }
         // last, because it may ask adb (a Wireless debugging pairing, when there is one); the panel's Start asks the same before
         // it gets here and opens the screen with the steps or the warning, so this is what an adb-driven start and a stale panel meet
@@ -712,7 +712,7 @@ public class HostedService extends Service {
         if (why != null) {
             startError(why);
             note("start refused: " + why);
-            ui.post(() -> Toast.makeText(this, sys.name + " did not start: " + why, Toast.LENGTH_LONG).show());
+            ui.post(() -> Toast.makeText(this, getString(R.string.hosted_service_did_not_start, sys.name, why), Toast.LENGTH_LONG).show());
             finishRun();
             return;
         }
@@ -858,7 +858,7 @@ public class HostedService extends Service {
                         note("visionOS: the phone's camera in place of the living room");
                     }
                     if (!ownCpuDraw && !addonThere) {
-                        String warning = HostedGate.cpuDrawWarning(sys, "visionOS's GPU plug-in is not in its set (kernel.kc.gpuaddon).");
+                        String warning = HostedGate.cpuDrawWarning(sys, getString(R.string.hosted_service_vision_plugin_missing_short));
                         note(warning);
                         ui.post(() -> Toast.makeText(this, warning, Toast.LENGTH_LONG).show());
                     }
@@ -1044,14 +1044,14 @@ public class HostedService extends Service {
                     getFilesDir().getPath(), false);
         } catch (IOException | RuntimeException e) {
             note("start failed: " + e);
-            String text = sys.name + " did not start: " + e.getMessage();
+            String text = getString(R.string.hosted_service_did_not_start, sys.name, e.getMessage());
             startError(text);
             ui.post(() -> Toast.makeText(this, text, Toast.LENGTH_LONG).show());
             finishRun();
             return;
         }
         if (pid <= 0) {
-            String text = sys.name + " did not start: the process could not be made";
+            String text = getString(R.string.hosted_service_did_not_start_process, sys.name);
             startError(text);
             note(text);
             ui.post(() -> Toast.makeText(this, text, Toast.LENGTH_LONG).show());
@@ -1139,7 +1139,7 @@ public class HostedService extends Service {
                     state = RUNNING;
                     if (!sys.ios27()) {
                         // iOS 27's notification keeps its "Starting" text, as it always did; another system's says what is so now
-                        foreground(sys.name + " is running");
+                        foreground(getString(R.string.hosted_service_running_status, sys.name));
                     }
                 }
                 readyS = (int) ((SystemClock.elapsedRealtime() - t0) / 1000);
@@ -1158,7 +1158,7 @@ public class HostedService extends Service {
             if (HostedRules.countsAsRunning(sys, sawReady, STARTING.equals(state), now - t0)) {
                 state = RUNNING;
                 note(sys.name + ": no first frame yet, alive " + (now - t0) / 1000 + " s: counted as running");
-                foreground(sys.name + " is running");
+                foreground(getString(R.string.hosted_service_running_status, sys.name));
             }
             if (now >= nextSample) {
                 long kb = PhoneMemory.available(this) / 1024;
@@ -1189,12 +1189,12 @@ public class HostedService extends Service {
                         ui.post(() -> Toast.makeText(this, HostedData.lowToast(free, sys), Toast.LENGTH_LONG).show());
                     } else if (act == HostedData.Action.CLEAR) {
                         note("room: enough again, " + HostedData.size(free) + " free");
-                        foreground(sys.name + " is running");
+                        foreground(getString(R.string.hosted_service_running_status, sys.name));
                     } else if (act == HostedData.Action.STOP) {
                         outOfRoom = free;
                         note("room: " + HostedData.size(free) + " free, below " + HostedData.size(HostedData.STOP_FREE_BYTES)
                                 + ": turning " + sys.name + " off");
-                        foreground("Turning " + sys.name + " off: the phone is out of room");
+                        foreground(getString(R.string.hosted_service_turning_off_out_of_room, sys.name));
                         stopGuest();
                     }
                 }

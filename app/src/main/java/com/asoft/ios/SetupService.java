@@ -277,7 +277,8 @@ public class SetupService extends Service {
 
     private Notification note(String text, int pct) {
         NotificationManager nm = getSystemService(NotificationManager.class);
-        nm.createNotificationChannel(new NotificationChannel(CHANNEL, "Setup", NotificationManager.IMPORTANCE_LOW));
+        nm.createNotificationChannel(new NotificationChannel(CHANNEL, getString(R.string.setup_service_channel_name),
+                NotificationManager.IMPORTANCE_LOW));
         PendingIntent open = PendingIntent.getActivity(this, 0,
                 new Intent(this, SetupActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE);
         // the slow-cores note goes after the text, unless a hold note is the text (heat or battery keeps priority); the big
@@ -300,7 +301,8 @@ public class SetupService extends Service {
                 n.setProgress(0, 0, true);
             }
             if (state.paused || pause || pausable(state.step)) {
-                n.addAction(new Notification.Action.Builder(null, state.paused || pause ? "Resume" : "Pause",
+                n.addAction(new Notification.Action.Builder(null,
+                        getString(state.paused || pause ? R.string.setup_hosted_resume_button : R.string.setup_run_pause_button),
                         PendingIntent.getService(this, 1, new Intent(this, SetupService.class)
                                 .setAction(state.paused || pause ? "start" : "pause"), PendingIntent.FLAG_IMMUTABLE)).build());
             } else {
@@ -310,7 +312,7 @@ public class SetupService extends Service {
                         PendingIntent.getService(this, 3, new Intent(this, SetupService.class)
                                 .setAction(asked ? "pause-after-drop" : "pause-after"), PendingIntent.FLAG_IMMUTABLE)).build());
             }
-            n.addAction(new Notification.Action.Builder(null, "Cancel",
+            n.addAction(new Notification.Action.Builder(null, getString(R.string.common_cancel),
                     // the page asks "Cancel the install?" first: a mis-tap here must not delete a whole setup. (Request code 2,
                     // not the content intent's 0, so that the two PendingIntents never merge.)
                     PendingIntent.getActivity(this, 2, new Intent(this, SetupActivity.class)
@@ -373,7 +375,7 @@ public class SetupService extends Service {
     public int onStartCommand(Intent intent, int flags, int startId) {
         instance = this;
         String a = intent == null || intent.getAction() == null ? "start" : intent.getAction();
-        startForeground(NOTE, note(state.text.isEmpty() ? "Starting" : state.text, state.pct),
+        startForeground(NOTE, note(state.text.isEmpty() ? getString(R.string.ipa27_starting_status) : state.text, state.pct),
                 ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
         switch (a) {
             case "pause":
@@ -381,7 +383,7 @@ public class SetupService extends Service {
                     pause = true;
                     state.pauseAfter = false;       // the Pause itself is the stronger of the two
                     AppLog.note(this, "setup: pause asked at " + state.step);
-                    post("Pausing: " + state.text, state.pct);
+                    post(getString(R.string.setup_service_pausing_status, state.text), state.pct);
                 } else if (PauseAfter.canRequest(worker != null, state.paused, pause, false)) {
                     // a step that is not interrupted (the notification or a late tap said Pause): it pauses when the step has ended
                     state.pauseAfter = true;
@@ -514,7 +516,7 @@ public class SetupService extends Service {
 
     private void begin() {
         if (HostedService.running()) {
-            state.error = "Turn " + HostedService.system().name + " off first: the setup needs its memory and its files.";
+            state.error = getString(R.string.setup_hosted_refusal_running_error, HostedService.system().name);
             state.record = null;
             post(state.error, -1);
             stopSelf();
@@ -579,7 +581,8 @@ public class SetupService extends Service {
                             }
                             if (!kind.isEmpty()) {
                                 // (the fetcher posts nothing while this loop waits; the same wording as the screens)
-                                post("net".equals(kind) ? "Waiting for a network" : "Waiting for Wi-Fi (Download on Wi-Fi only is on)", state.pct);
+                                post(getString("net".equals(kind) ? R.string.setup_service_waiting_network_status
+                                        : R.string.setup_hosted_waiting_wifi_status), state.pct);
                             }
                             waitShown = kind;
                         }
@@ -589,7 +592,7 @@ public class SetupService extends Service {
                         AppLog.note(this, "setup: the network is back after " + (System.currentTimeMillis() - netSince) / 60_000 + " min");
                     }
                     if (!waitShown.isEmpty() && !cancel) {
-                        post(state.text.isEmpty() ? "Starting" : state.text, state.pct);
+                        post(state.text.isEmpty() ? getString(R.string.ipa27_starting_status) : state.text, state.pct);
                     }
                     waitShown = "";
                     state.paused = false;
@@ -640,7 +643,7 @@ public class SetupService extends Service {
                         if (pause || noWifi() || noNetwork()) {
                             continue;       // the loop above waits; the next run goes on where this one stopped
                         }
-                        state.error = plain(e);
+                        state.error = plain(this, e);
                         AppLog.note(this, "setup stopped: " + e);
                         // too little room is its own answer: the message alone, no log to share or report
                         state.record = OwnAnswer.is(state.error) ? null
@@ -648,7 +651,7 @@ public class SetupService extends Service {
                         break;
                     } catch (RuntimeException e) {
                         // a bug of the app's: the setup stops with it, the app stays (a Resume tries again)
-                        state.error = "The setup stopped on an error of the app's (" + e + "). Tap Resume to try again; please share the log.";
+                        state.error = getString(R.string.setup_service_app_error, e);
                         AppLog.note(this, "setup stopped: " + e);
                         state.record = SetupRecord.write(this, target, state.step, state.pct, state.text, e, state.error, logAt, stepSince, t0);
                         break;
@@ -661,11 +664,11 @@ public class SetupService extends Service {
                     cancelWork(this, target);
                     state.step = "";
                     state.items = new ArrayList<>();
-                    state.text = "Cancelled";
+                    state.text = getString(R.string.setup_service_cancelled_status);
                     AppLog.note(this, "setup: cancelled");
                 }
             } catch (InterruptedException e) {
-                state.error = "Stopped";
+                state.error = getString(R.string.setup_service_stopped_status);
             } finally {
                 state.running = false;
                 state.pauseAfter = false;
@@ -679,7 +682,7 @@ public class SetupService extends Service {
                     post(update ? HostedUpdate.doneText(hosted, new RootedPrefs(this).grantedBefore()) : hostedDoneNote(this, hosted), 100);
                     Quiet.run(this, "stopForeground", () -> stopForeground(STOP_FOREGROUND_DETACH));
                 } else if (state.error != null) {
-                    post("Stopped: " + state.error, -1);
+                    post(getString(R.string.setup_service_stopped_error, state.error), -1);
                     Quiet.run(this, "stopForeground", () -> stopForeground(STOP_FOREGROUND_DETACH));
                 } else {
                     Quiet.run(this, "stopForeground", () -> stopForeground(STOP_FOREGROUND_REMOVE));
@@ -779,7 +782,8 @@ public class SetupService extends Service {
                     total += it.total;
                 }
                 step(state.step, total > 0 ? (int) (done * 100 / total) : -1,
-                        String.format(Locale.ROOT, "Downloading from Apple: %.1f of %.1f GB", done / 1e9, total / 1e9));
+                        getString(R.string.setup_service_downloading_status,
+                                String.format(Locale.ROOT, "%.1f", done / 1e9), String.format(Locale.ROOT, "%.1f", total / 1e9)));
             }
 
             @Override
@@ -845,29 +849,29 @@ public class SetupService extends Service {
     }
 
     /** An exception as the user should read it. */
-    static String plain(IOException e) {
+    static String plain(Context c, IOException e) {
         String m = String.valueOf(e.getMessage());
         if (e instanceof java.net.UnknownHostException) {
             // not always "offline": A#262/A#263 were online while updates.cdn-apple.com did not resolve for 5 min
             // (a Private DNS, VPN or ad blocker that drops Apple's CDN names reads the same)
             java.util.regex.Matcher h = java.util.regex.Pattern.compile("\"([^\"]+)\"").matcher(m);
-            String host = h.find() ? h.group(1) : "Apple's server";
-            return "The phone could not look up " + host + ": no internet connection, or a Private DNS, VPN or ad"
-                    + " blocker that does not answer for it. Tap Resume once it is reachable.";
+            String host = h.find() ? h.group(1) : c.getString(R.string.setup_service_apple_server_fallback);
+            return c.getString(R.string.setup_service_dns_error, host);
         }
         if (e instanceof java.net.SocketTimeoutException || m.contains("timed out") || m.contains("connection ended")
                 || m.contains("closed the connection")) {
-            return "Apple's servers stopped answering. Tap Resume: it goes on where it stopped.";
+            return c.getString(R.string.setup_service_timeout_error);
         }
         if (e instanceof IpswFetch.HttpError) {
             int code = ((IpswFetch.HttpError) e).code;
-            return code == 404 || code == 410 ? "Apple no longer serves this iOS file." : "Apple's server refused the download (HTTP " + code + ").";
+            return code == 404 || code == 410 ? c.getString(R.string.setup_service_http_gone_error)
+                    : c.getString(R.string.setup_service_http_refused_error, code);
         }
         if (m.contains("ENOSPC") || m.contains("No space left")) {
-            return "The phone is full. Free some space, then tap Resume.";
+            return c.getString(R.string.setup_service_disk_full_error);
         }
         if (m.contains("damaged in transfer")) {
-            return "A file came damaged; that part is downloaded again when you tap Resume.";
+            return c.getString(R.string.setup_service_damaged_error);
         }
         return m;
     }

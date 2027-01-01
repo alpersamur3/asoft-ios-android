@@ -35,7 +35,7 @@ public class WadbPairService extends Service {
     private volatile int port = -1;
     private volatile boolean pairing, done;
     private final android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
-    private final Runnable giveUp = () -> finish("Pairing stopped: no code came in ten minutes. Start it again from the app.");
+    private final Runnable giveUp = () -> finish(getString(R.string.wadb_pair_timeout_status));
 
     static void start(Context c) {
         c.startForegroundService(new Intent(c, WadbPairService.class));
@@ -66,23 +66,25 @@ public class WadbPairService extends Service {
     private Notification notification(String text, boolean ask, boolean ongoing) {
         NotificationManager nm = getSystemService(NotificationManager.class);
         // high: it has to come up over Settings' pairing dialog, where the user is
-        nm.createNotificationChannel(new NotificationChannel(CHANNEL, "Pairing with Wireless debugging", NotificationManager.IMPORTANCE_HIGH));
+        nm.createNotificationChannel(new NotificationChannel(CHANNEL, getString(R.string.wadb_pair_channel_name),
+                NotificationManager.IMPORTANCE_HIGH));
         Notification.Builder n = new Notification.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.ic_stat_asoft)
-                .setContentTitle(Brand.titled("pairing"))
+                .setContentTitle(Brand.titled(getString(R.string.wadb_pair_title_suffix)))
                 .setContentText(text)
                 .setStyle(new Notification.BigTextStyle().bigText(text))
                 .setOngoing(ongoing)
                 .setOnlyAlertOnce(!ask)
                 .setContentIntent(PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE));
         if (ask) {
-            RemoteInput in = new RemoteInput.Builder(KEY_CODE).setLabel("Pairing code").build();
+            RemoteInput in = new RemoteInput.Builder(KEY_CODE).setLabel(getString(R.string.settings_wadb_code_title)).build();
             // mutable: Android writes the typed code into it
-            n.addAction(new Notification.Action.Builder(null, "Enter the code",
+            n.addAction(new Notification.Action.Builder(null, getString(R.string.wadb_pair_enter_code_action),
                     self("code", PendingIntent.FLAG_MUTABLE | PendingIntent.FLAG_UPDATE_CURRENT)).addRemoteInput(in).build());
         }
         if (ongoing) {
-            n.addAction(new Notification.Action.Builder(null, "Cancel", self("cancel", PendingIntent.FLAG_IMMUTABLE)).build());
+            n.addAction(new Notification.Action.Builder(null, getString(R.string.common_cancel),
+                    self("cancel", PendingIntent.FLAG_IMMUTABLE)).build());
         }
         return n.build();
     }
@@ -92,8 +94,9 @@ public class WadbPairService extends Service {
         startForeground(ID, notification(text, ask, true), ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
     }
 
-    private static final String SEARCHING = "Open Settings > Developer options > Wireless debugging and tap "
-            + "\"Pair device with pairing code\". Stay on that screen: this notification then asks for its code.";
+    private String searching() {
+        return getString(R.string.wadb_pair_searching_status);
+    }
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
@@ -113,7 +116,7 @@ public class WadbPairService extends Service {
             Bundle b = RemoteInput.getResultsFromIntent(intent);
             CharSequence typed = b == null ? null : b.getCharSequence(KEY_CODE);
             if (state == null) {
-                show(SEARCHING, false);     // the service was gone (its notification is from another life): start over
+                show(searching(), false);     // the service was gone (its notification is from another life): start over
                 look();
             } else if (typed != null) {
                 pair(typed.toString());
@@ -121,7 +124,7 @@ public class WadbPairService extends Service {
             return START_NOT_STICKY;
         }
         done = false;
-        show(SEARCHING, false);
+        show(searching(), false);
         look();
         main.removeCallbacks(giveUp);
         main.postDelayed(giveUp, GIVE_UP_MS);
@@ -140,9 +143,9 @@ public class WadbPairService extends Service {
             port = p;
             portFound = p > 0;
             if (p > 0) {
-                show("The pairing dialog is open: type its six digits here (Enter the code).", true);
+                show(getString(R.string.wadb_pair_dialog_open_status), true);
             } else {
-                show(SEARCHING, false);
+                show(searching(), false);
             }
         }));
         mdns.start();
@@ -170,17 +173,16 @@ public class WadbPairService extends Service {
     private void pairWith(String code, int given) {
         int p = given > 0 ? given : port;
         if (code == null || code.length() != 6) {
-            show("The code has six digits. Type it again (Enter the code).", true);
+            show(getString(R.string.wadb_pair_six_digits_status), true);
             return;
         }
         if (p <= 0) {
-            show("The pairing dialog was not found. Type the code, a space, and the port the dialog shows after "
-                    + "the colon (as in 123456 37215).", true);
+            show(getString(R.string.wadb_pair_no_dialog_status), true);
             return;
         }
         int usePort = p;
         pairing = true;
-        show("Pairing…", false);
+        show(getString(R.string.settings_wadb_pairing), false);
         new Thread(() -> {
             String said;
             boolean ok = false;
@@ -195,14 +197,13 @@ public class WadbPairService extends Service {
                     out = null;
                     AppLog.note(this, "wireless adb: paired, but the first connection failed: " + e);
                 }
-                said = "2000".equals(out) ? "Paired and connected. The app now frees memory while iOS runs."
-                        : "Paired. The connection did not open yet (" + WirelessAdb.status(this) + "); the app tries again when iOS runs.";
+                said = "2000".equals(out) ? getString(R.string.wadb_pair_connected_status)
+                        : getString(R.string.wadb_pair_paired_status, WirelessAdb.status(this));
             } catch (AdbPairing.WrongCode e) {
-                said = "That code did not match. Settings shows a new one now: tap \"Pair device with pairing code\" "
-                        + "again and type the new code here.";
+                said = getString(R.string.wadb_pair_wrong_code_status);
             } catch (IOException e) {
                 AppLog.note(this, "wireless adb: pairing failed: " + e);
-                said = "Pairing did not work (" + e.getMessage() + "). Open the pairing dialog again and type its code here.";
+                said = getString(R.string.wadb_pair_failed_status, e.getMessage());
             }
             boolean paired = ok;
             String text = said;

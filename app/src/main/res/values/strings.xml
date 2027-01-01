@@ -1016,4 +1016,102 @@
     <string name="onboarding_probe_offline_status">offline, skipped</string>
     <string name="onboarding_probe_listed_status">this chip is on the list</string>
     <string name="onboarding_probe_unlisted_status">no report for this chip yet</string>
+
+    <!-- Background services, notifications, and runtime hints (HostedService, SetupService, WadbPairService,
+         HostedWalkTracker, VisionCamera2). Plain Java text from SetupService.title / holdText, HostedData, HostedGate,
+         HostedRules, HostedLeftover, HostedLimitText, HostedAddon*, HostedSetupText, HostedUpdate, PauseAfter,
+         SlowCores, OwnAnswer, GuestHalt, Ipa27 and Brand stays in those classes on purpose for their JVM unit tests;
+         AppLog/Log lines stay English. Reuses common_cancel, setup_run_pause_button, setup_hosted_resume_button,
+         ipa27_starting_status, setup_hosted_refusal_running_error, setup_hosted_waiting_wifi_status,
+         hosted_limit_start_failed_toast, settings_wadb_code_title and settings_wadb_pairing. -->
+    <!-- %1$s: the running system's name (such as iOS 27 or macOS) -->
+    <string name="hosted_service_stop_action">Stop %1$s</string>
+    <!-- %1$s: the current installer step; %2$d: progress percentage (0 to 100) -->
+    <string name="hosted_service_ipa_progress_text">%1$s (%2$d %%)</string>
+    <!-- %1$s: the app's name -->
+    <string name="hosted_service_ipa_installing_title">Installing %1$s in iOS 27</string>
+    <string name="hosted_service_ipa_installed_title">App installed in iOS 27</string>
+    <string name="hosted_service_ipa_failed_title">App not installed in iOS 27</string>
+    <!-- %1$s: the system's name -->
+    <string name="hosted_service_turned_off_title">%1$s was turned off</string>
+    <!-- %1$s: the system's name -->
+    <string name="hosted_service_stopping_status">Stopping %1$s</string>
+    <!-- %1$s: the system's name -->
+    <string name="hosted_service_running_status">%1$s is running</string>
+    <string name="hosted_service_not_started_status">Not started</string>
+    <!-- %1$s: the system's name -->
+    <string name="hosted_service_starting_status">Starting %1$s</string>
+    <!-- %1$s: which two systems cannot run at once, as HostedRules.onlyOne() gives it -->
+    <string name="hosted_service_refusal_setup_running">%1$s: a setup is running</string>
+    <string name="hosted_service_vision_plugin_missing">visionOS\'s GPU plug-in is not in its set as listed, and visionOS draws with it only. Open the setup and tap Resume: it gets the plug-in again.</string>
+    <string name="hosted_service_vision_plugin_missing_short">visionOS\'s GPU plug-in is not in its set (kernel.kc.gpuaddon).</string>
+    <!-- %1$s: the error message -->
+    <string name="hosted_service_addon_failed">The GPU plug-in of this version could not be put beside the kernel: %1$s</string>
+    <!-- %1$s: free space in GB (such as 1.2); %2$s: required free space in GB (such as 2.0) -->
+    <string name="hosted_service_no_room_for_store">Not enough room for the Data store: %1$s GB free, %2$s GB needed</string>
+    <!-- %1$s: the system's name; %2$s: why it did not start -->
+    <string name="hosted_service_did_not_start">%1$s did not start: %2$s</string>
+    <!-- %1$s: the system's name -->
+    <string name="hosted_service_did_not_start_process">%1$s did not start: the process could not be made</string>
+    <!-- %1$s: the system's name -->
+    <string name="hosted_service_turning_off_out_of_room">Turning %1$s off: the phone is out of room</string>
+
+    <string name="setup_service_channel_name">Setup</string>
+    <!-- %1$s: current setup step description -->
+    <string name="setup_service_pausing_status">Pausing: %1$s</string>
+    <string name="setup_service_waiting_network_status">Waiting for a network</string>
+    <!-- %1$s: the exception message -->
+    <string name="setup_service_app_error">The setup stopped on an error of the app\'s (%1$s). Tap Resume to try again; please share the log.</string>
+    <string name="setup_service_cancelled_status">Cancelled</string>
+    <string name="setup_service_stopped_status">Stopped</string>
+    <!-- %1$s: why the setup stopped -->
+    <string name="setup_service_stopped_error">Stopped: %1$s</string>
+    <!-- %1$s: downloaded size in GB; %2$s: total size in GB -->
+    <string name="setup_service_downloading_status">Downloading from Apple: %1$s of %2$s GB</string>
+    <string name="setup_service_apple_server_fallback">Apple\'s server</string>
+    <!-- %1$s: hostname that failed DNS lookup (or "Apple's server") -->
+    <string name="setup_service_dns_error">The phone could not look up %1$s: no internet connection, or a Private DNS, VPN or ad blocker that does not answer for it. Tap Resume once it is reachable.</string>
+    <string name="setup_service_timeout_error">Apple\'s servers stopped answering. Tap Resume: it goes on where it stopped.</string>
+    <string name="setup_service_http_gone_error">Apple no longer serves this iOS file.</string>
+    <!-- %1$d: HTTP status code -->
+    <string name="setup_service_http_refused_error">Apple\'s server refused the download (HTTP %1$d).</string>
+    <string name="setup_service_disk_full_error">The phone is full. Free some space, then tap Resume.</string>
+    <string name="setup_service_damaged_error">A file came damaged; that part is downloaded again when you tap Resume.</string>
+
+    <string name="wadb_pair_timeout_status">Pairing stopped: no code came in ten minutes. Start it again from the app.</string>
+    <string name="wadb_pair_channel_name">Pairing with Wireless debugging</string>
+    <string name="wadb_pair_title_suffix">pairing</string>
+    <string name="wadb_pair_enter_code_action">Enter the code</string>
+    <string name="wadb_pair_searching_status">Open Settings > Developer options > Wireless debugging and tap \"Pair device with pairing code\". Stay on that screen: this notification then asks for its code.</string>
+    <string name="wadb_pair_dialog_open_status">The pairing dialog is open: type its six digits here (Enter the code).</string>
+    <string name="wadb_pair_six_digits_status">The code has six digits. Type it again (Enter the code).</string>
+    <string name="wadb_pair_no_dialog_status">The pairing dialog was not found. Type the code, a space, and the port the dialog shows after the colon (as in 123456 37215).</string>
+    <string name="wadb_pair_connected_status">Paired and connected. The app now frees memory while iOS runs.</string>
+    <!-- %1$s: Wireless debugging connection status, as WirelessAdb.status() gives it -->
+    <string name="wadb_pair_paired_status">Paired. The connection did not open yet (%1$s); the app tries again when iOS runs.</string>
+    <string name="wadb_pair_wrong_code_status">That code did not match. Settings shows a new one now: tap \"Pair device with pairing code\" again and type the new code here.</string>
+    <!-- %1$s: the error message -->
+    <string name="wadb_pair_failed_status">Pairing did not work (%1$s). Open the pairing dialog again and type its code here.</string>
+
+    <string name="vision_walk_too_dark_toast">Walking: too dark for the camera, the position is held</string>
+    <string name="vision_walk_too_little_toast">Walking: the camera sees too little (a bare wall, a covered lens), the position is held</string>
+    <string name="vision_walk_too_fast_toast">Walking: moving too fast for the camera, the position is held</string>
+    <string name="vision_walk_camera_busy_toast">Walking: another app uses the camera, the position is held</string>
+    <string name="vision_walk_camera_unavailable_toast">Walking stopped: the camera is not available (another app may use it). Seated for now.</string>
+    <!-- %1$s: ARCore UnavailableException class name -->
+    <string name="vision_walk_ar_unavailable_toast">Walking does not run on this phone (Google Play Services for AR: %1$s). Seated for now.</string>
+    <!-- %1$s: the error message -->
+    <string name="vision_walk_stopped_toast">Walking stopped: %1$s. Seated for now.</string>
+
+    <string name="vision_camera_no_back_error">no camera on the back says what it sees</string>
+    <string name="vision_camera_taken_error">another app took the camera</string>
+    <!-- %1$d: Android CameraDevice error code -->
+    <string name="vision_camera_error">camera error %1$d</string>
+    <!-- %1$s: the exception -->
+    <string name="vision_camera_not_opened_error">not opened: %1$s</string>
+    <string name="vision_camera_stream_refused_error">the stream was refused</string>
+    <!-- %1$s: the exception -->
+    <string name="vision_camera_no_session_error">no session: %1$s</string>
+    <!-- %1$s: the exception -->
+    <string name="vision_camera_no_pictures_error">no pictures: %1$s</string>
 </resources>
