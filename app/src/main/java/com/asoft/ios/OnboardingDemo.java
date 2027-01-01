@@ -1,5 +1,6 @@
 package com.asoft.ios;
 
+import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
 
@@ -12,7 +13,7 @@ final class OnboardingDemo {
     private OnboardingDemo() {}
 
     /** Plays the script into {@code to} on the main thread; the returned Runnable stops it. */
-    static Runnable play(String script, OnboardingProbe.Listener to) {
+    static Runnable play(Context c, String script, OnboardingProbe.Listener to) {
         Handler h = new Handler(Looper.getMainLooper());
         boolean strong = !"weak".equals(script);
         String[] value;
@@ -31,8 +32,9 @@ final class OnboardingDemo {
         }
         for (int i = 0; i < OnboardingProbe.ROWS; i++) {
             int row = i;
-            h.postDelayed(() -> to.row(row, OnboardingProbe.label(row), "checking", OnboardingProbe.CHECKING), begin[i]);
-            h.postDelayed(() -> to.row(row, OnboardingProbe.label(row), value[row], state[row]), end[i]);
+            String label = OnboardingProbe.label(c, row);
+            h.postDelayed(() -> to.row(row, label, "checking", OnboardingProbe.CHECKING), begin[i]);
+            h.postDelayed(() -> to.row(row, label, value[row], state[row]), end[i]);
         }
         h.postDelayed(() -> to.done(pick(script)), end[OnboardingProbe.ROWS - 1] + 100);
         return () -> h.removeCallbacksAndMessages(null);

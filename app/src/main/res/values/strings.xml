@@ -967,4 +967,53 @@
     <string name="made_up_build_failed_message">There is no port for this phone, and one could not be made up from it: %1$s. Nothing was changed.</string>
     <!-- %1$s: the error message -->
     <string name="made_up_read_failed_message">The phone could not be read (%1$s). Nothing was changed.</string>
+
+    <!-- First-run onboarding screen (OnboardingView, OnboardingProbe). Plain Java text from OnboardingPick,
+         WhatsNewText and Brand stays in those classes on purpose for their JVM unit tests; debug-only OnboardingDemo
+         scripted fixtures stay English. Reuses home_not_now_button, logs_done_button, common_close and
+         rooted_warn_tested_title. -->
+    <string name="onboarding_plant_button">Plant the seed</string>
+    <string name="onboarding_plant_note">This checks the phone. Nothing is downloaded yet.</string>
+    <string name="onboarding_checking_title">Looking at this phone</string>
+    <string name="onboarding_shake_body">Shake the phone: what runs here falls.</string>
+    <string name="onboarding_shake_button">Shake the tree</string>
+    <string name="onboarding_tap_body">Tap an apple to open it.</string>
+    <string name="onboarding_tap_green_body">Tap an apple to open it. Green ones do not run here.</string>
+    <string name="onboarding_tap_why_body">Tap an apple to see why.</string>
+    <string name="onboarding_skip_link">Skip</string>
+    <string name="onboarding_back_button">Back to the tree</string>
+    <string name="onboarding_other_systems_link">See the other systems</string>
+    <string name="onboarding_row_checking_status">checking</string>
+    <!-- %1$s: the experimental system's name -->
+    <string name="onboarding_apple_experiment_desc">%1$s, an experiment</string>
+    <!-- %1$s: the system's name -->
+    <string name="onboarding_apple_runs_desc">%1$s, runs on this phone</string>
+    <!-- %1$s: the system's name; %2$s: why it does not run here -->
+    <string name="onboarding_apple_status_desc">%1$s, %2$s</string>
+    <!-- %1$s: the system's name (such as iOS 27 or macOS) -->
+    <string name="onboarding_get_button">Get %1$s</string>
+
+    <string name="onboarding_probe_chip_label">Chip</string>
+    <string name="onboarding_probe_memory_label">Memory</string>
+    <string name="onboarding_probe_ios27_label">iOS 27 test</string>
+    <!-- %1$d: number of CPU cores -->
+    <plurals name="onboarding_probe_cores_value">
+        <item quantity="one">%1$d core</item>
+        <item quantity="other">%1$d cores</item>
+    </plurals>
+    <!-- %1$s: SoC model name; %2$d: number of CPU cores -->
+    <plurals name="onboarding_probe_soc_cores_value">
+        <item quantity="one">%1$s, %2$d core</item>
+        <item quantity="other">%1$s, %2$d cores</item>
+    </plurals>
+    <!-- %1$s: total phone RAM in GB (such as 12.0) -->
+    <string name="onboarding_probe_ram_gb_value">%1$s GB</string>
+    <string name="onboarding_probe_not_in_build_status">not in this build</string>
+    <string name="onboarding_probe_fits_root_status">fits with root</string>
+    <string name="onboarding_probe_does_not_fit_status">does not fit this phone</string>
+    <string name="onboarding_probe_fits_status">fits this phone</string>
+    <string name="onboarding_probe_fits_untried_status">fits, not tried on this model</string>
+    <string name="onboarding_probe_offline_status">offline, skipped</string>
+    <string name="onboarding_probe_listed_status">this chip is on the list</string>
+    <string name="onboarding_probe_unlisted_status">no report for this chip yet</string>
 </resources>
