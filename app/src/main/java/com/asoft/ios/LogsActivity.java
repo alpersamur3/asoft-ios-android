@@ -249,7 +249,7 @@ public class LogsActivity extends Activity {
                 + " \u00b7 " + (appLog > 0 ? size(appLog) : getString(R.string.logs_app_log_empty_message)), v -> open(APP_LOG));
         // iOS 27's own log, read from its Data store: a row only where there is a store and this build has the reader
         if ((filter == null || LogsFilter.IDS[0].equals(filter)) && IosLogShare.offered(this)) {
-            activityRow(Ui.FAINT, 1f, IosLogShare.TITLE, "From the iPhone's data, as a .zip for a GitHub issue. iOS 27 must be off.",
+            activityRow(Ui.FAINT, 1f, getString(R.string.ios_log_share_title), getString(R.string.logs_ios_log_body),
                     v -> IosLogShare.ask(this));
         }
         if (running.isEmpty() && filter != null) {
@@ -312,8 +312,8 @@ public class LogsActivity extends Activity {
         Sheet.with(this)
                 .title(r.summary())
                 .text(MainActivity.nice(r.time) + ". " + ActivityText.sentence(r.kind, r.crash, cause))
-                .button("Full log", false, () -> open(RECORD + r.id))
-                .link("Share the log", () -> CrashReport.share(this, r))
+                .button(getString(R.string.logs_full_log_button), false, () -> open(RECORD + r.id))
+                .link(getString(R.string.crash_report_share_log_label), () -> CrashReport.share(this, r))
                 .link(getString(R.string.logs_report_button), () -> CrashReport.openIssue(this, r))
                 .show();
     }

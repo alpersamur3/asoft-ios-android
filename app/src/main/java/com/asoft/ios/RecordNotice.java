@@ -74,7 +74,7 @@ final class RecordNotice {
         TextView ask = new TextView(a);
         ask.setTextSize(13.5f);
         ask.setTextColor(TEXT);
-        ask.setText("If something went wrong, please share this log.");
+        ask.setText(R.string.record_notice_ask_body);
         ask.setPadding(0, dp(8), dp(8), 0);
         root.addView(ask);
         more = new TextView(a);
@@ -87,17 +87,17 @@ final class RecordNotice {
         LinearLayout row = new LinearLayout(a);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setPadding(-dp(14), dp(2), 0, 0);
-        row.addView(link("Share log", ACCENT, v -> {
+        row.addView(link(a.getString(R.string.record_notice_share_link), ACCENT, v -> {
             if (record != null) {
                 CrashReport.share(a, record);
             }
         }));
-        row.addView(link("Report on GitHub", ACCENT, v -> {
+        row.addView(link(a.getString(R.string.logs_report_button), ACCENT, v -> {
             if (record != null) {
                 CrashReport.openIssue(a, record);
             }
         }));
-        row.addView(link("Dismiss", DIM, v -> {
+        row.addView(link(a.getString(R.string.record_notice_dismiss_link), DIM, v -> {
             // every unseen one: the notice does not come back one by one (Logs keeps them all)
             CrashReport.seenAll(a);
             look();
@@ -175,7 +175,7 @@ final class RecordNotice {
                 String why = causeLine(r);
                 cause.setText(why);
                 cause.setVisibility(why.isEmpty() ? View.GONE : View.VISIBLE);
-                more.setText(n == 1 ? "1 more in Logs" : n + " more in Logs");
+                more.setText(a.getResources().getQuantityString(R.plurals.record_notice_more_body, n, n));
                 more.setVisibility(n > 0 ? View.VISIBLE : View.GONE);
             });
         }, "record-notice").start();

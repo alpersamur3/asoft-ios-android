@@ -1116,4 +1116,78 @@
     <string name="vision_camera_no_session_error">no session: %1$s</string>
     <!-- %1$s: the exception -->
     <string name="vision_camera_no_pictures_error">no pictures: %1$s</string>
+
+    <!-- Crash report dialog shell, iOS 27 log share, port request flow, unseen record notice, and remaining 0.2.x UI
+         additions (CrashReport, IosLogShare, PortRequestFlow, RecordNotice, LogsActivity, LogsZipFlow, SetupActivity,
+         HostedScreenActivity, HostedPanel, Ask, SystemStrip, MemoryCleaner, WirelessAdb). Crash/log/zip report bodies,
+         END_MARK, AppLog lines, and plain Java model text pinned by JVM unit tests stay in Java on purpose. Reuses
+         common_ok, common_cancel, common_close, works_report_open_github_button, logs_report_button,
+         port_request_read_it_link, system_page_device_desc, settings_wadb_not_paired and settings_wadb_paired. -->
+    <string name="crash_report_already_opened_title">Already opened</string>
+    <string name="crash_report_already_opened_message">You opened a report for this today. A second one only repeats the first. Open it again?</string>
+    <string name="crash_report_open_again_button">Open again</string>
+    <string name="crash_report_share_log_label">Share the log</string>
+    <!-- %1$s: the I/O error message -->
+    <string name="crash_report_write_failed_toast">The file was not written: %1$s</string>
+    <string name="crash_report_share_file_chooser">Share the log as a file</string>
+    <string name="crash_report_none_toast">No crash was recorded</string>
+    <string name="crash_report_explain_body">Nothing is sent by itself. \"Open on GitHub\" opens a new issue on GitHub (an account is needed) with this text filled in; you read it there and submit it yourself. Paths inside the app are shortened and nothing personal is included.</string>
+    <!-- %1$s: the record's one-line summary -->
+    <string name="crash_report_title">Report: %1$s</string>
+    <string name="crash_report_copy_button">Copy</string>
+    <string name="crash_report_copied_toast">Copied</string>
+
+    <string name="ios_log_share_title">Share iOS 27\'s own log</string>
+    <string name="ios_log_share_menu_row">Share iOS 27\'s own log…</string>
+    <string name="ios_log_share_confirm_message">This reads the log iOS 27 kept during its last start from the iPhone\'s data and makes one .zip you can attach to a GitHub issue. iOS 27 must be off, and it stays off while this runs. The data is only read, never changed.\n\nThe log can hold the names of apps, Wi-Fi networks and accounts of this iPhone: look at it before you post it in public.</string>
+    <string name="ios_log_share_reading_message">Reading iOS 27\'s log from the iPhone\'s data… This can take a minute or two.</string>
+    <!-- %1$s: the error message -->
+    <string name="ios_log_share_read_failed_error">The log could not be read: %1$s</string>
+    <!-- %1$s: the app name (Brand.NAME) -->
+    <string name="ios_log_share_subject">%1$s: iOS 27\'s log</string>
+    <string name="ios_log_share_chooser">Share iOS 27\'s log</string>
+
+    <string name="port_request_flow_collecting_title">Collecting the facts</string>
+    <string name="port_request_flow_collecting_message">Read only. It takes a few seconds.</string>
+    <string name="port_request_flow_read_failed_title">The phone could not be read</string>
+    <!-- %1$s: the error message -->
+    <string name="port_request_flow_read_failed_message">Reading failed (%1$s). Nothing was sent.</string>
+
+    <string name="record_notice_ask_body">If something went wrong, please share this log.</string>
+    <string name="record_notice_share_link">Share log</string>
+    <string name="record_notice_dismiss_link">Dismiss</string>
+    <!-- %1$d: how many other unseen records are in Logs -->
+    <plurals name="record_notice_more_body">
+        <item quantity="one">1 more in Logs</item>
+        <item quantity="other">%1$d more in Logs</item>
+    </plurals>
+
+    <string name="logs_ios_log_body">From the iPhone\'s data, as a .zip for a GitHub issue. iOS 27 must be off.</string>
+    <string name="logs_full_log_button">Full log</string>
+    <string name="logs_zip_app_log_label">The app\'s log</string>
+    <!-- %1$s: the filtered system's name -->
+    <string name="logs_zip_app_log_system_label">The app\'s log around %1$s\'s runs and setups</string>
+    <!-- %1$s: the rooted session log's heading -->
+    <string name="logs_zip_rooted_log_label">Rooted mode: %1$s (its last lines)</string>
+    <string name="logs_zip_rooted_port_label">Rooted mode: this phone\'s port file</string>
+    <string name="logs_zip_report_desc">the phone, the app, your words</string>
+    <!-- %1$s: entry file name inside the zip; %2$s: total size; %3$s: cap size that goes into the zip -->
+    <string name="logs_zip_item_cut_sub">%1$s \u0020·\u0020 %2$s (its last %3$s go in)</string>
+
+    <string name="setup_wifi_only_label">Download on Wi-Fi only</string>
+    <string name="setup_wifi_only_on_note">Off lets the downloads use mobile data too. iOS 27 alone is about 11.4 GB.</string>
+    <string name="setup_wifi_only_off_note">The downloads use mobile data too when there is no Wi-Fi.</string>
+
+    <string name="hosted_screen_home_opening_toast">Home is opening</string>
+
+    <string name="memory_cleaner_not_paired_status">Wireless debugging is not paired: the apps cannot be listed (the kill still ends this app\'s background processes on Android 13 and older).</string>
+    <!-- %1$s: the error message -->
+    <string name="memory_cleaner_list_failed_status">Could not list the apps: %1$s</string>
+
+    <string name="wadb_status_needs_android_11">Needs Android 11 or later</string>
+    <string name="wadb_status_key_refused">Paired, but the phone no longer accepts the key: pair again</string>
+    <string name="wadb_status_connected">Paired and connected</string>
+    <string name="wadb_status_off">Paired; Wireless debugging is off now</string>
+    <!-- %1$s: the last connection error -->
+    <string name="wadb_status_not_connected">Paired; not connected: %1$s</string>
 </resources>

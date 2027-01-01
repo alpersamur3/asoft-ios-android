@@ -258,21 +258,22 @@ final class WirelessAdb {
     /** One line for the screen: the pairing and the connection as they are now. */
     static String status(Context c) {
         if (!supported()) {
-            return "Needs Android 11 or later";
+            return c.getString(R.string.wadb_status_needs_android_11);
         }
         if (!paired(c)) {
-            return "Not paired";
+            return c.getString(R.string.settings_wadb_not_paired);
         }
         if (refused(c)) {
-            return "Paired, but the phone no longer accepts the key: pair again";
+            return c.getString(R.string.wadb_status_key_refused);
         }
         if (connected()) {
-            return "Paired and connected";
+            return c.getString(R.string.wadb_status_connected);
         }
         if (switchedOn(c) == 0) {
-            return "Paired; Wireless debugging is off now";
+            return c.getString(R.string.wadb_status_off);
         }
         String e = lastError;
-        return "Paired" + (e == null ? "" : "; not connected: " + e);
+        return e == null ? c.getString(R.string.settings_wadb_paired)
+                : c.getString(R.string.wadb_status_not_connected, e);
     }
 }

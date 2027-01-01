@@ -1124,7 +1124,7 @@ public class HostedScreenActivity extends Activity {
         } else if (coverState == COVER_NONE && HostedService.system().homeKey()) {
             if (HostedService.system().vision() && !homeGuard.press(SystemClock.uptimeMillis(), screenView.covered())) {
                 Log.i(TAG, "screen: Home: not sent, visionOS has not answered the press before yet");
-                Toast.makeText(this, "Home is opening", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.hosted_screen_home_opening_toast, Toast.LENGTH_SHORT).show();
                 return;
             }
             // no swipe up: the watch's Home is the Digital Crown's press, iOS 7's the Home button; both are the home key

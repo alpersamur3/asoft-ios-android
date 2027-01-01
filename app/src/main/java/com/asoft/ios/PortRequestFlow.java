@@ -58,7 +58,7 @@ final class PortRequestFlow {
                     read(a, port, tried, orElse);
                 } else {
                     new Ask(a).setTitle(PortRequest.noRootTitle()).setMessage(PortRequest.noRootText(g))
-                            .setPositiveButton("OK", (d, w) -> then(orElse)).show();
+                            .setPositiveButton(a.getString(R.string.common_ok), (d, w) -> then(orElse)).show();
                 }
             });
         }, "port-request-grant").start();
@@ -69,7 +69,8 @@ final class PortRequestFlow {
     }
 
     private static void read(Activity a, PortFile port, PortRequest.Tried tried, Runnable orElse) {
-        Ask.Shown reading = waiting(a, "Collecting the facts", "Read only. It takes a few seconds.");
+        Ask.Shown reading = waiting(a, a.getString(R.string.port_request_flow_collecting_title),
+                a.getString(R.string.port_request_flow_collecting_message));
         new Thread(() -> {
             PortRequest.Draft draft;
             try {
@@ -81,9 +82,10 @@ final class PortRequestFlow {
                         reading.dismiss();
                     }
                     if (!gone(a)) {
-                        new Ask(a).setTitle("The phone could not be read")
-                                .setMessage("Reading failed (" + RootedShell.oneLine(String.valueOf(e.getMessage()))
-                                        + "). Nothing was sent.").setPositiveButton("OK", (d, w) -> then(orElse)).show();
+                        new Ask(a).setTitle(a.getString(R.string.port_request_flow_read_failed_title))
+                                .setMessage(a.getString(R.string.port_request_flow_read_failed_message,
+                                        RootedShell.oneLine(String.valueOf(e.getMessage()))))
+                                .setPositiveButton(a.getString(R.string.common_ok), (d, w) -> then(orElse)).show();
                     }
                 });
                 return;

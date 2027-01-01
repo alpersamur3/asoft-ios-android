@@ -249,7 +249,7 @@ final class Ask {
                 }
             }
             if (items != null && !capsuleDone && neg == null && cancelable) {
-                sheet.link("Cancel", null);
+                sheet.link(a.getString(R.string.common_cancel), null);
             }
             sheet.cancelable(cancelable && canceledOutside && !(noButtons && items == null));
             sheet.onClosed(() -> {

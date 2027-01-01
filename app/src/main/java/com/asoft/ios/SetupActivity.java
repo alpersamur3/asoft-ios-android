@@ -587,9 +587,8 @@ public class SetupActivity extends Activity {
     private android.widget.Switch wifi;
     private TextView wifiNote;
 
-    static String wifiNote(boolean on) {
-        return on ? "Off lets the downloads use mobile data too. iOS 27 alone is about 11.4 GB."
-                : "The downloads use mobile data too when there is no Wi-Fi.";
+    private String wifiNote(boolean on) {
+        return getString(on ? R.string.setup_wifi_only_on_note : R.string.setup_wifi_only_off_note);
     }
 
     private void show() {
@@ -615,7 +614,7 @@ public class SetupActivity extends Activity {
         box.addView(title);
         // one switch for every system's download, in plain view (it was at the bottom of each section's Details)
         wifi = new android.widget.Switch(this);
-        wifi.setText("Download on Wi-Fi only");
+        wifi.setText(R.string.setup_wifi_only_label);
         wifi.setTextColor(Ui.TEXT);
         wifi.setTextSize(15);
         // iOS's colours: green when on (the dark theme's own switch hardly shows)

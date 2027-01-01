@@ -1105,10 +1105,10 @@ final class CrashReport {
             return;
         }
         new Ask(a)
-                .setTitle("Already opened")
-                .setMessage("You opened a report for this today. A second one only repeats the first. Open it again?")
-                .setPositiveButton("Open again", (d, w) -> go.run())
-                .setNegativeButton("Cancel", null)
+                .setTitle(a.getString(R.string.crash_report_already_opened_title))
+                .setMessage(a.getString(R.string.crash_report_already_opened_message))
+                .setPositiveButton(a.getString(R.string.crash_report_open_again_button), (d, w) -> go.run())
+                .setNegativeButton(a.getString(R.string.common_cancel), null)
                 .show();
     }
 
@@ -1198,7 +1198,7 @@ final class CrashReport {
         }
         a.startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain")
                 .putExtra(Intent.EXTRA_SUBJECT, Brand.titled(subject))
-                .putExtra(Intent.EXTRA_TEXT, text + END_MARK), "Share the log"));
+                .putExtra(Intent.EXTRA_TEXT, text + END_MARK), a.getString(R.string.crash_report_share_log_label)));
     }
 
     /**
@@ -1222,7 +1222,8 @@ final class CrashReport {
                 }
                 java.nio.file.Files.write(f.toPath(), text.getBytes(StandardCharsets.UTF_8));
             } catch (IOException e) {
-                a.runOnUiThread(() -> Toast.makeText(a, "The file was not written: " + e.getMessage(), Toast.LENGTH_LONG).show());
+                a.runOnUiThread(() -> Toast.makeText(a, a.getString(R.string.crash_report_write_failed_toast, e.getMessage()),
+                        Toast.LENGTH_LONG).show());
                 return;
             }
             a.runOnUiThread(() -> {
@@ -1235,7 +1236,7 @@ final class CrashReport {
                         .putExtra(Intent.EXTRA_STREAM, u)
                         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 send.setClipData(ClipData.newRawUri(f.getName(), u));
-                a.startActivity(Intent.createChooser(send, "Share the log as a file"));
+                a.startActivity(Intent.createChooser(send, a.getString(R.string.crash_report_share_file_chooser)));
             });
         }, "share-file").start();
     }
@@ -1254,7 +1255,7 @@ final class CrashReport {
     /** As show() above, with @lead (null: none) first: what the screen that opens it has to add (ScreenActivity.COMPAT_TEXT). */
     static void show(Activity a, Record r, String lead) {
         if (r == null) {
-            Toast.makeText(a, "No crash was recorded", Toast.LENGTH_SHORT).show();
+            Toast.makeText(a, R.string.crash_report_none_toast, Toast.LENGTH_SHORT).show();
             return;
         }
         String title = reportTitle(r);
@@ -1272,9 +1273,7 @@ final class CrashReport {
         }
         TextView explain = new TextView(a);
         explain.setTextSize(14);
-        explain.setText("Nothing is sent by itself. \"Open on GitHub\" opens a new issue on GitHub (an account is needed) with this"
-                + " text filled in; you read it there and submit it yourself. Paths inside the app are shortened and nothing"
-                + " personal is included.");
+        explain.setText(R.string.crash_report_explain_body);
         col.addView(explain);
         TextView text = new TextView(a);
         text.setText(all);
@@ -1286,15 +1285,15 @@ final class CrashReport {
         ScrollView sv = new ScrollView(a);
         sv.addView(col);
         new Ask(a)
-                .setTitle("Report: " + r.summary())
+                .setTitle(a.getString(R.string.crash_report_title, r.summary()))
                 .setView(sv)
-                .setPositiveButton("Open on GitHub", (dl, w) -> once(a, CrashText.reportKey(today(), r.kind, r.cause),
+                .setPositiveButton(a.getString(R.string.works_report_open_github_button), (dl, w) -> once(a, CrashText.reportKey(today(), r.kind, r.cause),
                         () -> ReportAsk.ask(a, true, typed -> openIssueWith(a, r, typed, null))))
-                .setNeutralButton("Copy", (dl, w) -> {
+                .setNeutralButton(a.getString(R.string.crash_report_copy_button), (dl, w) -> {
                     copy(a, all);
-                    Toast.makeText(a, "Copied", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(a, R.string.crash_report_copied_toast, Toast.LENGTH_SHORT).show();
                 })
-                .setNegativeButton("Close", null)
+                .setNegativeButton(a.getString(R.string.common_close), null)
                 .show();
     }
 
