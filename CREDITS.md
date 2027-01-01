@@ -101,7 +101,9 @@ fix's commit names. Names are GitHub logins. Everyone who sent a "works" report 
   iOS 27's display screen (#1514), the controller screens (#1515) and visionOS's walking, room, VR controller
   and goggles dialogs (#1519), the running screen with its side bar (#1521), the Duo's Details rows
   (#1523) and the setup's progress view with the dialogs before a start (#1524, all eight in 0.2.3),
-  and the home screen's remaining texts with the save and battery dialogs (#1554, in 0.2.4).
+  and in 0.2.4 all that was left: the home screen's remaining texts with the save and battery dialogs (#1554),
+  the hosted setup (#1578), the home panels, Details sheets and Works report (#1587), the rooted mode (#1592),
+  the first run (#1593), the background services and notifications (#1594) and the last dialogs (#1595).
 - [babyharpsea](https://github.com/babyharpsea): iOS 27's memory choice in the card's menu (#907) and the
   rooted port for the Nothing Phone (3a) Pro (#906), in 0.1.9.2; the memory sheet's swap line (#967) and the app
   log's GPU line (#966), in 0.1.9.3.
