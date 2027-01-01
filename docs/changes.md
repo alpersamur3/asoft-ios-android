@@ -3,7 +3,19 @@
 What changed in each release since 0.1.8, as the README said it before it was shortened. The newest is
 first; the 0.1.x entries below it are in the order they came.
 
-Since 0.2.3, for the next version:
+New in 0.2.4:
+
+- **The iPhone Duo folds much more smoothly.** In one run each on a Galaxy S25 Ultra the picture settled after 1.3 s
+  instead of 1.9 s, and the longest standstill of a fold was 0.15 s instead of 0.77 s on average. Upright it is now
+  folded by a tab on the Duo itself, sideways by a track next to it. A Duo that is set up already needs the app's
+  small update (about 20 MB) for this; its data stays.
+- **Rooted mode: iOS 27 gets 3 GB of memory on an 8 GB phone**, as it does without root. It got about 2 GB (#1222).
+- **Android's memory squeeze takes less from the running system.** What Android had swapped out counted as a shortage
+  even while the phone had memory free, and up to 1 GB was then taken back from the system for no need.
+- **The memory choice can be undone.** On some 8 GB phones 3 GB, the app's own choice, could not be picked again once
+  6 GB had been chosen (#1577).
+- **A crash at the moment a service starts is fixed** ("ForegroundServiceDidNotStartInTimeException", #1588). It was
+  found by reading the code; it could not be brought about here.
 
 - **iOS 7: the IPSW file you pick is used.** The app copies it first, and Set up could be pressed before the copy
   was done: it then downloaded Apple's file instead. Set up now waits, the page shows how far the copy is, and
@@ -14,6 +26,11 @@ Since 0.2.3, for the next version:
 - **Rooted mode: a crash of the phone no longer blocks Set up.** The note of who owns iOS's data could be left empty by
   the crash, and Set up then stopped with "the Data store could not be given back to the app" every time. The app
   now takes the owner of its own folder when the note is no use, also after the app was installed again (#1007).
+- **When the GPU process of a phone without Adreno crashes, the log says where** (#1571). That crash itself is not fixed.
+- **The port request is gone.** A phone without a port is tried with one the app makes up; "How did it go?" then
+  sends the phone's facts with the answer. Ports and "Check for a port" stay.
+- **All screens are ready for translation**: the last seven parts (#1554, #1578, #1587, #1592 to #1595).
+- **More phones in the list of tested phones.**
 
 New in 0.2.3:
 

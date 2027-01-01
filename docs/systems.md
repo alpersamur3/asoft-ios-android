@@ -128,8 +128,8 @@ phone has its Home button. It draws on the phone's GPU, and Safari has opened a 
 ### iPhone Duo
 
 iOS 27.3 (24C69, as an iPhone19,4) with both of its screens: about 12.6 GB to download, about 24 GB free while it
-installs. A bar on the screen folds it. On a phone that folds like a book it follows the phone's own hinge; that was
-not tried on such a phone yet. For speed, pick iOS 27.
+installs. A tab on the screen folds it. On a phone that folds like a book it follows the phone's own hinge; one owner has
+shown that on a Galaxy Z Fold 8 (#1513). For speed, pick iOS 27.
 
 - It draws at two thirds of its size, which is lighter on the phone; **Sharper picture** in its settings draws it full size.
 - It has no face unlock. With a passcode set, its Settings may still offer "Unlock with Front Camera", but a face

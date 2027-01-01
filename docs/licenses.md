@@ -19,7 +19,7 @@ The app's code: MIT (../LICENSE). The APK, and the files the setups download, al
 - For drawing iOS 27 through the phone's own Vulkan driver (a phone without Adreno):
   - the GPU process `libasoftgpuhost.so`, in the APK: ours (asoft-gpu-host), LGPL v3 or later, with
     metal2vulkan's runtime linked in. Its source is in https://github.com/alpersamur3/asoft-hosted, `gpu-host/`
-    (asoft-gpu-host 51c84e3). The metal2vulkan it is built with is
+    (asoft-gpu-host 13bc23f). The metal2vulkan it is built with is
     https://github.com/alpersamur3/metal2vulkan/tree/asoft/g1-host-m2v (5441206c).
   - the Metal-to-Vulkan layer `libreims_vgpu.so`, which the app downloads at the first such start (not in the APK):
     reims-vgpu with metal2vulkan's runtime and its Vulkan 1.3 adapter, both GPL v2 or later, or LGPL v3 or later.

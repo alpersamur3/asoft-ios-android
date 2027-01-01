@@ -29,7 +29,7 @@ It is a research preview: slower than a real iPhone or Mac, a setup can take hou
 - A phone with another GPU (Mali, Xclipse, PowerVR): iOS 27 is drawn through the phone's own Vulkan driver, and by the CPU alone when that fails (much slower, no glass effects). Both ways are new and nobody has run them on such a phone yet. watchOS, iOS 16, iOS 7 and the iPhone Duo have the CPU way only there, tried on no such phone either. macOS is let through with a warning, but its desktop did not come up when it was last tried without the GPU. An Adreno phone whose driver does not take the engine's memory is drawn by the CPU too.
 - **watchOS and iOS 16:** the same check as iOS 27. They are smaller: 3 GB of memory for the guest, and about 13 GB (watchOS) or 17 GB (iOS 16) free while they install. Only the Galaxy S25 Ultra has run them.
 - **The experiments** (iOS 7, iPhone Duo, visionOS): the app runs its check for each before it downloads anything. visionOS needs an Adreno GPU. While they install, iOS 7 needs about 6 GB free, the iPhone Duo and visionOS about 24 GB each. Only the Galaxy S25 Ultra has run them.
-- **Folding phones:** owners have run iOS 27 on several Galaxy Z Fold and Flip models. It takes the size of the screen in use when it starts. Before 0.2.0 some reported touches landing in the wrong place on the wide inner screen. The iPhone Duo is made to follow the phone's hinge, and nobody has tried that on a folding phone yet: a report is welcome.
+- **Folding phones:** owners have run iOS 27 on several Galaxy Z Fold and Flip models. It takes the size of the screen in use when it starts. Before 0.2.0 some reported touches landing in the wrong place on the wide inner screen. The iPhone Duo follows the phone's hinge; one owner has shown it on a Galaxy Z Fold 8, before 0.2.4 made the folding smoother.
 - A setup of iOS 27 or macOS needs about 25 GB free while it installs.
 
 [DEVICES.md](DEVICES.md) lists the phones people have run it on, with what they saw. The [full table](docs/requirements.md) has RAM, free space and GPU details.
@@ -79,7 +79,7 @@ New in iOS 27 in 0.2.0: phones whose CPU has no pointer authentication (PAC) are
 Three experiments, each set up on the phone from Apple's own file too:
 
 - **iOS 7**: iOS 7.1.2 as an iPhone 5s, with its Home button. Apple's file is encrypted and the app has no key for it: **Find the key** opens a wiki page in your browser, and you paste the key in. It has no sound yet.
-- **iPhone Duo**: iOS 27.3 with both of its screens. You fold it with a bar on the screen, or with the phone's own hinge on a phone that folds like a book (not tried on one yet). It is slow to start (about three minutes to the first picture in the last run) and has no face unlock.
+- **iPhone Duo**: iOS 27.3 with both of its screens. You fold it with a tab on the screen, or with the phone's own hinge on a phone that folds like a book. The first picture came after about 45 seconds on a Galaxy S25 Ultra. It has no face unlock.
 - **visionOS**: visionOS 27.2. The phone is a window into the room: turn it to look around. Turn **Walking** on and you can lean, crouch and walk in it too, tracked with the camera by ARCore (the phone needs Google Play Services for AR). A goggles view draws one picture for each eye, and a game controller works. On mobile data Safari's pages can stay blank; use Wi-Fi.
 
 What is known about each is in [the details](docs/systems.md#the-experiments).

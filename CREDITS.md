@@ -207,6 +207,13 @@ Ran a test build on their own phone and sent the result back:
 | "Not enough room" names the missing megabytes when free and needed round to the same GB | 0.2.0 | khankhanjan7575-beep (#1216) |
 | iOS 27 starts on phones without pointer authentication | 0.2.3 | TheKingKerellos (#1490), abhishek0prajapati088-source (#1498), carwin0425-web (#1502), BSL-85 (#1510) |
 | The iPhone Duo's screen keeps to Android's rotation lock and fills a folding phone's screens better | 0.2.3 | johnomon (#1513) |
+| The iPhone Duo folds more smoothly | 0.2.4 | johnomon (#1513) |
+| Rooted mode: iOS 27 gets 3 GB of memory on an 8 GB phone | 0.2.4 | 3801sadas (#1222) |
+| The phone's own memory choice can be picked again | 0.2.4 | Nevco123 (#1577) |
+| iOS 7 is set up from the IPSW file that was picked | 0.2.4 | adammg-tech (#1530) |
+| A crash of iOS no longer turns the GPU off | 0.2.4 | natdanai0634-ui (#1531) |
+| Rooted mode: a crash of the phone no longer blocks Set up | 0.2.4 | RoyaleOne (#1007) |
+| The app's services no longer stop under a start that is on its way | 0.2.4 | arfidasusilawati14-max (#1588) |
 | Logs reports no longer take the app's own stops (no room, a wrong file) or a routine pause of the setup as their title | 0.2.0 | fabin840281-gif (#1337), pramodkumar2131990-byte (#1334), senoloksuz486-dot (#1278, #1279), orhanafridi2020-stack (#1231), leee26118-design (#1225), jick111 (#1212) |
 | Windows: a stop when the GPU is lost | 0.3.1 | senna1992 (asoft-ios #12) |
 | Windows: WSL without a distro counts as installed | 0.3.1 | stormerxd (asoft-ios #6), cchunk357 (asoft-ios #11) |
