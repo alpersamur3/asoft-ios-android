@@ -181,7 +181,7 @@ final class PortStatusReport {
     /** Said in the issue of a phone whose port the app made up. */
     static final String MADE_UP_PARAGRAPH = "**The port of this phone was made up by the app**: there was no port for it, so the app worked its "
             + "settings out from the phone itself, and nobody had run the rooted mode on this model before. The values it used are below; "
-            + "the phone's other facts are not in this report (\"Request a port for this phone\" in the app sends them).";
+            + "the phone's other facts are not in this report.";
 
     /** What a maintainer needs to write a real port from a made-up one: its match, its panel and the layer it used. */
     static List<String> madeUpLines(PortFile port) {

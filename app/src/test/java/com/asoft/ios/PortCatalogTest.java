@@ -281,8 +281,7 @@ public class PortCatalogTest {
         assertTrue(text, text.contains("does not start here until the port is updated"));
         // no question about with or without root is written around a held port
         assertEquals(StartChoice.QUESTION, StartChoice.question(f));
-        assertEquals("Request a port update", StartChoice.REQUEST_UPDATE);
-        assertEquals("Request a port for this phone", StartChoice.REQUEST_PORT);
+        assertFalse(text, text.contains("request"));
     }
 
     @Test

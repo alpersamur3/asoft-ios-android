@@ -12,9 +12,9 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 /**
- * The page of a port request, after the phone was read (PortRequestFlow): what goes to GitHub, and the one button that opens it
- * there as a new issue, filled in. When the rooted mode was tried here with a port the app made up, the same issue says how
- * it went. A request too long for a link is saved to Downloads first, and the user adds that file to the issue. Nothing is sent by
+ * The page of a rooted report with the phone's facts, after the phone was read (PortRequestFlow): what goes to GitHub, and the
+ * one button that opens it there as a new issue, filled in: how the rooted mode went with a port the app made up, and the facts
+ * a real one is written from. A report too long for a link is saved to Downloads first, and the user adds that file to the issue. Nothing is sent by
  * the app and nothing goes to the clipboard; the words are PortRequest's.
  */
 public class PortRequestActivity extends Activity {
@@ -36,9 +36,9 @@ public class PortRequestActivity extends Activity {
     private boolean saving;
     private Ask.Shown dialog;
 
-    /** Opens the page for @d; @tried: how the rooted mode went is in it. */
-    static void show(Activity from, PortRequest.Draft d, boolean tried) {
-        handed = PortRequest.Sheet.of(d, tried);
+    /** Opens the page for @d, which has the answers in it. */
+    static void show(Activity from, PortRequest.Draft d) {
+        handed = PortRequest.Sheet.of(d, true);
         from.startActivity(new Intent(from, PortRequestActivity.class));
     }
 
@@ -102,7 +102,7 @@ public class PortRequestActivity extends Activity {
     private void draw() {
         box.removeAllViews();
         box.addView(Ui.link(this, getString(R.string.port_request_back_link), Ui.LINK, v -> finish()), new LinearLayout.LayoutParams(-2, -2));
-        text(PortRequest.pageTitle(sheet), 24, Ui.TEXT, 6).setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+        text(PortRequest.PAGE_TITLE, 24, Ui.TEXT, 6).setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
         text(sheet.brief, 15, Ui.TEXT, 10);
         if (!sheet.tooLong.isEmpty()) {
             text(sheet.tooLong, 14, Ui.ORANGE, 8);

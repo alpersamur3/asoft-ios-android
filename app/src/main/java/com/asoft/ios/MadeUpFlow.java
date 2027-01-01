@@ -81,7 +81,7 @@ final class MadeUpFlow {
     /**
      * The first question. "Check this phone" goes on (@accepted runs, on the UI thread, once a made-up port is kept; @refused
      * gets the text when the phone cannot have one); @withoutRoot, when not null, is the other button's way (the start without
-     * root). A port request is not offered here: trying comes first, and after the session one issue carries what
+     * root). Trying comes first, and after the session one issue carries what
      * worked and the phone's facts (RootedReportDialog). Who does not want to try finds it on the rooted page.
      */
     static void offer(Activity a, Runnable accepted, Runnable withoutRoot, java.util.function.Consumer<String> refused) {

@@ -469,11 +469,10 @@ final class MacHomeSystem implements HomeSystem {
         RootedJob.grant(activity);
     }
 
-    /** No rooted mode on this phone: why, and the port request. */
+    /** No rooted mode on this phone: why. */
     private void noPort(String why) {
         new Ask(activity).setTitle(StartChoice.NO_PORT_TITLE).setMessage(why)
-                .setPositiveButton(activity.getString(R.string.common_ok), null)
-                .setNegativeButton(StartChoice.REQUEST_PORT, (d, w) -> PortRequestFlow.forNewPort(activity)).show();
+                .setPositiveButton(activity.getString(R.string.common_ok), null).show();
     }
 
     private void openRooted(boolean start) {

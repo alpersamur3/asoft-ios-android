@@ -738,10 +738,10 @@ final class HostedPanel implements HomeSystem {
                             keep(StartChoice.afterFallback(from));
                             startWithoutRoot();
                         },
-                        text -> fallBackDialog(StartChoice.NO_PORT_TITLE, StartChoice.noPortText(text, from, HostedSystem.IOS27), from, false, true));
+                        text -> fallBackDialog(StartChoice.NO_PORT_TITLE, StartChoice.noPortText(text, from, HostedSystem.IOS27), from, false));
                 return;
             }
-            fallBackDialog(StartChoice.NO_PORT_TITLE, StartChoice.noPortText(noPort, from, HostedSystem.IOS27), from, false, true);
+            fallBackDialog(StartChoice.NO_PORT_TITLE, StartChoice.noPortText(noPort, from, HostedSystem.IOS27), from, false);
             return;
         }
         // the maintainer's flags file on GitHub (it can only warn or stop), read now; unreadable: the port file's own flags count
@@ -767,46 +767,33 @@ final class HostedPanel implements HomeSystem {
     /** What the port says: held by its maintainer (no start), or a warning (an Android version it was not run on, or the maintainer's). */
     private void withFlags(PortFlags flags, StartChoice.Origin from) {
         if (flags.blocked()) {
-            portDialog(StartChoice.BLOCKED_TITLE, StartChoice.blockedText(flags), flags, from, false);
+            portDialog(StartChoice.BLOCKED_TITLE, StartChoice.blockedText(flags), from, false);
             return;
         }
         if (flags.warns()) {
-            portDialog(StartChoice.warnTitle(flags), StartChoice.warnText(flags), flags, from, true);
+            portDialog(StartChoice.warnTitle(flags), StartChoice.warnText(flags), from, true);
             return;
         }
         askRoot(from);
     }
 
     /**
-     * A port's flag in a dialog: Request a port update, and what is left (the start without root, or from the menu's switch
+     * A port's flag in a dialog, and what is left (the start without root, or from the menu's switch
      * nothing). With @tryAnyway (a warning, not a block) the rooted start goes on from the first button.
      */
-    private void portDialog(String title, String text, PortFlags flags, StartChoice.Origin from, boolean tryAnyway) {
+    private void portDialog(String title, String text, StartChoice.Origin from, boolean tryAnyway) {
         Ask b = new Ask(activity).setTitle(title).setMessage(text);
-        String why = flags.blocked() ? flags.needsUpdate : StartChoice.warnText(flags);
-        // a made-up port has no file to update: what is asked for is a port for the phone
-        final String ask = flags.port.auto ? StartChoice.REQUEST_PORT : StartChoice.REQUEST_UPDATE;
-        final Runnable request = () -> {
-            if (flags.port.auto) {
-                PortRequestFlow.forNewPort(activity);
-            } else {
-                PortRequestFlow.forUpdate(activity, flags.port, why);
-            }
-        };
         if (tryAnyway) {
             b.setPositiveButton(StartChoice.TRY_ANYWAY, (d, w) -> askRoot(from));
-            b.setNegativeButton(ask, (d, w) -> request.run());
-            b.setNeutralButton(StartChoice.CANCEL, null);
-        } else if (from == StartChoice.Origin.SWITCH) {
-            b.setPositiveButton(ask, (d, w) -> request.run());
             b.setNegativeButton(StartChoice.CANCEL, null);
+        } else if (from == StartChoice.Origin.SWITCH) {
+            b.setPositiveButton(activity.getString(R.string.common_ok), null);
         } else {
-            b.setPositiveButton(ask, (d, w) -> request.run());
-            b.setNegativeButton(StartChoice.START_WITHOUT_ROOT, (d, w) -> {
+            b.setPositiveButton(StartChoice.START_WITHOUT_ROOT, (d, w) -> {
                 keep(StartChoice.afterFallback(from));
                 startWithoutRoot();
             });
-            b.setNeutralButton(StartChoice.CANCEL, null);
+            b.setNegativeButton(StartChoice.CANCEL, null);
         }
         b.show();
     }
@@ -863,7 +850,7 @@ final class HostedPanel implements HomeSystem {
                     activity.startActivity(new Intent(activity, RootedActivity.class).putExtra(RootedActivity.EXTRA_START, true));
                 }
             } else {
-                fallBackDialog(StartChoice.noRootTitle(s.grant), StartChoice.noRootText(s.grant, from, HostedSystem.IOS27), from, true, false);
+                fallBackDialog(StartChoice.noRootTitle(s.grant), StartChoice.noRootText(s.grant, from, HostedSystem.IOS27), from, true);
             }
         };
         asking.setOnShowListener(d -> asking.getButton(DialogInterface.BUTTON_NEGATIVE).setOnClickListener(v -> {
@@ -880,16 +867,13 @@ final class HostedPanel implements HomeSystem {
      * Root could not be used (@retry: Try again asks su once more) or the phone has no port: the start without root
      * (keeping the mode StartChoice.afterFallback gives), unless this came from the menu's switch, where nothing starts.
      */
-    private void fallBackDialog(String title, String text, StartChoice.Origin from, boolean retry, boolean requestPort) {
+    private void fallBackDialog(String title, String text, StartChoice.Origin from, boolean retry) {
         Ask b = new Ask(activity).setTitle(title).setMessage(text);
         if (from == StartChoice.Origin.SWITCH) {
             if (retry) {
                 b.setPositiveButton(StartChoice.TRY_AGAIN, (d, w) -> startWithRoot(from)).setNegativeButton(StartChoice.CANCEL, null);
             } else {
                 b.setPositiveButton(activity.getString(R.string.common_ok), null);
-                if (requestPort) {
-                    b.setNegativeButton(StartChoice.REQUEST_PORT, (d, w) -> PortRequestFlow.forNewPort(activity));
-                }
             }
         } else {
             b.setPositiveButton(StartChoice.START_WITHOUT_ROOT, (d, w) -> {
@@ -898,8 +882,6 @@ final class HostedPanel implements HomeSystem {
             });
             if (retry) {
                 b.setNegativeButton(StartChoice.TRY_AGAIN, (d, w) -> startWithRoot(from));
-            } else if (requestPort) {
-                b.setNegativeButton(StartChoice.REQUEST_PORT, (d, w) -> PortRequestFlow.forNewPort(activity));
             }
             b.setNeutralButton(StartChoice.CANCEL, null);
         }

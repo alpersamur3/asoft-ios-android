@@ -7,8 +7,9 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * The issue a port request opens, and the words around it: one issue for the phone's facts and, when the rooted mode was
- * tried here, for how it went ({@link Tried}). What goes to GitHub is small on
+ * The issue the phone's facts go in, and the words around it: how the rooted mode went here ({@link Tried}) and the facts a
+ * port is written from. Apps up to 0.2.3 also sent the facts alone, as a request for a port; the app makes none of those now,
+ * but the format is the same and tools/port-request reads both. What goes to GitHub is small on
  * purpose, because every character rides in a link: the title, one line that names the phone ({@link #brief}), and all the
  * facts as one {@link ReportPack} block on one line in a code fence. The readable summary (phone, SoC, Android, kernel, root,
  * GPU, panel, and whether the floors no port can change are passed) is what the user reads in the app before GitHub opens;
@@ -32,7 +33,7 @@ final class PortRequest {
      */
     static final int MAX_SIGN_IN = 4500;
 
-    /** What the request is for. */
+    /** What the facts are for. The app only sends NEW_PORT ones, with the answers ({@link Tried}); UPDATE ones came from apps up to 0.2.3. */
     enum Kind { NEW_PORT, UPDATE }
 
     /** The finished request. */
@@ -211,24 +212,6 @@ final class PortRequest {
             }
         }
         return out;
-    }
-
-    static final String BLOCKED_TITLE = "A port cannot help on this phone";
-
-    /** What a phone that fails a hard floor is told in place of a request; null when it fails none (the request goes on). */
-    static String blockedText(List<Floor> floors) {
-        List<Floor> bad = blocking(floors);
-        if (bad.isEmpty()) {
-            return null;
-        }
-        StringBuilder b = new StringBuilder("The rooted mode needs things of a phone that no port can add, and this phone lacks "
-                + (bad.size() == 1 ? "one" : String.valueOf(bad.size())) + " of them:\n");
-        for (Floor x : bad) {
-            b.append("\n\u2022 ").append(x.what).append(x.detail.isEmpty() ? "" : " (this phone: " + x.detail + ")");
-        }
-        b.append("\n\nThey come from the phone's processor, its kernel and its GPU, so no request was made and nothing was "
-                + "sent. The mode without root is checked on its own.");
-        return b.toString();
     }
 
     private static String firstWord(String s) {
@@ -553,7 +536,7 @@ final class PortRequest {
      * @app: the app's version name for the marker the issue ends with (null: "unknown").
      */
     static Draft build(PortFacts full, Kind kind, String reason, String app, Tried tried) {
-        final String title = title(kind, full);
+        final String title = tried == null ? title(kind, full) : PortStatusReport.title(full.get(PortFacts.PHONE, "ro.product.model"));
         final String path = requestPath(kind, full, shortHash(ReportPack.encode(BLOCK, full.lines())));
         final String fileName = path.substring(path.lastIndexOf('/') + 1);
         final String spoken = tried == null ? "" : tried.text(true);
@@ -612,14 +595,11 @@ final class PortRequest {
 
     // ---- the words the screens use ----
 
-    static final String ASK_TITLE_NEW = "Request a port for this phone";
-    static final String ASK_TITLE_UPDATE = "Request a port update";
     static final String ASK_ROOT = "Ask for root and read";
 
     /** What the first question says is read, and what is not. */
-    static String askText(Kind kind, String reason) {
-        return (kind == Kind.UPDATE ? "Why: " + reason + "\n\n" : "")
-                + "To write a port the app reads facts about this phone that only root can read: the CPU clusters, the kinds of "
+    static String askText() {
+        return "To write a port the app reads facts about this phone that only root can read: the CPU clusters, the kinds of "
                 + "thermal zones and their trip temperatures, the input devices and which keys they have, the backlight, the "
                 + "GPU's model, the display's modes, which of four system interfaces the phone has (Wi-Fi's supplicant, "
                 + "Bluetooth, the screen composer, the camera provider), the names and states of the init services for the "
@@ -633,8 +613,8 @@ final class PortRequest {
                 + "does nothing else: it changes nothing and stops nothing.\n\n"
                 + "It never reads serial numbers, IMEI, phone numbers, SIM or account data, MAC addresses, Wi-Fi names, "
                 + "location, your apps or your files; any line that mentions them is dropped before you see it.\n\n"
-                + "You read everything first: the next page shows it all. Its button opens a new issue on GitHub with one line "
-                + "about the phone and the facts in one block, and you send it there yourself. Nothing is sent by the app, and nothing is copied to the clipboard.";
+                + "You read everything first: the next page shows it all. Its button opens a new issue on GitHub with your "
+                + "answers, one line about the phone and the facts in one block, and you send it there yourself. Nothing is sent by the app, and nothing is copied to the clipboard.";
     }
 
     // ---- the request's page (PortRequestActivity) ----
@@ -644,7 +624,6 @@ final class PortRequest {
      * restarts (Android may end the app while GitHub's page is in front) without the phone being read again.
      */
     static final class Sheet {
-        final boolean update;
         final String brief;
         /** Every line the user may read: the summary and the facts. */
         final String readable;
@@ -658,9 +637,8 @@ final class PortRequest {
         /** What to say when even the shortest link is past the limit; else empty. */
         final String tooLong;
 
-        Sheet(boolean update, String brief, String readable, String issueUrl, boolean tried, boolean fileNeeded, String fileName,
+        Sheet(String brief, String readable, String issueUrl, boolean tried, boolean fileNeeded, String fileName,
                 String fileText, String tooLong) {
-            this.update = update;
             this.brief = brief;
             this.readable = readable;
             this.issueUrl = issueUrl;
@@ -676,15 +654,14 @@ final class PortRequest {
         }
 
         static Sheet of(Draft d, boolean tried) {
-            return new Sheet(d.kind == Kind.UPDATE, d.brief, String.join("\n", d.readable), d.url, tried, d.fileNeeded, d.fileName,
+            return new Sheet(d.brief, String.join("\n", d.readable), d.url, tried, d.fileNeeded, d.fileName,
                     d.fileNeeded ? d.fileText : "", d.fits ? "" : sentenceForTooLong(d));
         }
 
         /** The strings of a saved state, and how many characters they are (a saved state has a limit: see the page). */
         ArrayList<String> pack() {
             ArrayList<String> out = new ArrayList<>();
-            out.add("1");
-            out.add(update ? "update" : "new");
+            out.add("2");
             out.add(brief);
             out.add(readable);
             out.add(issueUrl);
@@ -706,27 +683,22 @@ final class PortRequest {
 
         /** What {@link #pack} gave, read back; null for anything else. */
         static Sheet unpack(List<String> p) {
-            if (p == null || p.size() != 10 || !"1".equals(p.get(0)) || p.contains(null)) {
+            if (p == null || p.size() != 9 || !"2".equals(p.get(0)) || p.contains(null)) {
                 return null;
             }
-            return new Sheet(p.get(1).equals("update"), p.get(2), p.get(3), p.get(4), p.get(5).equals("tried"), p.get(6).equals("file"), p.get(7),
-                    p.get(8), p.get(9));
+            return new Sheet(p.get(1), p.get(2), p.get(3), p.get(4).equals("tried"), p.get(5).equals("file"), p.get(6), p.get(7), p.get(8));
         }
     }
 
-    static String pageTitle(Sheet s) {
-        return s.tried ? TRIED_TITLE : s.update ? ASK_TITLE_UPDATE : ASK_TITLE_NEW;
-    }
-
-    static final String TRIED_TITLE = "How it went on this phone";
+    static final String PAGE_TITLE = "How it went on this phone";
 
     static final String PAGE_NOTE = "Nothing has been sent, and nothing is on the clipboard. The app sends nothing itself: you send "
-            + "the request on GitHub, from your own account. Everything that goes there is at the end of this page.";
+            + "the report on GitHub, from your own account. Everything that goes there is at the end of this page.";
 
     static String issueText(Sheet s) {
         if (!s.fileNeeded) {
             return "GitHub opens a new issue with everything filled in, and you tap \"Create\" under it. It needs a GitHub "
-                    + "account. When a port for your phone is ready, the answer comes there.";
+                    + "account.";
         }
         return "This phone's facts are more than a GitHub link can carry. When you tap the button, the app saves the facts to Downloads as "
                 + s.fileName + ", and GitHub opens a new issue with them shortened under a note. There, tap \"Paste, drop, or "
@@ -747,7 +719,7 @@ final class PortRequest {
 
     /** What is shown when root was not given: no issue is made. */
     static String noRootTitle() {
-        return "Root is needed for a port request";
+        return "Root is needed";
     }
 
     static String noRootText(RootedGrant.Reading g) {
@@ -770,12 +742,12 @@ final class PortRequest {
             }
         }
         return why + "The rooted mode needs root, and the facts a port is written from (the CPU clusters, thermal zones, input "
-                + "devices, GPU and service names of this phone) can only be read with root. Without it there is nothing to put "
-                + "in a request, so no issue was made: nothing was read and nothing was sent.";
+                + "devices, GPU and service names of this phone) can only be read with root. Without it "
+                + "nothing was read and nothing was sent.";
     }
 
     static String sentenceForTooLong(Draft d) {
-        return "Even the shortest request is " + d.signInLength + " characters long as GitHub's sign-in page carries it, and the "
+        return "Even the shortest report is " + d.signInLength + " characters long as GitHub's sign-in page carries it, and the "
                 + "limit is " + MAX_SIGN_IN + ". In a browser that is signed in to GitHub it may still open.";
     }
 }

@@ -163,8 +163,8 @@
             android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize|stateHidden" />
 
-        <!-- a port request after the phone was read (PortRequestFlow): what goes to GitHub and the two steps of a pull
-             request; a page, so it is still there when the user comes back from GitHub's -->
+        <!-- a rooted report with the phone's facts, after the phone was read (PortRequestFlow): what goes to GitHub;
+             a page, so it is still there when the user comes back from GitHub's -->
         <activity
             android:name=".PortRequestActivity"
             android:exported="false"

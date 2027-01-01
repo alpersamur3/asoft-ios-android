@@ -163,10 +163,10 @@
     <string name="settings_wadb_code_hint">Six digits</string>
     <string name="settings_wadb_port_hint">Port (the number after the colon)</string>
 
-    <!-- The port request page. What PortRequest itself gives (the steps of a pull request, the issue, the saved file) stays
+    <!-- The page of a rooted report with the phone's facts. What PortRequest itself gives (the issue, the saved file) stays
          in that class on purpose: it is plain Java, so a JVM test reads the words. -->
     <string name="port_request_back_link">‹ Back</string>
-    <string name="port_request_gone_toast">The request is no longer in memory: make it again.</string>
+    <string name="port_request_gone_toast">The report is no longer in memory: make it again.</string>
     <string name="port_request_read_it_link">Read it</string>
     <string name="port_request_issue_title">Send it as an issue</string>
     <string name="port_request_issue_button">Open it on GitHub</string>

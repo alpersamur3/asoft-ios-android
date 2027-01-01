@@ -37,12 +37,6 @@ public class RootedActivity extends Activity {
     static final String EXTRA_START = "com.asoft.ios.extra.ROOTED_START";
     /** The system this screen checks, sets up and starts (HostedSystem.id; none: iOS 27). The macOS panel sets it. */
     static final String EXTRA_SYSTEM = "com.asoft.ios.extra.ROOTED_SYSTEM";
-    /**
-     * Debug builds only, from adb (the activity is exported there): open "Request a port for this phone" on a phone that has
-     * a port, so that the request can be tried on it. A release build ignores it.
-     */
-    static final String EXTRA_PORT_REQUEST = "com.asoft.ios.extra.PORT_REQUEST_TRY";
-
     private LinearLayout box;
     private RootedPrefs prefs;
     /** From EXTRA_SYSTEM: whose set the checks list and the start takes (R-14.13). */
@@ -96,10 +90,6 @@ public class RootedActivity extends Activity {
         box.setGravity(Gravity.CENTER_HORIZONTAL);
         scroll.addView(box);
         setContentView(scroll);
-        if (saved == null && getIntent().getBooleanExtra(EXTRA_PORT_REQUEST, false)
-                && (getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
-            scroll.post(() -> PortRequestFlow.forNewPort(this));
-        }
     }
 
     @Override
@@ -531,8 +521,7 @@ public class RootedActivity extends Activity {
             body(shorten(portCheckNote, 130), Ui.TEXT, 14);
         }
         // a port may have come to GitHub since this app was built: one plain read of ports/bundle.json, no data about the phone
-        View request = quiet(StartChoice.REQUEST_PORT, Ui.DIM, () -> PortRequestFlow.forNewPort(this));
-        View check = quiet(portChecking ? getString(R.string.rooted_reading_github_status) : PortBundle.CHECK_BUTTON, Ui.DIM, this::checkForPort);
+        String check = portChecking ? getString(R.string.rooted_reading_github_status) : PortBundle.CHECK_BUTTON;
         if (offer) {
             primary(MadePort.TRY_BUTTON, () -> MadeUpFlow.offer(this, () -> {
                 shownKey = "";
@@ -542,10 +531,9 @@ public class RootedActivity extends Activity {
                         shownKey = "";
                         render(RootedJob.state());
                     }).show()));
-            linkRow(request, check);
+            linkRow(quiet(check, Ui.DIM, this::checkForPort));
         } else {
-            primary(StartChoice.REQUEST_PORT, () -> PortRequestFlow.forNewPort(this));
-            linkRow(check);
+            primary(check, this::checkForPort);
         }
         linkRow(detailsLink(sys.name));
     }
@@ -606,20 +594,15 @@ public class RootedActivity extends Activity {
         });
     }
 
-    /** A port its maintainer marked as needing an update: the reason, and the request for the update; nothing starts. */
+    /** A port its maintainer marked as needing an update: the reason; nothing starts. */
     private void heldPage(PortFlags flags) {
         title(StartChoice.BLOCKED_TITLE, 26);
         String text = StartChoice.blockedText(flags);
         int para = text.indexOf("\n\n");
-        // the reason is the page's sentence; the rest of the text (what happens, what a request shows) waits under Details
+        // the reason is the page's sentence; the rest of the text (what happens) waits under Details
         body(para < 0 ? text : text.substring(0, para), Ui.DIM, 10);
         if (para >= 0) {
             more.add(text.substring(para + 2));
-        }
-        if (flags.port.auto) {
-            primary(StartChoice.REQUEST_PORT, () -> PortRequestFlow.forNewPort(this));
-        } else {
-            primary(StartChoice.REQUEST_UPDATE, () -> PortRequestFlow.forUpdate(this, flags.port, flags.needsUpdate));
         }
         linkRow(detailsLink(sys.name));
     }
@@ -1317,14 +1300,6 @@ public class RootedActivity extends Activity {
                         + (memNote == null ? "" : "\n\n" + memNote)
                         + (portNote.isEmpty() ? "" : "\n\n" + portNote))
                 .setNegativeButton(getString(R.string.common_cancel), null);
-        if (flags != null && flags.warns()) {
-            if (flags.port.auto) {
-                start.setNeutralButton(StartChoice.REQUEST_PORT, (d, w) -> PortRequestFlow.forNewPort(this));
-            } else {
-                start.setNeutralButton(StartChoice.REQUEST_UPDATE,
-                        (d, w) -> PortRequestFlow.forUpdate(this, flags.port, StartChoice.warnText(flags)));
-            }
-        }
         String startLabel = getString(R.string.mac_home_start_title, sys.name);
         if (RootedDev.on(this)) {
             // a first switch test: unchecked every time, so that it never sticks to a later start

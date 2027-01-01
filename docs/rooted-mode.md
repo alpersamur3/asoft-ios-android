@@ -30,6 +30,5 @@ tried. Only the Galaxy S25 Ultra has run macOS. Everything below was written for
   slow, calls work on few of them, no report has a working camera, and on some the way back to Android
   needs a restart. [DEVICES.md](../DEVICES.md) has the list, model by model: look at its Back to Android
   column before you try. After the session the app asks what worked,
-  and one GitHub issue carries your answers and the phone's facts. **Request a port for this phone** on
-  the rooted page sends the facts without trying, as an issue too. You read it all first and submit it
-  yourself. A phone whose CPU has no pointer authentication (PAC) cannot use the rooted mode.
+  and one GitHub issue carries your answers and, if you agree, the phone's facts a real port can be
+  written from. You read it all first and submit it yourself. A phone whose CPU has no pointer authentication (PAC) cannot use the rooted mode.

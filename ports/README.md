@@ -33,10 +33,11 @@ What reads these files:
 - The Start question: the tier when it is not `works`, every `[status]` row that is not `ok`, an Android version outside
   `tested_sdk`, and a maintainer's `needs_update` (no Start until the port is updated).
 
-To add a phone, run "Request a port for this phone" on it: the phone's own facts go to GitHub after you have read them, as
-an issue; the app sends nothing itself. A workflow writes the request out readably on its run's page, with a draft
-`port.toml` (`tools/port-request/ci.py issue`). Apps before 0.2.0 could also send a pull request under `requests/`; those
-are still checked and drafted (requests/README.md).
+To add a phone, start the rooted mode on it with the port the app makes up (below), then answer "How did it go?" and add the
+phone's facts: they go to GitHub with the answers after you have read them, as an issue; the app sends nothing itself. A
+workflow writes the facts out readably on its run's page, with a draft `port.toml` (`tools/port-request/ci.py issue`). Apps
+up to 0.2.3 could also send the facts without trying ("Request a port for this phone"), and apps before 0.2.0 as a pull
+request under `requests/`; those are still read and drafted (requests/README.md).
 `tools/port-request/decode.py` does the same by hand for a request's file or an issue's text. Or copy a port file, change
 `[match]`, `[panel]`, `[status]` and `tested_sdk` to what you saw, change `uses` and the data tables to the names your
 phone has (below), and keep the folder's name equal to `device`. Everything in `[status]` that nobody ran is `untested`.
@@ -131,7 +132,7 @@ number or account goes into the issue (a free line that looks like one is left o
 
 ## A phone with no port: a port the app makes up
 
-A rooted phone that has no port of its own (not in the app, not on GitHub) and passes the hard checks of a port request (pointer
+A rooted phone that has no port of its own (not in the app, not on GitHub) and passes the hard checks (pointer
 authentication, memory pages of 16 KB or smaller, an address space of 39 bits or more, system-call trapping, an Adreno GPU through
 KGSL, root; the engine's check plus one read of the GPU as root, the same evaluation `PortRequest.floors` makes) can start the
 rooted mode with a port the app builds in memory (`MadePort`). The rooted screen says so and asks first; the first question asks
@@ -149,7 +150,7 @@ check; one that cannot show a check counts as not passed.
 - The Start question and the rooted screen say what is known (no port, nobody has run it on this model, the case temperature is
   not read, touch may stay asleep after the screen slept, no calls, SMS or mobile data expected, a restart of the phone is the worst
   expected). After a session on one (a failed start counts) the app asks "How did it go?" once when the rooted screen is next
-  shown; the answers and the phone's facts then go as one issue, a port request that says how it went. Who
+  shown; the answers and the phone's facts then go as one issue, a rooted mode report. Who
   does not want the facts read sends the answers alone, the report below, which says the port was made up and carries its
   `[match]`, `[panel]` and `[port]` values. "Not now" ends the question for that session.
 
@@ -162,8 +163,7 @@ when a rooted Start is asked for (one plain GET of this file, a few seconds at m
 { "format": 1, "ports": { "samsung/pa3q": { "block": "the return fails after the June update", "warn": "sound may stop" } } }
 ```
 
-- The key is the port's folder under `device/`. `block` stops the rooted mode on that phone: the person sees the reason and
-  "Request a port update". `warn` shows a warning with "Try anyway".
+- The key is the port's folder under `device/`. `block` stops the rooted mode on that phone: the person sees the reason. `warn` shows a warning with "Try anyway".
 - It can only restrict. It cannot start a phone that has no port, cannot clear a `needs_update` that the port file has, and
   every other key is ignored. A text is one short line (300 characters).
 - **Ports the app makes up.** A rooted phone that has no port but passes the hard checks may start the mode with a port the app

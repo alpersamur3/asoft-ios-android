@@ -1,5 +1,5 @@
-# A port request comes as an issue (the app's "Request a port for this phone", or the answers after a try on a phone without a
-# port). This writes the packed block out readably on the run's page: the phone's rows, the floors, how it went when the
+# A phone's facts come as an issue (with the answers after a try on a phone without a port, or, from apps up to 0.2.3, alone:
+# "Request a port for this phone"). This writes the packed block out readably on the run's page: the phone's rows, the floors, how it went when the
 # issue says so, and a draft port file (tools/port-request/ci.py issue). A draft is not a port.
 #
 # It only reads: nothing is commented, labelled or committed (labels are issue-triage.yml's). The script is the default

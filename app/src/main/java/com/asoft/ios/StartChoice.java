@@ -135,8 +135,6 @@ final class StartChoice {
     static final String LATER = "Later";
 
     static final String NO_PORT_TITLE = "No rooted mode for this phone yet";
-    static final String REQUEST_PORT = "Request a port for this phone";
-    static final String REQUEST_UPDATE = "Request a port update";
     static final String BLOCKED_TITLE = "The rooted mode is on hold for this phone";
     static final String SDK_TITLE = "Untested Android version";
     static final String TRY_ANYWAY = "Try anyway";
@@ -280,8 +278,7 @@ final class StartChoice {
     /** The screen text for a port its maintainer marked as needing an update: nothing starts until it is updated. */
     static String blockedText(PortFile port) {
         return "The maintainer of this phone's port (" + port.maintainer + ") marked it as not working with the current version: "
-                + port.needsUpdate + "\n\nThe rooted mode does not start here until the port is updated. A port update "
-                + "request shows you what it would send before anything leaves the phone.";
+                + port.needsUpdate + "\n\nThe rooted mode does not start here until the port is updated.";
     }
 
     /** The same for the flags of a phone: the reason may be the one in the flags file on GitHub, and then it says so. */
@@ -290,8 +287,7 @@ final class StartChoice {
             return MadePort.blockedText(f.needsUpdate);
         }
         String text = "The maintainer of this phone's port (" + f.port.maintainer + ") marked it as not working with the current "
-                + "version: " + f.needsUpdate + "\n\nThe rooted mode does not start here until the port is updated. A port "
-                + "update request shows you what it would send before anything leaves the phone.";
+                + "version: " + f.needsUpdate + "\n\nThe rooted mode does not start here until the port is updated.";
         return f.needsUpdateFromGithub ? text + "\n\n(This flag is from ports/flags.json on GitHub, read just now.)" : text;
     }
 

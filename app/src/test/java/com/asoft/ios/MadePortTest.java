@@ -503,7 +503,6 @@ public class MadePortTest {
         assertFalse(MadePort.OFFER_TEXT.contains("iOS 27"));
         String refusal = MadePort.floorRefusal(MadePort.floorsOf(null, null));
         assertTrue(refusal, refusal.contains("the rooted mode needs of every phone") && !refusal.contains("iOS 26"));
-        assertEquals("Request a port for this phone", StartChoice.REQUEST_PORT);
     }
 
     @Test
@@ -520,6 +519,7 @@ public class MadePortTest {
         PortFlags held = PortFlags.of(made, 36, new PortRemote.Flag("paused", null));
         String blocked = StartChoice.blockedText(held);
         assertTrue(blocked, blocked.contains("paused") && blocked.contains("does not start here") && blocked.contains("ports/flags.json"));
+        assertFalse(blocked, blocked.contains("Request"));
         // a real port's texts are the ones they were
         PortFlags real = PortFlags.of(RootedDevice.portOf(phone("SM-S938B", "pa3q", "SM8750")), 36);
         assertFalse(StartChoice.portNote(real).contains("There is no port"));
@@ -545,7 +545,7 @@ public class MadePortTest {
         assertTrue(body, body.contains("model_prefix = [\"23127PN0CG\"], device = \"shennong\", soc = \"SM8650\""));
         assertTrue(body, body.contains("width = 1440, height = 3120, hz = 120, scale = 3"));
         assertTrue(body, body.contains("uses = [\"soc/qcom/_family\"]"));
-        assertTrue(body, body.contains("Request a port for this phone"));
+        assertFalse(body, body.contains("Request a port"));
         assertTrue(body, body.contains("- Port: auto/shennong-SM8650, made up by the app"));
         assertNotNull(PortStatusReport.parseMachineLine(machine(body)));
         assertFalse(body.toLowerCase().contains("maintainer"));

@@ -391,8 +391,7 @@ final class MadePort {
     /** The flags text of a made-up port: the project's flags file stops (block) or warns (warn) made-up ports, all or this phone's. */
     static String blockedText(String reason) {
         return "The rooted mode is on hold for phones that have no port: " + reason + "\n\nThe rooted mode does not start here "
-                + "until that is lifted. \"Request a port for this phone\" shows you what it would send before anything leaves "
-                + "the phone.\n\n(This flag is from ports/flags.json on GitHub, read just now.)";
+                + "until that is lifted.\n\n(This flag is from ports/flags.json on GitHub, read just now.)";
     }
 
     static String warnText(String warn) {

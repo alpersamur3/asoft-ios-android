@@ -284,9 +284,7 @@ public class PortRequestTest {
         PortRequest.Floor pac = PortRequest.floors(f).get(0);
         assertEquals("fail", pac.result);
         assertEquals("no", pac.detail);
-        String said = PortRequest.blockedText(PortRequest.floors(f));
-        assertTrue(said, said.contains("The rooted mode needs") && said.contains("The mode without root is checked on its own"));
-        assertFalse(said, said.contains("iOS 26"));
+        assertEquals(1, PortRequest.blocking(PortRequest.floors(f)).size());
     }
 
     @Test
@@ -331,7 +329,7 @@ public class PortRequestTest {
     public void onlyAHardFloorThatFailedStopsARequest() {
         // the S25: nothing blocks
         assertTrue(PortRequest.blocking(PortRequest.floors(PortFixtures.s25Facts())).isEmpty());
-        assertNull(PortRequest.blockedText(PortRequest.floors(PortFixtures.s25Facts())));
+        assertTrue(PortRequest.blocking(PortRequest.floors(PortFixtures.s25Facts())).isEmpty());
         // no /dev/udmabuf and no code from shared memory for the app: read, said, and nothing is stopped
         java.util.Map<String, List<String>> a = PortFixtures.s25Answers(5);
         List<String> gpu = new ArrayList<>(a.get("gpu"));
@@ -353,11 +351,6 @@ public class PortRequestTest {
         old.selftest.pageSize = 65536;
         PortFacts bad = PortProbe.collect(PortFixtures.root(PortFixtures.s25Answers(5), null), old);
         assertEquals(2, PortRequest.blocking(PortRequest.floors(bad)).size());
-        String blocked = PortRequest.blockedText(PortRequest.floors(bad));
-        assertTrue(blocked, blocked.contains("this phone lacks 2 of them"));
-        assertTrue(blocked, blocked.contains("\u2022 Pointer authentication (PAC) (this phone: no)"));
-        assertTrue(blocked, blocked.contains("\u2022 Memory pages of 16 KB or smaller (this phone: 65536)"));
-        assertTrue(blocked, blocked.contains("no request was made and nothing was sent"));
         // what the app reads without root is enough to stop before root is asked: the host section alone
         PortFacts early = new PortFacts();
         PortProbe.host(early, old, new ArrayList<String>());
@@ -366,9 +359,9 @@ public class PortRequestTest {
         java.util.Map<String, List<String>> g = PortFixtures.s25Answers(5);
         g.put("gpu", Arrays.asList("@@values"));
         PortFacts mali = PortProbe.collect(PortFixtures.root(g, null), PortFixtures.app());
-        String one = PortRequest.blockedText(PortRequest.floors(mali));
-        assertTrue(one, one.contains("this phone lacks one of them"));
-        assertTrue(one, one.contains("\u2022 An Adreno GPU through KGSL (this phone: kgsl no)"));
+        List<PortRequest.Floor> one = PortRequest.blocking(PortRequest.floors(mali));
+        assertEquals(1, one.size());
+        assertEquals("An Adreno GPU through KGSL", one.get(0).what);
     }
 
     // ---- the words ----
@@ -383,18 +376,17 @@ public class PortRequestTest {
             assertTrue(a + ": " + t, t.contains("The rooted mode needs root"));
             assertTrue(a + ": " + t, t.contains("can only be read with root"));
             assertTrue(a + ": " + t, t.contains("nothing was read and nothing was sent"));
-            assertTrue(a + ": " + t, t.contains("no issue was made"));
         }
         assertTrue(PortRequest.noRootText(new RootedGrant.Reading(RootedGrant.Answer.NO_SU, -1, "", "")).startsWith("This app found no su"));
         assertTrue(PortRequest.noRootText(new RootedGrant.Reading(RootedGrant.Answer.REFUSED, -1, "", "")).startsWith("The root manager did not allow"));
         assertTrue(PortRequest.noRootText(new RootedGrant.Reading(RootedGrant.Answer.NO_ANSWER, -1, "", "")).startsWith("The root manager did not answer"));
         assertTrue(PortRequest.noRootText(null).startsWith("The rooted mode needs root"));
-        assertEquals("Root is needed for a port request", PortRequest.noRootTitle());
+        assertEquals("Root is needed", PortRequest.noRootTitle());
     }
 
     @Test
     public void theQuestionSaysWhatIsReadAndWhatIsNot() {
-        String q = PortRequest.askText(PortRequest.Kind.NEW_PORT, null);
+        String q = PortRequest.askText();
         for (String part : new String[] {"reads and does nothing else", "serial numbers", "IMEI", "phone numbers", "SIM or account data", "MAC addresses",
                 "Wi-Fi names", "location", "your apps", "your files", "You read everything first", "nothing is copied to the clipboard",
                 // what is read is named, section by section
@@ -404,8 +396,6 @@ public class PortRequestTest {
                 "without the ones every Android phone has", "/proc/touchpanel and /dev/xiaomi-touch", "wake, enable or gesture switch"}) {
             assertTrue(part, q.contains(part));
         }
-        assertFalse(q.startsWith("Why:"));
-        assertTrue(PortRequest.askText(PortRequest.Kind.UPDATE, "SDK 36").startsWith("Why: SDK 36\n\n"));
     }
 
     @Test
@@ -512,7 +502,6 @@ public class PortRequestTest {
     public void thePageHasOneWayTheIssue() {
         PortRequest.Draft d = PortRequest.build(PortFixtures.s25Facts(), PortRequest.Kind.NEW_PORT, null);
         PortRequest.Sheet s = PortRequest.Sheet.of(d);
-        assertEquals("Request a port for this phone", PortRequest.pageTitle(s));
         assertEquals("SM-S938B (pa3q), QTI SM8750, Android 17 (SDK 37). Floors: pass.", s.brief);
         assertEquals(d.brief, s.brief);
         assertEquals(d.url, s.issueUrl);
@@ -523,14 +512,13 @@ public class PortRequestTest {
         String i = PortRequest.issueText(s);
         assertTrue(i, i.contains("\"Create\"") && i.contains("GitHub account"));
         assertFalse(i, i.contains("Downloads"));
-        for (String said : new String[] {PortRequest.PAGE_NOTE, PortRequest.askText(PortRequest.Kind.NEW_PORT, null)}) {
+        for (String said : new String[] {PortRequest.PAGE_NOTE, PortRequest.askText()}) {
             assertTrue(said, said.contains("clipboard") && said.contains("sen"));
             assertFalse(said, said.contains("pull request"));
         }
         PortRequest.Sheet u = PortRequest.Sheet.of(PortRequest.build(PortFixtures.s25Facts(), PortRequest.Kind.UPDATE, "SDK 38"));
-        assertEquals("Request a port update", PortRequest.pageTitle(u));
         assertTrue(u.brief, u.brief.endsWith(" Floors: pass. Update: SDK 38."));
-        assertEquals("How it went on this phone", PortRequest.pageTitle(PortRequest.Sheet.of(d, true)));
+        assertEquals("How it went on this phone", PortRequest.PAGE_TITLE);
     }
 
     @Test
@@ -579,6 +567,8 @@ public class PortRequestTest {
         PortFacts f = with(PortFixtures.s25Facts(), t);
         PortRequest.Draft d = PortRequest.build(f, PortRequest.Kind.NEW_PORT, null, "0.2.0", t);
         assertFalse(d.fileNeeded);
+        // it is a report, and says so in its title
+        assertEquals("Rooted mode report: SM-S938B", d.title);
         String body = bodyOf(d.url);
         assertTrue(body, body.contains("\nTried here: macOS, with settings the app made up.\nasoft-port-status-1: boot=ok touch=partial "));
         assertTrue(body, body.contains("\nNote: sound crackles\n"));
@@ -643,7 +633,6 @@ public class PortRequestTest {
             PortRequest.Sheet s = PortRequest.Sheet.of(d);
             PortRequest.Sheet back = PortRequest.Sheet.unpack(s.pack());
             assertEquals(s.pack(), back.pack());
-            assertEquals(s.update, back.update);
             assertEquals(s.fileNeeded, back.fileNeeded);
             assertEquals(s.tried, back.tried);
             assertEquals(s.fileText, back.fileText);
@@ -659,9 +648,9 @@ public class PortRequestTest {
         assertNull(PortRequest.Sheet.unpack(null));
         assertNull(PortRequest.Sheet.unpack(new ArrayList<String>()));
         ArrayList<String> other = PortRequest.Sheet.of(PortRequest.build(PortFixtures.s25Facts(), PortRequest.Kind.NEW_PORT, null)).pack();
-        other.set(0, "2");
-        assertNull(PortRequest.Sheet.unpack(other));
         other.set(0, "1");
+        assertNull(PortRequest.Sheet.unpack(other));
+        other.set(0, "2");
         other.set(3, null);
         assertNull(PortRequest.Sheet.unpack(other));
     }

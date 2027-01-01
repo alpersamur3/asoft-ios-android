@@ -141,7 +141,6 @@ public class StartChoiceTest {
         assertEquals("sound", StartChoice.rowWord("audio"));
         assertEquals("the way back", StartChoice.rowWord("return"));
         assertEquals("a row the table does not know stays as it is", "bluetooth", StartChoice.rowWord("bluetooth"));
-        assertEquals("Request a port for this phone", StartChoice.REQUEST_PORT);
         assertEquals("Try anyway", StartChoice.TRY_ANYWAY);
     }
 

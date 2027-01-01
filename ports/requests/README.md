@@ -1,8 +1,8 @@
 # Port requests
 
 Each request here is one phone's facts, sent from the app's **Request a port for this phone** as a pull request by an app
-before 0.2.0. Since 0.2.0 the app sends every request as an issue, with the same block in it, and with the answers of
-"How did it go?" when the rooted mode was tried on the phone; the **Port request issue** workflow writes those out on its run's
+before 0.2.0. Apps from 0.2.0 to 0.2.3 sent it as an issue with the same block in it. Later apps have no such request: the
+block comes with the answers of "How did it go?" after the rooted mode was tried on the phone; the **Port request issue** workflow writes those out on its run's
 page. What follows is about the files here. The app
 reads none of these files; a port is `ports/device/<maker>/<device>/port.toml` (../README.md).
 
