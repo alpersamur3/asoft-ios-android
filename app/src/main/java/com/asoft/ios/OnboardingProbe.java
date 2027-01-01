@@ -36,7 +36,12 @@ final class OnboardingProbe {
         void done(OnboardingPick.Pick pick);
     }
 
-    private static final String[] LABELS = {"Chip", "Memory", "iOS 27 test", "Tested phones"};
+    private static final int[] LABEL_IDS = {
+        R.string.onboarding_probe_chip_label,
+        R.string.onboarding_probe_memory_label,
+        R.string.onboarding_probe_ios27_label,
+        R.string.rooted_warn_tested_title,
+    };
     /** A row that settles at once stays on "checking" at least this long, so that the screen can show it. */
     private static final long MIN_ROW_MS = 450;
     /** How long the list's fetch is waited for; a slow network goes on without it. */
@@ -55,8 +60,8 @@ final class OnboardingProbe {
         listener = l;
     }
 
-    static String label(int index) {
-        return LABELS[index];
+    static String label(Context c, int index) {
+        return c.getString(LABEL_IDS[index]);
     }
 
     void start() {
@@ -76,9 +81,10 @@ final class OnboardingProbe {
     // -- the run
 
     private void post(int index, String value, int state) {
+        final String rowLabel = label(app, index);
         main.post(() -> {
             if (!cancelled) {
-                listener.row(index, LABELS[index], value, state);
+                listener.row(index, rowLabel, value, state);
             }
         });
     }
@@ -144,7 +150,9 @@ final class OnboardingProbe {
         String soc = WorksReport.soc();
         int cores = Runtime.getRuntime().availableProcessors();
         settle(t);
-        post(0, soc.isEmpty() ? cores + " cores" : soc + ", " + cores + " cores", soc.isEmpty() ? NEUTRAL : OK);
+        String text = soc.isEmpty() ? app.getResources().getQuantityString(R.plurals.onboarding_probe_cores_value, cores, cores)
+                : app.getResources().getQuantityString(R.plurals.onboarding_probe_soc_cores_value, cores, soc, cores);
+        post(0, text, soc.isEmpty() ? NEUTRAL : OK);
         return soc;
     }
 
@@ -152,7 +160,8 @@ final class OnboardingProbe {
         long t = begin(1);
         f.ramBytes = HostedDevice.ramBytes(app);
         settle(t);
-        post(1, String.format(Locale.ROOT, "%.1f GB", f.ramBytes / 1e9), f.ramBytes <= 0 || !HostedRam.fitsAny(HostedSystem.IOS27, f.ramBytes) ? CAUTION : OK);
+        post(1, app.getString(R.string.onboarding_probe_ram_gb_value, String.format(Locale.ROOT, "%.1f", f.ramBytes / 1e9)),
+                f.ramBytes <= 0 || !HostedRam.fitsAny(HostedSystem.IOS27, f.ramBytes) ? CAUTION : OK);
     }
 
     private void hosted(OnboardingPick.Facts f) {
@@ -160,7 +169,7 @@ final class OnboardingProbe {
         f.hostedPanel = HostedDevice.panelShown(app);
         if (!f.hostedPanel) {
             settle(t);
-            post(2, "not in this build", NEUTRAL);
+            post(2, app.getString(R.string.onboarding_probe_not_in_build_status), NEUTRAL);
             return;
         }
         // the rooted mode is started from this panel, so it is in every build that has the panel
@@ -179,12 +188,13 @@ final class OnboardingProbe {
         settle(t);
         if (!v.ok()) {
             if (f.rootSeen && f.rootedPort) {
-                post(2, "fits with root", OK);
+                post(2, app.getString(R.string.onboarding_probe_fits_root_status), OK);
             } else {
-                post(2, "does not fit this phone", NEUTRAL);
+                post(2, app.getString(R.string.onboarding_probe_does_not_fit_status), NEUTRAL);
             }
         } else {
-            post(2, f.hostedNote.isEmpty() ? "fits this phone" : "fits, not tried on this model", f.hostedNote.isEmpty() ? OK : CAUTION);
+            post(2, app.getString(f.hostedNote.isEmpty() ? R.string.onboarding_probe_fits_status
+                    : R.string.onboarding_probe_fits_untried_status), f.hostedNote.isEmpty() ? OK : CAUTION);
         }
     }
 
@@ -248,12 +258,12 @@ final class OnboardingProbe {
         f.listKnown = list != null;
         settle(t);
         if (list == null) {
-            post(3, "offline, skipped", NEUTRAL);
+            post(3, app.getString(R.string.onboarding_probe_offline_status), NEUTRAL);
             return;
         }
         // the SoC alone keys iOS 27
         f.row27 = TestedPhones.find(list, soc, "", TestedPhones.IOS27);
         boolean any = f.row27 != null;
-        post(3, any ? "this chip is on the list" : "no report for this chip yet", any ? OK : NEUTRAL);
+        post(3, app.getString(any ? R.string.onboarding_probe_listed_status : R.string.onboarding_probe_unlisted_status), any ? OK : NEUTRAL);
     }
 }

@@ -32,12 +32,6 @@ final class OnboardingView extends OrchardScreen {
         void get(String guest);
     }
 
-    static final String PLANT = "Plant the seed", PLANT_LINE = "This checks the phone. Nothing is downloaded yet.",
-            CHECKING = "Looking at this phone", SHAKE_LINE = "Shake the phone: what runs here falls.", SHAKE = "Shake the tree",
-            TAP = "Tap an apple to open it.", TAP_GREEN = "Tap an apple to open it. Green ones do not run here.", LATER = "Not now",
-            TAP_WHY = "Tap an apple to see why.",
-            DONE = "Done", CLOSE = "Close", SKIP = "Skip", BACK = "Back to the tree", ALL = "See the other systems";
-
     private static final int HELLO = 0, CHECK = 1, ANSWER = 2, DUO = 3;
     /** The apples redden this long after the tree stands, each a little after the one before. */
     private static final long RIPE_AFTER_MS = 1100, RIPE_NEXT_MS = 260;
@@ -54,10 +48,18 @@ final class OnboardingView extends OrchardScreen {
     OnboardingView(Context c, Host host) {
         super(c, false);
         this.host = host;
-        skip.setText(SKIP);
+        skip.setText(R.string.onboarding_skip_link);
         say(Brand.tagline() + ".");
         sentence(Brand.SECOND_LINE + ".", 10);
-        buttons(PLANT, PLANT_LINE, false);
+        buttons(str(R.string.onboarding_plant_button), str(R.string.onboarding_plant_note), false);
+    }
+
+    private String str(int id) {
+        return getContext().getString(id);
+    }
+
+    private String str(int id, Object... args) {
+        return getContext().getString(id, args);
     }
 
     @Override
@@ -177,11 +179,11 @@ final class OnboardingView extends OrchardScreen {
         page = CHECK;
         performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
         stage.grow(OrchardPlay.PLANTED);
-        say(CHECKING);
+        say(str(R.string.onboarding_checking_title));
         for (int i = 0; i < OnboardingProbe.ROWS; i++) {
             LinearLayout row = new LinearLayout(getContext());
             row.setGravity(Gravity.CENTER_VERTICAL);
-            TextView name = text(OnboardingProbe.label(i), 15, Ui.DIM), value = text("", 15, Ui.FAINT);
+            TextView name = text(OnboardingProbe.label(getContext(), i), 15, Ui.DIM), value = text("", 15, Ui.FAINT);
             row.addView(name);
             value.setGravity(Gravity.END);
             value.setPadding(dp(14), 0, 0, 0);
@@ -204,7 +206,7 @@ final class OnboardingView extends OrchardScreen {
         rowBox[index].animate().alpha(1f).setDuration(still ? 0 : 200).start();
         TextView v = rowValue[index];
         if (state == OnboardingProbe.CHECKING) {
-            v.setText(value == null || value.isEmpty() ? "checking" : value);
+            v.setText(value == null || value.isEmpty() ? str(R.string.onboarding_row_checking_status) : value);
             v.setTextColor(Ui.FAINT);
             // the part of this check begins to grow; its end waits for the result
             stage.grow(OrchardPlay.PLANTED + index + 0.6);
@@ -234,14 +236,15 @@ final class OnboardingView extends OrchardScreen {
                     }
                 }
                 if (system[i] != null && system[i].yes) {
-                    stage.describe(i, system[i].name + ", an experiment");
+                    stage.describe(i, str(R.string.onboarding_apple_experiment_desc, system[i].name));
                     stage.ripen(i, -1);
                 }
                 continue;
             }
             stage.bears(i, system[i] != null);
             if (system[i] != null) {
-                stage.describe(i, system[i].name + ", " + (system[i].yes ? "runs on this phone" : system[i].value));
+                stage.describe(i, system[i].yes ? str(R.string.onboarding_apple_runs_desc, system[i].name)
+                        : str(R.string.onboarding_apple_status_desc, system[i].name, system[i].value));
                 if (system[i].yes) {
                     stage.ripen(i, RIPE_AFTER_MS + i * RIPE_NEXT_MS);
                 }
@@ -277,7 +280,7 @@ final class OnboardingView extends OrchardScreen {
         if (!answered.duoDownload.isEmpty()) {
             sentence(answered.duoDownload, 6);
         }
-        buttons(WhatsNewText.DUO_GET, ALL, true);
+        buttons(WhatsNewText.DUO_GET, str(R.string.onboarding_other_systems_link), true);
     }
 
     private void tree() {
@@ -302,20 +305,22 @@ final class OnboardingView extends OrchardScreen {
             for (int i = 0; i < OrchardStage.HANGING; i++) {
                 green |= system[i] != null && !system[i].yes;
             }
-            sentence(answered.systems.isEmpty() ? "" : !any ? TAP_WHY : shakes() ? shook ? WhatsNewText.MORE_LINE : SHAKE_LINE
-                    : green ? TAP_GREEN : TAP, 10);
+            sentence(answered.systems.isEmpty() ? "" : !any ? str(R.string.onboarding_tap_why_body)
+                    : shakes() ? shook ? WhatsNewText.MORE_LINE : str(R.string.onboarding_shake_body)
+                    : str(green ? R.string.onboarding_tap_green_body : R.string.onboarding_tap_body), 10);
             String no = OnboardingPick.missing(answered);
             if (!shakes() && !no.isEmpty()) {
                 sentence(no, 6);
             }
         }
         if (shakes()) {
-            buttons(shook ? WhatsNewText.SHAKE_AGAIN : SHAKE, shook ? LATER : "", shook);
+            buttons(shook ? WhatsNewText.SHAKE_AGAIN : str(R.string.onboarding_shake_button),
+                    shook ? str(R.string.home_not_now_button) : "", shook);
         } else if (any && shook && answered.first() != null) {
             // the one to begin with; the others have theirs under their apples
-            buttons("Get " + answered.first().name, LATER, true);
+            buttons(str(R.string.onboarding_get_button, answered.first().name), str(R.string.home_not_now_button), true);
         } else {
-            buttons(any ? DONE : CLOSE, "", false);
+            buttons(str(any ? R.string.logs_done_button : R.string.common_close), "", false);
         }
     }
 
@@ -334,7 +339,8 @@ final class OnboardingView extends OrchardScreen {
             say(r.name);
         }
         sentence(OnboardingPick.opened(r), 10);
-        buttons(get ? "Get " + r.name : BACK, get ? BACK : "", get);
+        String back = str(R.string.onboarding_back_button);
+        buttons(get ? str(R.string.onboarding_get_button, r.name) : back, get ? back : "", get);
         if (!get && getContext() instanceof Activity) {
             announceForAccessibility(r.detail);
         }
