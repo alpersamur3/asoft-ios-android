@@ -152,8 +152,8 @@ final class MadeUpFlow {
                         String bluetooth = MadePort.bluetooth(PortRequestFlow.rootReader().run(PortProbe.COMMANDS.get("hal")));
                         MadePort.Result r = panel == null ? null : MadePort.build(phone, RootedDevice.socManufacturer(), panel, clocks, bluetooth);
                         if (r == null || r.port == null) {
-                            text = "There is no port for this phone, and one could not be made up from it: "
-                                    + (r == null ? "its display could not be read" : r.refusal) + ". Nothing was changed.";
+                            text = a.getString(R.string.made_up_build_failed_message,
+                                    r == null ? a.getString(R.string.made_up_no_display_error) : r.refusal);
                         } else {
                             port = r.port;
                             MadeUp.accept(phone, port);
@@ -161,7 +161,7 @@ final class MadeUpFlow {
                         }
                     }
                 } catch (RuntimeException e) {
-                    text = "The phone could not be read (" + RootedShell.oneLine(String.valueOf(e.getMessage())) + "). Nothing was changed.";
+                    text = a.getString(R.string.made_up_read_failed_message, RootedShell.oneLine(String.valueOf(e.getMessage())));
                 }
             }
             final String shownText = text;
@@ -177,7 +177,7 @@ final class MadeUpFlow {
                 if (made) {
                     accepted.run();
                 } else if (shownTitle != null) {
-                    new Ask(a).setTitle(shownTitle).setMessage(shownText).setPositiveButton("OK", null).show();
+                    new Ask(a).setTitle(shownTitle).setMessage(shownText).setPositiveButton(a.getString(R.string.common_ok), null).show();
                 } else {
                     refused.accept(shownText);
                 }

@@ -797,4 +797,174 @@
     <string name="system_page_settings_label">%1$s settings</string>
     <!-- %1$s: the system's name -->
     <string name="system_page_about_label">About this %1$s</string>
+
+    <!-- Rooted mode screen, report dialog, and made-up port flow (RootedActivity, RootedReportDialog, MadeUpFlow).
+         Plain Java text from StartChoice, MadePort, PortBundle, PortStatusReport, PortRequest, RootedPrefs,
+         HostedPrefs, MacKeyboardLook, RootedRemove, RootedBusy, RootedMemory, RootedLogs and RootedReturn stays in
+         those classes on purpose for their JVM unit tests or GitHub report format. Reuses common_home_back,
+         setup_details_link, common_ok, common_cancel, common_close, home_not_now_button, setup_title,
+         hosted_limit_check_again_button, hosted_limit_back_button, mac_home_start_title, system_page_settings_label,
+         setup_hosted_member_progress_status, duo_screen_label, duo_frame_rate_60_label, duo_frame_rate_panel_label,
+         settings_toggle_on, settings_toggle_off, hosted_panel_quick_display_label, controller_pointer_speed_label,
+         controller_percent_value, hosted_panel_open_button, hosted_panel_show_button, logs_share_file_button,
+         logs_save_file_button and works_report_open_github_button. -->
+    <string name="rooted_more_label">More</string>
+    <string name="rooted_working_status">Working…</string>
+    <!-- %1$s: the offer title from MadePort.OFFER_TITLE -->
+    <string name="rooted_offer_title">%1$s.</string>
+    <string name="rooted_unsupported_title">Not supported on this phone yet.</string>
+    <!-- %1$s: the button label from MadePort.TRY_BUTTON -->
+    <string name="rooted_offer_details_body">Experimental. \"%1$s\" asks for root and reads whether this phone can run the rooted mode at all (the processor, the kernel and the GPU). It reads only and changes nothing.</string>
+    <string name="rooted_unsupported_details_body">The rooted mode needs the runtime\'s profile of the phone: the clocks, the panel, the touch and the heat limits are different on every model. Nothing was changed on this phone.</string>
+    <string name="rooted_reading_github_status">Reading GitHub…</string>
+
+    <string name="rooted_warnings_title">Read this first</string>
+    <!-- %1$s: the system's name (such as iOS 27 or macOS) -->
+    <string name="rooted_warnings_intro_body">%1$s here is not an app of Android\'s: it takes the phone over.</string>
+    <string name="rooted_warnings_continue_button">I understand, continue</string>
+    <string name="rooted_warn_experimental_title">Experimental</string>
+    <string name="rooted_warn_experimental_body">It can crash, freeze, or end in a restart of the phone.</string>
+    <string name="rooted_warn_root_title">Needs root</string>
+    <string name="rooted_warn_root_short">Root is asked for when you continue, never before.</string>
+    <string name="rooted_warn_root_full">Root is asked for when you continue, never before. Your root manager shows its own question.</string>
+    <!-- %1$s: the guest's short name (iOS or macOS) -->
+    <string name="rooted_warn_android_stops_title">Android stops while %1$s runs</string>
+    <string name="rooted_warn_android_stops_short">No calls, SMS, alarms or notifications from Android, emergency calls included.</string>
+    <string name="rooted_warn_android_stops_full">No calls, SMS, alarms or notifications from Android, emergency calls included. Android\'s apps are closed without saving.</string>
+    <string name="rooted_warn_way_back_title">The way back</string>
+    <string name="rooted_warn_way_back_short">Press both volume keys together for 3 seconds.</string>
+    <!-- %1$s: the guest's short name (iOS or macOS) -->
+    <string name="rooted_warn_way_back_full">Press both volume keys together for 3 seconds. It works whatever %1$s does. If Android cannot be brought back in place, the phone restarts.</string>
+    <!-- %1$s: the guest's short name (iOS or macOS) -->
+    <string name="rooted_warn_boot_wait_title">A minute or more before %1$s</string>
+    <!-- %1$s: the guest's short name (iOS or macOS) -->
+    <string name="rooted_warn_boot_wait_short">The display shows ASoftware\'s boot screen until %1$s draws its first picture.</string>
+    <!-- %1$s: the guest's short name (iOS or macOS) -->
+    <string name="rooted_warn_boot_wait_full">From the switch until %1$s draws its first picture the display shows ASoftware\'s boot screen and how far the boot has got (it is dark if that cannot be drawn). Longer the first time: %1$s makes its data then.</string>
+    <string name="rooted_warn_heat_title">Heat</string>
+    <!-- %1$s: the guest's short name (iOS or macOS) -->
+    <string name="rooted_warn_heat_short">The phone gets hot and slows itself down while %1$s runs.</string>
+    <!-- %1$s: the guest's short name (iOS) -->
+    <string name="rooted_warn_heat_ios_full">The phone gets hot and slows itself down while %1$s runs, and iOS may show its own cool-down screen. The start is refused on a battery under 30%% off the charger, or a warm one.</string>
+    <!-- %1$s: the guest's short name (macOS) -->
+    <string name="rooted_warn_heat_other_full">The phone gets hot and slows itself down while %1$s runs. The start is refused on a battery under 30%% off the charger, or a warm one.</string>
+    <string name="rooted_warn_tested_title">Tested phones</string>
+    <string name="rooted_warn_tested_short">Most tested on the Galaxy S25 Ultra.</string>
+    <string name="rooted_warn_tested_full">Most tested on the Galaxy S25 Ultra. What owners of other phones reported is in the list of tested phones.</string>
+
+    <string name="rooted_root_title">Root access</string>
+    <string name="rooted_root_intro_body">Your root manager asks now, once.</string>
+    <string name="rooted_root_details_body">The app runs one command as root (the id of the user) to see that it is allowed; after that it only runs its own script, pinned by its SHA-256, kept in /data/adb/asoft-ios.</string>
+    <string name="rooted_root_ask_again_button">Ask again</string>
+    <string name="rooted_root_allow_button">Allow root</string>
+    <string name="rooted_read_warnings_again_link">Read the warnings again</string>
+
+    <string name="rooted_back_to_android_button">Back to Android</string>
+    <string name="rooted_state_session_open_word">A session is open</string>
+    <!-- %1$s: the guest's short name (iOS or macOS) -->
+    <string name="rooted_state_session_open_rest">\u0020· %1$s runs now, or a session did not return</string>
+    <string name="rooted_state_session_open_body">Press both volume keys together for 3 seconds, or go back from here.</string>
+    <string name="rooted_state_ready_word">Ready</string>
+    <string name="rooted_state_ready_rest">\u0020· rooted mode</string>
+    <string name="rooted_state_ready_body">The image set and the runtime are in place, and the preflight passed.</string>
+    <string name="rooted_state_not_ready_word">Not ready</string>
+    <string name="rooted_state_not_set_up_body">Not set up.</string>
+
+    <!-- %1$s: the guest's short name (iOS or macOS) -->
+    <string name="rooted_details_fallback_body">Rooted mode, experimental: %1$s runs on this phone\'s own kernel, not in an emulator.</string>
+    <string name="rooted_send_report_row">How did it go? Send a report</string>
+    <!-- %1$s: the system's name (such as iOS 27 or macOS) -->
+    <string name="rooted_when_starts_section">When %1$s starts</string>
+    <string name="rooted_screen_sub">2x draws smaller: about half the GPU work, a cooler phone</string>
+    <string name="rooted_screen_fast_value">2x (faster)</string>
+    <string name="rooted_screen_full_value">Full</string>
+    <string name="rooted_frame_rate_row">Frame rate</string>
+    <string name="rooted_frame_counter_row">Frame counter</string>
+    <string name="rooted_frame_counter_sub">A line a second in the session log, with the slowest frame</string>
+    <string name="rooted_mobile_network_row">Mobile network</string>
+    <!-- %1$s: the guest's short name (iOS or macOS) -->
+    <string name="rooted_mobile_network_sub">Gives %1$s the phone\'s modem and SIM; Wi-Fi is not affected</string>
+    <string name="rooted_ram_lock_row">Keep memory out of swap</string>
+    <!-- %1$s: the guest's short name (iOS or macOS) -->
+    <string name="rooted_ram_lock_sub">Smoother while the phone has room; turn off if %1$s is closed for memory</string>
+    <string name="rooted_display_sub">Fold the phone before starting on the cover screen. Touch follows the screen chosen</string>
+    <string name="rooted_display_cover_value">Cover screen</string>
+    <string name="rooted_display_inner_value">Inner screen</string>
+    <!-- %1$s: the guest's short name (iOS or macOS) -->
+    <string name="rooted_next_start_running_note">Used from the next start on: %1$s runs now.</string>
+    <string name="rooted_next_start_note">Used from the next start on.</string>
+
+    <string name="rooted_mac_keyboard_row">Keyboard on the screen</string>
+    <string name="rooted_mac_keyboard_sub">A round button at the right edge opens a Mac keyboard</string>
+    <string name="rooted_mac_trackpad_row">Trackpad</string>
+    <string name="rooted_mac_trackpad_sub">The screen is a trackpad: a tap clicks, two fingers scroll</string>
+    <string name="rooted_mac_keyboard_look_row">Keyboard look</string>
+    <!-- %1$s: keyboard look name, as MacKeyboardLook.name() gives it -->
+    <string name="rooted_mac_keyboard_look_desc">%1$s keyboard</string>
+    <string name="rooted_mac_pointer_speed_desc">Trackpad pointer speed</string>
+
+    <string name="rooted_on_this_phone_section">On this phone</string>
+    <string name="rooted_phone_row">Phone</string>
+    <string name="rooted_root_row">Root</string>
+    <string name="rooted_root_allowed_value">Allowed</string>
+    <string name="rooted_port_row">Port</string>
+    <string name="rooted_port_from_row">Port from</string>
+    <string name="rooted_port_from_phone_value">Worked out from this phone</string>
+    <!-- %1$s: fetch date, as StartChoice.fetchedDate() gives it; %2$d: port file revision number -->
+    <string name="rooted_port_from_github_value">GitHub, %1$s, revision %2$d</string>
+    <string name="rooted_port_from_app_value">This app</string>
+    <!-- %1$s: OS family name (iOS or macOS) -->
+    <string name="rooted_image_set_row">%1$s image set</string>
+    <!-- %1$s: the system's name (such as iOS 27 or macOS) -->
+    <string name="rooted_image_set_missing_sub">Made by the %1$s panel\'s setup: run that first</string>
+    <string name="rooted_runtime_row">Runtime (xnuhost)</string>
+    <string name="rooted_runtime_missing_sub">Comes with this app; root copies it when setting up</string>
+    <string name="rooted_runtime_missing_value">Not copied yet</string>
+    <string name="rooted_session_row">Session</string>
+    <!-- %1$s: the session's state string -->
+    <string name="rooted_session_open_state_value">Open (%1$s)</string>
+    <string name="rooted_session_none_value">None</string>
+
+    <string name="rooted_dev_section">For development</string>
+    <string name="rooted_dev_preflight_row">Preflight with this build\'s scripts</string>
+    <string name="rooted_dev_run_value">Run</string>
+    <string name="rooted_dev_boot_screen_row">Boot screen by itself</string>
+    <string name="rooted_last_session_section">Most recent session</string>
+    <string name="rooted_session_logs_row">Session logs</string>
+    <string name="rooted_session_logs_read_value">Read</string>
+    <string name="rooted_log_empty_body">(empty)</string>
+
+    <string name="rooted_dev_setup_title">Put this build\'s scripts in the stage?</string>
+    <!-- %1$s: the stage directory path (RootedLauncher.STAGE); %2$s: the system's name -->
+    <string name="rooted_dev_setup_message">The stage %1$s is created when it does not exist. Where the session scripts or the path to the boot screen differ from the ones this app carries, they are overwritten. Root also copies the runtime this app carries into the stage and lists the %2$s image set (a few minutes). The image set and the Data store stay where the app keeps them.\n\nThen the preflight runs: it only reads. Android keeps running.</string>
+    <string name="rooted_dev_setup_button">Set up and check</string>
+    <string name="rooted_dev_boot_title">Show the boot screen?</string>
+    <!-- %1$d: duration in seconds (RootedDev.BOOT_SECONDS) -->
+    <string name="rooted_dev_boot_message">It covers the display for %1$d seconds and goes by itself. Nothing of Android is stopped.</string>
+    <!-- %1$s: the system's name -->
+    <string name="rooted_low_memory_title">Not enough memory for %1$s</string>
+    <!-- %1$s: the system's name -->
+    <string name="rooted_start_title">Start %1$s?</string>
+    <string name="rooted_start_message">Android\'s framework stops now. Calls, SMS, alarms and notifications stop with it, emergency calls included, and Android\'s apps close without saving.\n\nThe display shows the boot screen for a minute or more (dark if it cannot be drawn). The way back: press both volume keys together for 3 seconds; if Android cannot be brought back in place, the phone restarts.\n\nExperimental. The phone gets hot. Most tested on the Galaxy S25 Ultra.</string>
+    <!-- %1$d: delay in seconds (RootedDev.RETURN_FIRST); %2$s: the system's name -->
+    <string name="rooted_dev_auto_return_checkbox">Return on its own %1$d s after the start unless %2$s is up (first switch test)</string>
+    <string name="rooted_back_title">Go back to Android?</string>
+    <string name="rooted_back_message">The session script is asked to bring Android back now. Where Android cannot come back in place, the phone restarts instead.</string>
+    <string name="rooted_back_button">Go back</string>
+
+    <string name="rooted_report_intro_body">Say how each part went on this phone. Parts you did not try stay \"Did not test\". The next step shows the report; it opens as an issue on GitHub that you read and submit yourself. The app sends nothing.</string>
+    <string name="rooted_report_note_hint">Anything else? One short line</string>
+    <string name="rooted_report_title">How did it go?</string>
+    <string name="rooted_report_next_button">Next</string>
+    <string name="rooted_report_preview_title">This is the report</string>
+    <!-- %1$s: the prefilled GitHub issue title; %2$s: the prefilled GitHub issue body -->
+    <string name="rooted_report_preview_message">It opens as a new issue on GitHub, where you read it and submit it, or not; the app sends nothing.\n\n%1$s\n\n%2$s</string>
+    <!-- %1$s: the prefilled GitHub issue title; %2$s: the prefilled GitHub issue body -->
+    <string name="rooted_report_preview_left_out_message">It opens as a new issue on GitHub, where you read it and submit it, or not; the app sends nothing.\n\nYour line was left out: it looked like it holds a serial number, an address or a phone number.\n\n%1$s\n\n%2$s</string>
+
+    <string name="made_up_no_display_error">its display could not be read</string>
+    <!-- %1$s: why a made-up port could not be built -->
+    <string name="made_up_build_failed_message">There is no port for this phone, and one could not be made up from it: %1$s. Nothing was changed.</string>
+    <!-- %1$s: the error message -->
+    <string name="made_up_read_failed_message">The phone could not be read (%1$s). Nothing was changed.</string>
 </resources>
