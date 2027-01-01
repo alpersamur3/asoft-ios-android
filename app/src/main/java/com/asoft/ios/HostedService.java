@@ -127,6 +127,13 @@ public class HostedService extends Service {
 
     private PowerManager.WakeLock wakeLock;
     /**
+     * The last start this service was given (onStartCommand's id), under LOCK. A run's end stops the service with it
+     * (stopSelfResult), which Android refuses when it has taken a newer start: a plain stopSelf() would end the service under a
+     * start that is still on its way, and Android then ends the app with ForegroundServiceDidNotStartInTimeException (Start tapped
+     * while the last run lets go; found by reading, after #1588).
+     */
+    private int lastStart;
+    /**
      * The phone's side of xnuhost's overlay bridges (battery tree, vibration, nameservers), while a run is on its way or going.
      * Made on the run thread, stopped by the run thread (finishRun) or the main thread (onDestroy): only touched under LOCK, so that
      * an onDestroy between the start and the assignment leaves nothing registered.
@@ -522,12 +529,16 @@ public class HostedService extends Service {
     public int onStartCommand(Intent intent, int flags, int startId) {
         String action = intent == null ? null : intent.getAction();
         if (ACTION_STOP.equals(action)) {
+            synchronized (LOCK) {
+                lastStart = startId;
+            }
             foreground("Stopping " + system.name);
-            stopGuest();
+            stopGuest(startId);
             return START_NOT_STICKY;
         }
         HostedSystem asked = HostedSystem.of(intent == null ? null : intent.getStringExtra(EXTRA_SYSTEM));
         synchronized (LOCK) {
+            lastStart = startId;
             if (runThread) {
                 // a second start of the guest that runs or is on its way: refused (the screens say "Open" for it)
                 foreground(STOPPING.equals(state) ? "Stopping " + system.name : system.name + " is running");
@@ -540,8 +551,7 @@ public class HostedService extends Service {
                 note("start refused: an unknown system");
                 // (a service started for the foreground must call startForeground before it goes)
                 foreground("Not started");
-                stopForeground(STOP_FOREGROUND_REMOVE);
-                stopSelf();
+                stopSelfResult(startId);
                 return START_NOT_STICKY;
             }
             system = asked;
@@ -1132,7 +1142,7 @@ public class HostedService extends Service {
                 note("vulkan: drawing through the phone's Vulkan driver failed (" + vulkanLost + "): turning " + sys.name
                         + " off; the next start draws on the CPU");
                 foreground("Turning " + sys.name + " off: drawing on the GPU failed");
-                stopGuest();
+                stopGuest(lastStart);
             }
             if (!sawReady && ready.exists()) {
                 sawReady = true;
@@ -1196,7 +1206,7 @@ public class HostedService extends Service {
                         note("room: " + HostedData.size(free) + " free, below " + HostedData.size(HostedData.STOP_FREE_BYTES)
                                 + ": turning " + sys.name + " off");
                         foreground("Turning " + sys.name + " off: the phone is out of room");
-                        stopGuest();
+                        stopGuest(lastStart);
                     }
                 }
             }
@@ -1358,21 +1368,26 @@ public class HostedService extends Service {
             Ipa27.runEnded(Ipa27.dir(HostedRun.root(this)));
         }
         HostedOverlay stopping;
+        PowerManager.WakeLock held;
+        int mine;
         synchronized (LOCK) {
+            // (all of it is this run's: a start that comes after this block has its own id, wake lock and overlay)
             runThread = false;
             state = IDLE;
             stopping = overlay;
             overlay = null;
+            held = wakeLock;
+            wakeLock = null;
+            mine = lastStart;
         }
         if (stopping != null) {
             stopping.stop();
         }
-        if (wakeLock != null && wakeLock.isHeld()) {
-            wakeLock.release();
+        if (held != null && held.isHeld()) {
+            held.release();
         }
-        wakeLock = null;
-        stopForeground(STOP_FOREGROUND_REMOVE);
-        stopSelf();
+        // the notification goes with the service; when a newer start is on its way both stay, and are that start's
+        stopSelfResult(mine);
     }
 
     /**
@@ -1431,7 +1446,7 @@ public class HostedService extends Service {
      * earlier run that nothing here follows: the state is "stopping" meanwhile (a start is refused), the whole tree is ended
      * (TERM to its main, 20 s, KILL, 15 s) and then the service lets go.
      */
-    private void stopGuest() {
+    private void stopGuest(int startId) {
         boolean followed;
         synchronized (LOCK) {
             followed = runThread;
@@ -1448,8 +1463,7 @@ public class HostedService extends Service {
             HostedLeftover.Host host = host(this);
             List<HostedLeftover.Entry> found = host.list();
             if (found.isEmpty()) {
-                stopForeground(STOP_FOREGROUND_REMOVE);        // nothing runs: the notification goes
-                stopSelf();
+                stopSelfResult(startId);                       // nothing runs: the service and its notification go
                 return;
             }
             boolean mine;

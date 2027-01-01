@@ -11,6 +11,8 @@ import android.content.pm.ServiceInfo;
 import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.IBinder;
 import android.os.PowerManager;
 
@@ -371,15 +373,28 @@ public class SetupService extends Service {
         Quiet.run(this, "setup notification", () -> getSystemService(NotificationManager.class).notify(NOTE, note(text, pct)));
     }
 
+    /**
+     * The last start this service was given. Every stop names one (stopSelfResult): Android refuses it when a newer start is on
+     * its way, where stopSelf() would end the service under that start and Android the app (HostedService.lastStart).
+     */
+    private int lastStart;
+
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         instance = this;
+        lastStart = startId;
         String a = intent == null || intent.getAction() == null ? "start" : intent.getAction();
         startForeground(NOTE, note(state.text.isEmpty() ? "Starting" : state.text, state.pct),
                 ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
+        if (worker == null && a.startsWith("pause")) {
+            // the setup ended while this was on its way: nothing is left to pause, and the service does not stay for it
+            stopForeground(state.finished || state.error != null ? STOP_FOREGROUND_DETACH : STOP_FOREGROUND_REMOVE);
+            stopSelfResult(startId);
+            return START_NOT_STICKY;
+        }
         switch (a) {
             case "pause":
-                if (pausable(state.step) || worker == null) {
+                if (pausable(state.step)) {
                     pause = true;
                     state.pauseAfter = false;       // the Pause itself is the stronger of the two
                     AppLog.note(this, "setup: pause asked at " + state.step);
@@ -419,8 +434,7 @@ public class SetupService extends Service {
                         cancelWork(this, target);
                         state.step = "";
                         state.items = new ArrayList<>();
-                        stopForeground(STOP_FOREGROUND_REMOVE);
-                        stopSelf();
+                        stopSelfResult(startId);       // (the notification goes with the service)
                     }, "setup-cancel").start();
                 }
                 break;
@@ -519,7 +533,7 @@ public class SetupService extends Service {
             state.error = "Turn " + HostedService.system().name + " off first: the setup needs its memory and its files.";
             state.record = null;
             post(state.error, -1);
-            stopSelf();
+            stopSelfResult(lastStart);
             return;
         }
         cancel = false;
@@ -676,17 +690,22 @@ public class SetupService extends Service {
                 state.holdNote = null;
                 state.slowNote = null;
                         AppExit.end(this, AppExit.SETUP);
-                worker = null;
-                if (state.finished) {
-                    post(update ? HostedUpdate.doneText(hosted, new RootedPrefs(this).grantedBefore()) : hostedDoneNote(this, hosted), 100);
-                    Quiet.run(this, "stopForeground", () -> stopForeground(STOP_FOREGROUND_DETACH));
-                } else if (state.error != null) {
-                    post("Stopped: " + state.error, -1);
-                    Quiet.run(this, "stopForeground", () -> stopForeground(STOP_FOREGROUND_DETACH));
-                } else {
-                    Quiet.run(this, "stopForeground", () -> stopForeground(STOP_FOREGROUND_REMOVE));
-                }
-                Quiet.run(this, "stopSelf", this::stopSelf);
+                final String doneNote = !state.finished ? null
+                        : update ? HostedUpdate.doneText(hosted, new RootedPrefs(this).grantedBefore()) : hostedDoneNote(this, hosted);
+                // on the main thread, where the starts come in: none of them falls between the worker's end and the service's stop
+                new Handler(Looper.getMainLooper()).post(() -> {
+                    worker = null;
+                    if (doneNote != null) {
+                        post(doneNote, 100);
+                        Quiet.run(this, "stopForeground", () -> stopForeground(STOP_FOREGROUND_DETACH));
+                    } else if (state.error != null) {
+                        post("Stopped: " + state.error, -1);
+                        Quiet.run(this, "stopForeground", () -> stopForeground(STOP_FOREGROUND_DETACH));
+                    } else {
+                        Quiet.run(this, "stopForeground", () -> stopForeground(STOP_FOREGROUND_REMOVE));
+                    }
+                    Quiet.run(this, "stopSelf", () -> stopSelfResult(lastStart));
+                });
             }
         }, "setup");
         worker.start();

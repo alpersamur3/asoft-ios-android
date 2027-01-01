@@ -95,8 +95,12 @@ public class WadbPairService extends Service {
     private static final String SEARCHING = "Open Settings > Developer options > Wireless debugging and tap "
             + "\"Pair device with pairing code\". Stay on that screen: this notification then asks for its code.";
 
+    /** The last start given: a stop names it, so that it never ends the service under a newer one (HostedService.lastStart). */
+    private int lastStart;
+
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        lastStart = startId;
         String action = intent == null ? null : intent.getAction();
         if ("cancel".equals(action)) {
             finish(null);
@@ -106,6 +110,8 @@ public class WadbPairService extends Service {
             // from the app's dialog: only for a pairing that runs and is not pairing now (no restart of the search)
             if (state != null && !done && !pairing) {
                 pairWith(intent.getStringExtra("code"), intent.getIntExtra("port", 0));
+            } else if (state == null) {
+                stopSelfResult(startId);        // the pairing ended meanwhile: the service does not stay for this
             }
             return START_NOT_STICKY;
         }
@@ -233,7 +239,7 @@ public class WadbPairService extends Service {
         if (last != null) {
             getSystemService(NotificationManager.class).notify(ID + 1, notification(last, false, false));
         }
-        stopSelf();
+        stopSelfResult(lastStart);
     }
 
     @Override
