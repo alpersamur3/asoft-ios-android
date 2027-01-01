@@ -75,7 +75,7 @@ Read Back to Android before you try. No means the owner had to restart the phone
 | OnePlus CPH2655 (OP5D55L1) | SM8750 | 16 | yes | yes | yes | yes | yes | no | yes | yes | · | no |  |
 | Sony XQ-DQ54 | SM8550 | 17 | yes | yes | yes | · | · | · | · | partly | · | no | The reporter calls it very slow. |
 | Xiaomi 25091RP04G (piano) | SM8750P | 17 | yes | no | yes | · | · | · | · | · | · | no |  |
-| Samsung SM-S9010 (r0q) | SM8450 | 14 | no | · | · | · | · | · | · | · | · | · |  |
+| Samsung SM-S9010 (r0q) | SM8450 | 14 | yes | yes | partly | · | · | · | · | · | · | yes | slow: with 0.2.3 iOS had 2 GB of memory there |
 | Xiaomi 25053PC47G (onyx) | SM8735 | 16 | no | · | · | · | · | · | · | · | · | · |  |
 
 </details>
