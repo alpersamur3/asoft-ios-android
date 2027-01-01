@@ -692,4 +692,109 @@
     <string name="setup_hosted_member_error_status">✕ %1$s</string>
     <!-- %1$s: downloaded size; %2$s: total member size -->
     <string name="setup_hosted_member_progress_status">%1$s of %2$s</string>
+
+    <!-- Home system panels, Details sheets, pre-start confirm, and Works report dialog shell (HostedPanel,
+         HostedGuestPanel, MacHomeSystem, WorksReport, HostedFastMemory, StartConfirm, SystemPage). Plain Java text
+         from SystemLine, HostedCard, HostedHomeState, HostedData, HostedUpdate, HostedLeftover, HostedRules,
+         HostedPrefs (including PHONE_FRAMES), HostedPacing, HostedRam, HostedMacRemove, StartChoice, StartMemory,
+         SmallWindow, RootedStore, RootedRemove, RootedBusy, WorksOffer, WorksText, IosLogShare, HostedSetupText,
+         HostedLimitText, HostedStoreSeed, HostedGate and SetupState stays in those classes on purpose for their JVM
+         unit tests or GitHub report format. Reuses common_ok, common_cancel, common_turn_on, common_turn_off,
+         home_not_now_button, setup_details_link, setup_hosted_paused_status, hosted_limit_check_again_button,
+         hosted_limit_only_one_toast, hosted_limit_start_failed_toast, hosted_seed_running_toast,
+         hosted_seed_erase_failed_toast, ipa27_remove_failed_toast, duo_frame_rate_use_60_button,
+         memory_before_start_button, vision_walk_title and vision_vr_pair_title. -->
+    <!-- %1$s: the first lines of the start error -->
+    <string name="hosted_panel_did_not_run_status">Did not run: %1$s</string>
+    <string name="hosted_panel_saving_data_status">Saving iOS\'s data.</string>
+    <string name="hosted_panel_first_picture_status">The first picture comes after about a minute.</string>
+    <!-- %1$s: formatted data size, as HostedData.size() gives it -->
+    <string name="hosted_panel_data_size_status">%1$s of data</string>
+    <string name="hosted_panel_stopping_detail_body">xnuhost ends its tasks and syncs the Data store.</string>
+    <string name="hosted_panel_starting_detail_body">The first picture comes after about a minute, the home screen after about three.</string>
+    <string name="hosted_panel_open_button">Open</string>
+    <string name="hosted_panel_setting_up_status">Setting up</string>
+    <!-- %1$s: setup status label (such as Setting up or Paused); %2$s: current setup progress -->
+    <string name="hosted_panel_setting_up_progress_status">%1$s: %2$s</string>
+    <string name="hosted_panel_show_button">Show</string>
+    <!-- %1$s: the engine binary name (HostedRun.ENGINE) -->
+    <string name="hosted_panel_no_engine_error">The engine (%1$s) is not in this build.</string>
+    <!-- %1$d: guest RAM in GB -->
+    <string name="hosted_panel_ready_boot_body">Starts with a boot: the first picture after about a minute, the home screen after about three. RAM %1$d GB.</string>
+    <string name="hosted_panel_rechecking_toast">Checking this phone again…</string>
+    <!-- %1$s: the error message -->
+    <string name="hosted_panel_update_failed_toast">The update could not be started: %1$s</string>
+    <string name="hosted_panel_store_still_root_message">Some of iOS 27\'s data still belongs to root, and root could not give it back.</string>
+    <string name="hosted_panel_rooted_busy_toast">The rooted mode is busy: try again in a moment</string>
+    <string name="hosted_panel_fixing_store_toast">Giving iOS 27\'s data back to the app…</string>
+    <string name="hosted_panel_fix_store_failed_message">Root could not give the data back.</string>
+    <string name="hosted_panel_checking_limit_status">Checking Android\'s limit on child processes…</string>
+    <string name="hosted_panel_quick_ipa_label">Install apps</string>
+    <string name="hosted_panel_quick_display_label">Display</string>
+    <string name="hosted_panel_rooted_settings_row">Rooted mode settings</string>
+    <string name="hosted_panel_show_logs_row">Show logs</string>
+    <string name="hosted_panel_erase_iphone_row">Erase the iPhone…</string>
+    <string name="hosted_panel_remove_from_phone_row">Remove from this phone…</string>
+    <!-- %1$s: small window state (On or Off, as SmallWindow.label() gives it) -->
+    <string name="hosted_panel_small_window_title">iOS 27 in a small window: %1$s</string>
+    <string name="hosted_panel_use_panel_rate_button">Use the panel\'s rate</string>
+    <string name="hosted_panel_data_size_title">A new iPhone\'s storage</string>
+    <!-- %1$s: the running system's name -->
+    <string name="hosted_panel_turn_off_stop_toast">Turn %1$s off first (Stop)</string>
+    <string name="hosted_panel_erase_iphone_title">Erase iOS 27\'s iPhone?</string>
+    <string name="hosted_panel_erase_button">Erase</string>
+    <!-- %1$s: freed space size, as HostedData.size() gives it -->
+    <string name="hosted_panel_iphone_erased_toast">iOS 27\'s iPhone is erased: %1$s free again</string>
+    <string name="hosted_panel_erase_its_files">its files</string>
+    <!-- %1$s: freed space size, as HostedData.size() gives it -->
+    <string name="hosted_panel_erased_toast">Erased: %1$s back</string>
+    <!-- %1$s: the error message -->
+    <string name="hosted_panel_not_erased_toast">Not erased: %1$s</string>
+
+    <string name="hosted_guest_phone_frame_row">Phone around the screen</string>
+    <string name="hosted_guest_room_row">Room</string>
+    <string name="hosted_guest_controller_row">Controller</string>
+    <!-- %1$s: the running system's name -->
+    <string name="hosted_guest_turn_off_toast">Turn %1$s off first</string>
+    <string name="hosted_guest_erase_watch_row">Erase the watch…</string>
+    <string name="hosted_guest_erase_duo_row">Erase the iPhone Duo…</string>
+    <!-- %1$s: the system's name (such as iOS 16, iOS 7 or visionOS) -->
+    <string name="hosted_guest_erase_system_row">Erase %1$s…</string>
+    <string name="hosted_guest_erase_watch_title">Erase the watch?</string>
+    <string name="hosted_guest_erase_duo_title">Erase the iPhone Duo?</string>
+    <!-- %1$s: the system's name (such as iOS 16, iOS 7 or visionOS) -->
+    <string name="hosted_guest_erase_system_title">Erase %1$s?</string>
+    <!-- %1$s: Data store size (as HostedData.size() gives it) or "its files" -->
+    <string name="hosted_guest_erase_watch_message">The watch\'s Data store goes (%1$s): the next start makes it again from the set\'s seed. The image set stays. This cannot be undone.</string>
+    <!-- %1$s: Data store size (as HostedData.size() gives it) or "its files" -->
+    <string name="hosted_guest_erase_duo_message">The iPhone Duo\'s Data store goes (%1$s): the next start makes it again from the set\'s seed. The image set stays. This cannot be undone.</string>
+    <!-- %1$s: the system's name (such as iOS 16, iOS 7, visionOS or macOS); %2$s: Data store size or "its files" -->
+    <string name="hosted_guest_erase_system_message">%1$s\'s Data store goes (%2$s): the next start makes it again from the set\'s seed. The image set stays. This cannot be undone.</string>
+
+    <!-- %1$s: the system's name (macOS) -->
+    <string name="mac_home_start_title">Start %1$s</string>
+    <!-- %1$s: the system's name (macOS) -->
+    <string name="mac_home_start_mode_message">With root, %1$s takes the phone over: Android stops while it runs and comes back after it (press both volume keys for 3 seconds to go back; if %1$s has drawn nothing within ten minutes, Android comes back by itself). Without root it runs in this app, next to Android.</string>
+    <string name="mac_home_store_root_message">Some of macOS\'s data still belongs to root after a rooted session. The rooted screen gives it back.</string>
+    <string name="mac_home_rooted_mode_row">Rooted mode for macOS</string>
+    <string name="mac_home_erase_row">Erase the Mac…</string>
+    <string name="mac_home_erase_title">Erase the Mac?</string>
+
+    <string name="works_report_rooted_mode_label">Rooted mode</string>
+    <string name="works_report_title">Add this phone to the list</string>
+    <!-- %1$s: the prefilled GitHub issue title; %2$s: the prefilled GitHub issue body -->
+    <string name="works_report_message">This is what the report will say. It opens as a new issue on GitHub, where you read it and submit it, or not; the app sends nothing.\n\n%1$s\n\n%2$s</string>
+    <string name="works_report_open_github_button">Open on GitHub</string>
+
+    <!-- %1$s: the Free memory for iOS setting title -->
+    <string name="start_confirm_turn_on_link">Turn on %1$s</string>
+    <!-- %1$s: the Wireless debugging setting title -->
+    <string name="start_confirm_pair_with_link">Pair with %1$s</string>
+
+    <!-- %1$s: the system's name; %2$s: its state line -->
+    <string name="system_page_device_desc">%1$s. %2$s</string>
+    <!-- %1$s: the system's name -->
+    <string name="system_page_settings_label">%1$s settings</string>
+    <!-- %1$s: the system's name -->
+    <string name="system_page_about_label">About this %1$s</string>
 </resources>

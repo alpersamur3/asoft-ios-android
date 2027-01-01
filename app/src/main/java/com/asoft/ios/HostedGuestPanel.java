@@ -192,27 +192,27 @@ final class HostedGuestPanel implements HomeSystem {
             rows.add(Row.of(HostedHomeState.REPORT_CRASH, "", () -> CrashReport.show(activity, crash)));
         }
         WorksReport.addRows(activity, rows, this::check, WorksReport.guestKey(sys));
-        rows.add(Row.of("Show logs", "", () -> showLogs(activity, sys)));
+        rows.add(Row.of(activity.getString(R.string.hosted_panel_show_logs_row), "", () -> showLogs(activity, sys)));
         if (hasGraphics() && HostedDevice.adreno()) {
             // the choice is for the next start (HostedPrefs.ios16Metal, watchMetal); a phone without an Adreno GPU has no Metal path to offer
             rows.add(Row.of(activity.getString(R.string.ios16_graphics_label), activity.getString(metalChosen()
                     ? R.string.ios16_graphics_value_metal : R.string.ios16_graphics_value_cpu), this::chooseGraphics));
         }
         if (sys.ios7()) {
-            rows.add(Row.of("Phone around the screen", HostedPrefs.PHONE_FRAMES[HostedPrefs.phoneFrame(activity)], this::choosePhoneFrame));
+            rows.add(Row.of(activity.getString(R.string.hosted_guest_phone_frame_row), HostedPrefs.PHONE_FRAMES[HostedPrefs.phoneFrame(activity)], this::choosePhoneFrame));
         }
         if (sys.duo()) {
             DuoRows.add(activity, rows, this::check);
         }
         if (sys.vision()) {
-            rows.add(Row.of("Walking", HostedWalkMode.value(activity), () -> HostedWalkMode.tap(activity)));
-            rows.add(Row.of("Room", VisionCameraMode.value(activity), () -> VisionCameraMode.tap(activity)));
+            rows.add(Row.of(activity.getString(R.string.vision_walk_title), HostedWalkMode.value(activity), () -> HostedWalkMode.tap(activity)));
+            rows.add(Row.of(activity.getString(R.string.hosted_guest_room_row), VisionCameraMode.value(activity), () -> VisionCameraMode.tap(activity)));
             String controller = HostedPad.connected(activity);
             if (controller != null) {
-                rows.add(Row.of("Controller", controller, () -> HostedPadSettings.show(activity, controller)));
+                rows.add(Row.of(activity.getString(R.string.hosted_guest_controller_row), controller, () -> HostedPadSettings.show(activity, controller)));
             }
             if (HostedVrRemote.supported(activity)) {
-                rows.add(Row.of("Pair a VR controller", "", () -> HostedVrRemote.pair(activity)));
+                rows.add(Row.of(activity.getString(R.string.vision_vr_pair_title), "", () -> HostedVrRemote.pair(activity)));
             }
         }
         if (sys.fastMemory()) {
@@ -221,7 +221,7 @@ final class HostedGuestPanel implements HomeSystem {
         rows.add(Row.of(HostedRam.menu(sys, HostedPrefs.ramMiB(activity, sys)), "", () -> HostedRamChoice.ask(activity, sys, this::check)));
         rows.add(Row.of(HostedBar.slimMenu(HostedBar.slim(activity)), "", () -> HostedBar.askSlim(activity, this::check)));
         if (dataThere && !erasing) {
-            rows.add(Row.danger("Erase " + thing(true) + "…", this::askErase));
+            rows.add(Row.danger(eraseRowLabel(), this::askErase));
         }
         return rows;
     }
@@ -390,7 +390,7 @@ final class HostedGuestPanel implements HomeSystem {
             return;
         }
         if (action == HostedHomeState.Action.RECHECK || !ready) {
-            Toast.makeText(activity, "Checking this phone again…", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, R.string.hosted_panel_rechecking_toast, Toast.LENGTH_SHORT).show();
             new Thread(() -> {
                 HostedDevice.recheck(activity, sys);
                 ui.post(this::check);
@@ -398,8 +398,8 @@ final class HostedGuestPanel implements HomeSystem {
             return;
         }
         if (HostedService.running() || SetupService.busy()) {
-            Toast.makeText(activity, HostedRules.onlyOne(sys, HostedService.running() ? HostedService.system() : null)
-                    + ": turn the other off first", Toast.LENGTH_LONG).show();
+            Toast.makeText(activity, activity.getString(R.string.hosted_limit_only_one_toast,
+                    HostedRules.onlyOne(sys, HostedService.running() ? HostedService.system() : null)), Toast.LENGTH_LONG).show();
             return;
         }
         start();
@@ -408,7 +408,7 @@ final class HostedGuestPanel implements HomeSystem {
     /** Android's child process limit, the memory sheet, then the service and the screen. */
     private void start() {
         kind = SystemLine.Kind.STARTING;
-        lineText = "Checking Android's limit on child processes…";
+        lineText = activity.getString(R.string.hosted_panel_checking_limit_status);
         full = "";
         stopVisible = false;
         changed();
@@ -429,7 +429,8 @@ final class HostedGuestPanel implements HomeSystem {
                         HostedService.start(activity, sys, false);
                         activity.startActivity(new Intent(activity, HostedScreenActivity.class));
                     } catch (RuntimeException e) {
-                        Toast.makeText(activity, sys.name + " could not be started: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                        Toast.makeText(activity, activity.getString(R.string.hosted_limit_start_failed_toast, sys.name, e.getMessage()),
+                                Toast.LENGTH_LONG).show();
                     }
                     check();
                 })));
@@ -456,10 +457,23 @@ final class HostedGuestPanel implements HomeSystem {
         return sys.vision() || (sys.watch() ? HostedPrefs.watchMetal(activity) : HostedPrefs.ios16Metal(activity));
     }
 
-    /** What the Erase words call the system: "the watch", "iOS 16", "visionOS" (@lower: as in a sentence). */
-    private String thing(boolean lower) {
-        String t = sys.watch() ? "the watch" : sys.duo() ? "the " + sys.name : sys.name;
-        return lower || !t.startsWith("the ") ? t : "The " + t.substring(4);
+    private String eraseRowLabel() {
+        return sys.watch() ? activity.getString(R.string.hosted_guest_erase_watch_row)
+                : sys.duo() ? activity.getString(R.string.hosted_guest_erase_duo_row)
+                : activity.getString(R.string.hosted_guest_erase_system_row, sys.name);
+    }
+
+    private String eraseTitle() {
+        return sys.watch() ? activity.getString(R.string.hosted_guest_erase_watch_title)
+                : sys.duo() ? activity.getString(R.string.hosted_guest_erase_duo_title)
+                : activity.getString(R.string.hosted_guest_erase_system_title, sys.name);
+    }
+
+    private String eraseMessage() {
+        String size = dataBytes > 0 ? HostedData.size(dataBytes) : activity.getString(R.string.hosted_panel_erase_its_files);
+        return sys.watch() ? activity.getString(R.string.hosted_guest_erase_watch_message, size)
+                : sys.duo() ? activity.getString(R.string.hosted_guest_erase_duo_message, size)
+                : activity.getString(R.string.hosted_guest_erase_system_message, sys.name, size);
     }
 
     /** The warning of a start that falls to CPU drawing for the kernel (the choice is the phone's GPU, the GPU is usable, the kernel waits), or null. */
@@ -485,22 +499,22 @@ final class HostedGuestPanel implements HomeSystem {
                     PhoneSetupHosted.waive(activity, us);
                     check();
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(activity.getString(R.string.common_cancel), null)
                 .show();
     }
 
     /** The set's kernel update (PhoneSetupHosted.update in the setup's service), the way macOS's Details has it. */
     private void startUpdate() {
         if (HostedService.running() || SetupService.busy()) {
-            Toast.makeText(activity, HostedRules.onlyOne(sys, HostedService.running() ? HostedService.system() : null)
-                    + ": turn the other off first", Toast.LENGTH_LONG).show();
+            Toast.makeText(activity, activity.getString(R.string.hosted_limit_only_one_toast,
+                    HostedRules.onlyOne(sys, HostedService.running() ? HostedService.system() : null)), Toast.LENGTH_LONG).show();
             return;
         }
         try {
             SetupService.startHostedUpdate(activity, sys);
             activity.startActivity(SetupActivity.openAt(activity, sys));
         } catch (RuntimeException e) {
-            Toast.makeText(activity, "The update could not be started: " + e.getMessage(), Toast.LENGTH_LONG).show();
+            Toast.makeText(activity, activity.getString(R.string.hosted_panel_update_failed_toast, e.getMessage()), Toast.LENGTH_LONG).show();
         }
     }
 
@@ -545,13 +559,13 @@ final class HostedGuestPanel implements HomeSystem {
 
     /** The drawn iPhone 5s around iOS 7's running screen: its finish, or none. */
     private void choosePhoneFrame() {
-        new AlertDialog.Builder(activity).setTitle("Phone around the screen")
+        new AlertDialog.Builder(activity).setTitle(R.string.hosted_guest_phone_frame_row)
                 .setSingleChoiceItems(HostedPrefs.PHONE_FRAMES, HostedPrefs.phoneFrame(activity), (d, which) -> {
                     HostedPrefs.setPhoneFrame(activity, which);
                     d.dismiss();
                     changed();
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(R.string.common_cancel, null)
                 .show();
     }
 
@@ -562,26 +576,24 @@ final class HostedGuestPanel implements HomeSystem {
 
     // -- erase
 
-    /** What the Erase words call the system, inside a sentence. */
     /** Deletes the Data store (HostedData.erase): the next start makes it again from the set's seed; the image set stays. Not while it runs. */
     private void askErase() {
         if (erasing || HostedService.running(sys) || HostedService.guestAlive(activity, sys)) {
-            Toast.makeText(activity, "Turn " + sys.name + " off first", Toast.LENGTH_LONG).show();
+            Toast.makeText(activity, activity.getString(R.string.hosted_guest_turn_off_toast, sys.name), Toast.LENGTH_LONG).show();
             return;
         }
-        new AlertDialog.Builder(activity).setTitle("Erase " + thing(true) + "?")
-                .setMessage(thing(false) + "'s Data store goes (" + (dataBytes > 0 ? HostedData.size(dataBytes) : "its files")
-                        + "): the next start makes it again from the set's seed. The image set stays. This cannot be undone.")
-                .setPositiveButton("Erase", (d, w) -> {
+        new AlertDialog.Builder(activity).setTitle(eraseTitle())
+                .setMessage(eraseMessage())
+                .setPositiveButton(R.string.hosted_panel_erase_button, (d, w) -> {
                     erasing = true;
                     final File dataDir = HostedRun.data(HostedRun.root(activity, sys));
                     new Thread(() -> {
                         String said;
                         try {
-                            said = "Erased: " + HostedData.size(HostedData.erase(dataDir, SIZER)) + " back";
+                            said = activity.getString(R.string.hosted_panel_erased_toast, HostedData.size(HostedData.erase(dataDir, SIZER)));
                             HostedPrefs.setMetalCacheMade(activity, sys, false);  // the shader cache lived on that store
                         } catch (IOException e) {
-                            said = "Not erased: " + e.getMessage();
+                            said = activity.getString(R.string.hosted_panel_not_erased_toast, e.getMessage());
                         }
                         final String text = said;
                         ui.post(() -> {
@@ -591,7 +603,7 @@ final class HostedGuestPanel implements HomeSystem {
                         });
                     }, "guest-erase").start();
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(R.string.common_cancel, null)
                 .show();
     }
 }

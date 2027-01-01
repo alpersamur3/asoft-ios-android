@@ -416,12 +416,6 @@ final class SetupHostedScreen {
      * Why Remove of @system's set cannot run now (a system or another install uses the files); null when it can. Also asked by the
      * home cards.
      */
-    static String removeRefusal(HostedSystem system) {
-        return HostedService.running() ? "Turn " + HostedService.system().name + " off first: "
-                + (HostedService.system() == system ? "its files are in use." : "the phone runs one system at a time.")
-                : SetupService.state.running ? "Another system or install is running: let it finish first." : null;
-    }
-
     static String removeRefusal(Context c, HostedSystem system) {
         if (HostedService.running()) {
             return c.getString(HostedService.system() == system ? R.string.setup_hosted_remove_in_use_error

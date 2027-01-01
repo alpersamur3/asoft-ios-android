@@ -283,7 +283,7 @@ final class MacHomeSystem implements HomeSystem {
         if (limitChecking && !f.up) {
             // at the Start tap, before the (possibly slow) read: the page says so until it is done
             st.kind = SystemLine.Kind.STARTING;
-            st.line = "Checking Android's limit on child processes…";
+            st.line = activity.getString(R.string.hosted_panel_checking_limit_status);
             st.full = "";
             st.turnOff = false;
         }
@@ -304,7 +304,7 @@ final class MacHomeSystem implements HomeSystem {
                 activity.startActivity(SetupActivity.openAt(activity, SYS));
                 return;
             case RECHECK:
-                Toast.makeText(activity, "Checking this phone again…", Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity, R.string.hosted_panel_rechecking_toast, Toast.LENGTH_SHORT).show();
                 new Thread(() -> {
                     HostedDevice.recheck(activity, SYS);
                     ui.post(this::check);
@@ -332,10 +332,8 @@ final class MacHomeSystem implements HomeSystem {
             q.setView(mem);
         }
         q.setOnCancelListener(d -> LowMemory.clearAsked())
-                .setTitle("Start " + SYS.name)
-                .setMessage("With root, " + SYS.name + " takes the phone over: Android stops while it runs and comes back after it (press both "
-                        + "volume keys for 3 seconds to go back; if " + SYS.name + " has drawn nothing within ten minutes, Android comes back by "
-                        + "itself). Without root it runs in this app, next to Android.")
+                .setTitle(activity.getString(R.string.mac_home_start_title, SYS.name))
+                .setMessage(activity.getString(R.string.mac_home_start_mode_message, SYS.name))
                 .setPositiveButton(StartChoice.WITH_ROOT, (d, w) -> {
                     LowMemory.clearAsked();     // the rooted mode sizes its own session
                     startWithRoot();
@@ -348,8 +346,8 @@ final class MacHomeSystem implements HomeSystem {
     /** One system at a time: another guest, a setup, or a hosted run (iOS 27's, say) says no. */
     private boolean busy() {
         if (HostedService.running() || SetupService.busy()) {
-            Toast.makeText(activity, HostedRules.onlyOne(SYS, HostedService.running() ? HostedService.system() : null)
-                    + ": turn the other off first", Toast.LENGTH_LONG).show();
+            Toast.makeText(activity, activity.getString(R.string.hosted_limit_only_one_toast,
+                    HostedRules.onlyOne(SYS, HostedService.running() ? HostedService.system() : null)), Toast.LENGTH_LONG).show();
             return true;
         }
         return false;
@@ -362,7 +360,7 @@ final class MacHomeSystem implements HomeSystem {
         }
         if (RootedStore.foreign(HostedRun.data(HostedRun.root(activity, SYS)))) {
             new Ask(activity).setTitle(RootedStore.title(SYS))
-                    .setMessage("Some of macOS's data still belongs to root after a rooted session. The rooted screen gives it back.")
+                    .setMessage(activity.getString(R.string.mac_home_store_root_message))
                     .setPositiveButton(RootedStore.OPEN, (d, w) -> openRooted(false))
                     .setNegativeButton(RootedStore.CANCEL, null).show();
             return;
@@ -388,7 +386,8 @@ final class MacHomeSystem implements HomeSystem {
                         HostedService.start(activity, SYS, false);
                         activity.startActivity(new Intent(activity, HostedScreenActivity.class));
                     } catch (RuntimeException e) {
-                        Toast.makeText(activity, "macOS could not be started: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                        Toast.makeText(activity, activity.getString(R.string.hosted_limit_start_failed_toast, SYS.name, e.getMessage()),
+                                Toast.LENGTH_LONG).show();
                     }
                     check();
                 }));
@@ -415,12 +414,14 @@ final class MacHomeSystem implements HomeSystem {
         }
         String held = RootedDevice.whyHeld(RootedDevice.here());
         if (held != null) {
-            new Ask(activity).setTitle("Not now").setMessage(held).setPositiveButton("OK", null).show();
+            new Ask(activity).setTitle(activity.getString(R.string.home_not_now_button)).setMessage(held)
+                    .setPositiveButton(activity.getString(R.string.common_ok), null).show();
             return;
         }
         String busy = RootedBusy.now(activity);
         if (busy != null) {
-            new Ask(activity).setTitle("Not now").setMessage(busy).setPositiveButton("OK", null).show();
+            new Ask(activity).setTitle(activity.getString(R.string.home_not_now_button)).setMessage(busy)
+                    .setPositiveButton(activity.getString(R.string.common_ok), null).show();
             return;
         }
         if (RootedJob.state().busy()) {
@@ -455,7 +456,8 @@ final class MacHomeSystem implements HomeSystem {
                 openRooted(true);
             } else {
                 new Ask(activity).setTitle(StartChoice.noRootTitle(s.grant))
-                        .setMessage(StartChoice.noRootText(s.grant, StartChoice.Origin.QUESTION, SYS)).setPositiveButton("OK", null).show();
+                        .setMessage(StartChoice.noRootText(s.grant, StartChoice.Origin.QUESTION, SYS))
+                        .setPositiveButton(activity.getString(R.string.common_ok), null).show();
             }
         };
         asking.setOnShowListener(d -> asking.getButton(DialogInterface.BUTTON_NEGATIVE).setOnClickListener(v -> {
@@ -469,7 +471,8 @@ final class MacHomeSystem implements HomeSystem {
 
     /** No rooted mode on this phone: why, and the port request. */
     private void noPort(String why) {
-        new Ask(activity).setTitle(StartChoice.NO_PORT_TITLE).setMessage(why).setPositiveButton("OK", null)
+        new Ask(activity).setTitle(StartChoice.NO_PORT_TITLE).setMessage(why)
+                .setPositiveButton(activity.getString(R.string.common_ok), null)
                 .setNegativeButton(StartChoice.REQUEST_PORT, (d, w) -> PortRequestFlow.forNewPort(activity)).show();
     }
 
@@ -498,14 +501,14 @@ final class MacHomeSystem implements HomeSystem {
         }
         WorksReport.addRows(activity, rows, this::changed, TestedPhones.MACOS, TestedPhones.MACOS_ROOTED);
         if (st.action == HostedHomeState.Action.OPEN_SCREEN || logThere) {
-            rows.add(Row.of("Show logs", "", () -> HostedGuestPanel.showLogs(activity, SYS)));
+            rows.add(Row.of(activity.getString(R.string.hosted_panel_show_logs_row), "", () -> HostedGuestPanel.showLogs(activity, SYS)));
         }
         rows.add(Row.of(HostedPrefs.frameRateMenu(HostedPrefs.hz60(activity, SYS)), "", this::chooseFrameRate));
         rows.add(HostedFastMemory.row(activity, SYS, this::changed));
         rows.add(Row.of(HostedRam.menu(SYS, HostedPrefs.ramMiB(activity, SYS)), "", () -> HostedRamChoice.ask(activity, SYS, this::check)));
-        rows.add(Row.of("Rooted mode for macOS", "", () -> openRooted(false)));
+        rows.add(Row.of(activity.getString(R.string.mac_home_rooted_mode_row), "", () -> openRooted(false)));
         if (dataThere && !removingAll) {
-            rows.add(Row.danger("Erase the Mac…", this::askErase));
+            rows.add(Row.danger(activity.getString(R.string.mac_home_erase_row), this::askErase));
         }
         if (folderThere && !removingAll) {
             rows.add(Row.danger(HostedMacRemove.MENU_ITEM, this::askRemoveAll));
@@ -519,13 +522,13 @@ final class MacHomeSystem implements HomeSystem {
         new Ask(activity)
                 .setTitle(HostedPrefs.FRAME_RATE_TITLE + ": " + HostedPrefs.frameRateLabel(on))
                 .setMessage(HostedPrefs.frameRateExplain(SYS))
-                .setPositiveButton(on ? "Use the panel's rate" : "Use 60 Hz", (d, w) -> {
+                .setPositiveButton(activity.getString(on ? R.string.hosted_panel_use_panel_rate_button : R.string.duo_frame_rate_use_60_button), (d, w) -> {
                     HostedPrefs.setHz60(activity, SYS, !on);
                     Toast.makeText(activity, HostedPacing.chosen(HostedPrefs.FRAME_RATE_TITLE, HostedPrefs.frameRateLabel(!on),
                             HostedService.running(SYS)), Toast.LENGTH_LONG).show();
                     changed();
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(activity.getString(R.string.common_cancel), null)
                 .show();
     }
 
@@ -538,7 +541,7 @@ final class MacHomeSystem implements HomeSystem {
             SetupService.startHostedUpdate(activity, SYS);
             activity.startActivity(SetupActivity.openAt(activity, SYS));
         } catch (RuntimeException e) {
-            Toast.makeText(activity, "The update could not be started: " + e.getMessage(), Toast.LENGTH_LONG).show();
+            Toast.makeText(activity, activity.getString(R.string.hosted_panel_update_failed_toast, e.getMessage()), Toast.LENGTH_LONG).show();
         }
     }
 
@@ -561,7 +564,7 @@ final class MacHomeSystem implements HomeSystem {
                         askMode();
                     }
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(activity.getString(R.string.common_cancel), null)
                 .show();
     }
 
@@ -573,26 +576,26 @@ final class MacHomeSystem implements HomeSystem {
             return;
         }
         if (erasing || HostedService.running(SYS) || HostedService.guestAlive(activity, SYS)) {
-            Toast.makeText(activity, "Turn macOS off first (Stop)", Toast.LENGTH_LONG).show();
+            Toast.makeText(activity, activity.getString(R.string.hosted_panel_turn_off_stop_toast, SYS.name), Toast.LENGTH_LONG).show();
             return;
         }
-        new Ask(activity).setTitle("Erase the Mac?")
-                .setMessage("macOS's Data store goes (" + (dataBytes > 0 ? HostedData.size(dataBytes) : "its files")
-                        + "): the next start makes it again from the set's seed. The image set stays. This cannot be undone.")
-                .setPositiveButton("Erase", (d, w) -> {
+        String size = dataBytes > 0 ? HostedData.size(dataBytes) : activity.getString(R.string.hosted_panel_erase_its_files);
+        new Ask(activity).setTitle(activity.getString(R.string.mac_home_erase_title))
+                .setMessage(activity.getString(R.string.hosted_guest_erase_system_message, SYS.name, size))
+                .setPositiveButton(activity.getString(R.string.hosted_panel_erase_button), (d, w) -> {
                     erasing = true;
                     final File root = HostedRun.root(activity, SYS);
                     final File dataDir = HostedRun.data(root);
                     new Thread(() -> {
                         String said;
                         try {
-                            said = "Erased: " + HostedData.size(HostedData.erase(dataDir, SIZER)) + " back";
+                            said = activity.getString(R.string.hosted_panel_erased_toast, HostedData.size(HostedData.erase(dataDir, SIZER)));
                             // the account the set was made with stays while the set is there, else it goes (nothing asks for it again)
                             HostedMacAccount.erase(root);
                             // the device's picture was of that Mac
                             HostedThumb.file(root).delete();
                         } catch (IOException e) {
-                            said = "Not erased: " + e.getMessage();
+                            said = activity.getString(R.string.hosted_panel_not_erased_toast, e.getMessage());
                         }
                         final String text = said;
                         ui.post(() -> {
@@ -602,7 +605,7 @@ final class MacHomeSystem implements HomeSystem {
                         });
                     }, "mac-erase").start();
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(activity.getString(R.string.common_cancel), null)
                 .show();
     }
 
@@ -616,9 +619,9 @@ final class MacHomeSystem implements HomeSystem {
         if (removingAll) {
             return;
         }
-        String no = SetupHostedScreen.removeRefusal(SYS);
+        String no = SetupHostedScreen.removeRefusal(activity, SYS);
         if (no == null && HostedService.guestAlive(activity, SYS)) {
-            no = "Turn macOS off first (Stop)";
+            no = activity.getString(R.string.hosted_panel_turn_off_stop_toast, SYS.name);
         }
         if (no != null) {
             Toast.makeText(activity, no, Toast.LENGTH_LONG).show();
@@ -663,7 +666,7 @@ final class MacHomeSystem implements HomeSystem {
                 AppLog.note(activity, "mac-home: macOS removed from this phone, " + left + " entries left");
             } catch (RuntimeException e) {
                 AppLog.note(activity, "mac-home: removing macOS from this phone failed: " + e.getMessage());
-                error = "Not removed: " + e.getMessage();
+                error = activity.getString(R.string.ipa27_remove_failed_toast, e.getMessage());
             }
             final String text = error != null ? error : HostedMacRemove.done(freed, left);
             ui.post(() -> {

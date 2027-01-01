@@ -63,7 +63,8 @@ final class WorksReport {
     static void addRows(Activity a, List<HomeSystem.Row> rows, Runnable then, String... guests) {
         for (String guest : guests) {
             if (WorksOffer.menuEntry(run(a, guest), version(a))) {
-                rows.add(HomeSystem.Row.of(WorksOffer.MENU_ITEM, TestedPhones.MACOS_ROOTED.equals(guest) ? "Rooted mode" : "",
+                rows.add(HomeSystem.Row.of(WorksOffer.MENU_ITEM,
+                        TestedPhones.MACOS_ROOTED.equals(guest) ? a.getString(R.string.works_report_rooted_mode_label) : "",
                         () -> show(a, guest, then)));
             }
         }
@@ -394,10 +395,9 @@ final class WorksReport {
                     return;
                 }
                 new Ask(a)
-                        .setTitle("Add this phone to the list")
-                        .setMessage("This is what the report will say. It opens as a new issue on GitHub, where you read it and"
-                                + " submit it, or not; the app sends nothing.\n\n" + title + "\n\n" + body)
-                        .setPositiveButton("Open on GitHub", (d, w) -> {
+                        .setTitle(a.getString(R.string.works_report_title))
+                        .setMessage(a.getString(R.string.works_report_message, title, body))
+                        .setPositiveButton(a.getString(R.string.works_report_open_github_button), (d, w) -> {
                             // a works report holds no error, and never says so: the box without that line
                             ReportAsk.ask(a, true, text -> {
                                 mark(c, "opened.", guest);
@@ -408,7 +408,7 @@ final class WorksReport {
                                 then.run();
                             });
                         })
-                        .setNegativeButton("Not now", (d, w) -> {
+                        .setNegativeButton(a.getString(R.string.home_not_now_button), (d, w) -> {
                             mark(c, "dismissed.", guest);
                             then.run();
                         })
