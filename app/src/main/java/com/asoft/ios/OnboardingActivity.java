@@ -40,7 +40,7 @@ public class OnboardingActivity extends Activity implements OnboardingView.Host,
     @Override
     public void check() {
         if (demo) {
-            demoStop = OnboardingDemo.play(script, this);
+            demoStop = OnboardingDemo.play(this, script, this);
         } else {
             probe = new OnboardingProbe(this, this);
             probe.start();
