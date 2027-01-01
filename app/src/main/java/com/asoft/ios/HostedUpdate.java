@@ -690,6 +690,6 @@ final class HostedUpdate {
     }
 
     static String doneText(HostedSystem s, boolean rooted) {
-        return done(s) + "." + (rooted ? " The rooted mode's Set up lists the set for root again before its next start (a few minutes)." : "");
+        return done(s) + "." + (rooted && (s.ios27() || s.mac()) ? " The rooted mode's Set up lists the set for root again before its next start (a few minutes)." : "");
     }
 }

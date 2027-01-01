@@ -391,4 +391,11 @@ public class HostedDuoSetupTest {
         assertTrue(names.containsAll(Arrays.asList("cfg/duo.conf", "cfg/cache-x1.dpcm", "cfg/cache.x1islands", "cfg/identity.adt", "cfg/device.made",
                 "image/kernel.kc.cachetab", "image/kernel.kc.gpuaddon", "image/kernel.kc.gpuaddon.cdhashes")));
     }
+
+    /** The Duo has no rooted mode: its finished update says nothing of it, also on a phone where root was given before. */
+    @Test
+    public void theDuosUpdateSaysNothingOfTheRootedMode() {
+        assertEquals(HostedUpdate.done(HostedSystem.DUO) + ".", HostedUpdate.doneText(HostedSystem.DUO, true));
+        assertTrue(HostedUpdate.doneText(HostedSystem.IOS27, true).contains("rooted mode"));
+    }
 }
