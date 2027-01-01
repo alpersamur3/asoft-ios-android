@@ -27,7 +27,6 @@ import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 /**
  * iOS 27, the hosted XNU mode (HostedService), as the home page's front system (HomeSystem): in a build that carries its engine,
@@ -323,7 +322,7 @@ final class HostedPanel implements HomeSystem {
         boolean starting = HostedService.STARTING.equals(state), stopping = HostedService.STOPPING.equals(state);
         String err = HostedService.startError(HostedSystem.IOS27);
         String ended = HostedService.lastEnd(activity);
-        String last = err != null ? "Did not run: " + firstLines(err, 2) : ended.isEmpty() ? ""
+        String last = err != null ? activity.getString(R.string.hosted_panel_did_not_run_status, firstLines(err, 2)) : ended.isEmpty() ? ""
                 : HostedData.lastRunLine(ended, HostedService.lastEndAt(activity), System.currentTimeMillis(), java.time.ZoneId.systemDefault());
         // the menu has iOS 27's settings (screen, small window) and the erase: there once a set that starts is on the phone
         // (@image is null in the first, empty fill before the check has run)
@@ -336,16 +335,17 @@ final class HostedPanel implements HomeSystem {
             String low = HostedData.panelLow(freeBytes);
             boolean clearing = starting && HostedService.clearing();
             kind = stopping ? SystemLine.Kind.STOPPING : starting ? SystemLine.Kind.STARTING : SystemLine.Kind.RUNNING;
-            say(clearing ? HostedLeftover.CLEARING : stopping ? "Saving iOS's data." : starting ? "The first picture comes after about a minute."
-                            : low != null ? low : dataBytes > 0 ? HostedData.size(dataBytes) + " of data" : "",
-                    clearing ? HostedLeftover.CLEARING : stopping ? "xnuhost ends its tasks and syncs the Data store."
-                            : starting ? "The first picture comes after about a minute, the home screen after about three." + dataText(false, "\n", "")
+            say(clearing ? HostedLeftover.CLEARING : stopping ? activity.getString(R.string.hosted_panel_saving_data_status)
+                            : starting ? activity.getString(R.string.hosted_panel_first_picture_status)
+                            : low != null ? low : dataBytes > 0 ? activity.getString(R.string.hosted_panel_data_size_status, HostedData.size(dataBytes)) : "",
+                    clearing ? HostedLeftover.CLEARING : stopping ? activity.getString(R.string.hosted_panel_stopping_detail_body)
+                            : starting ? activity.getString(R.string.hosted_panel_starting_detail_body) + dataText(false, "\n", "")
                             : dataText(true, "", ""));
             // (a running iOS keeps its size in Details: the page's line is the time it has run; a low room is said in the line)
             if (kind == SystemLine.Kind.RUNNING) {
                 lineText = low != null ? low : "";
             }
-            primaryLabel = "Open";
+            primaryLabel = activity.getString(R.string.hosted_panel_open_button);
             stopVisible = !stopping;
             show(shot, true);
         } else if (setupRuns()) {
@@ -362,9 +362,11 @@ final class HostedPanel implements HomeSystem {
             // (the setup's own page, behind "Show", has all of it: no Details here)
             String all = (progress == null ? "" : progress) + (now.isEmpty() ? "" : (progress == null ? "" : "\n") + now);
             kind = SystemLine.Kind.SETTING_UP;
-            String label = s.paused ? "Paused" : updating ? HostedUpdate.RUNNING : "Setting up";
-            say(label + (progress == null || progress.isEmpty() ? "" : ": " + progress), all);
-            primaryLabel = "Show";
+            String label = s.paused ? activity.getString(R.string.setup_hosted_paused_status)
+                    : updating ? HostedUpdate.RUNNING : activity.getString(R.string.hosted_panel_setting_up_status);
+            say(progress == null || progress.isEmpty() ? label
+                    : activity.getString(R.string.hosted_panel_setting_up_progress_status, label, progress), all);
+            primaryLabel = activity.getString(R.string.hosted_panel_show_button);
             stopVisible = false;
             // an update works on a set that is there, a first setup has no iPhone yet
             show(updating ? shot : null, updating);
@@ -387,7 +389,7 @@ final class HostedPanel implements HomeSystem {
                 needsSet = true;
                 why = HostedSetupText.panelDetail(filesIn, image.problem, HostedRun.image(HostedRun.root(activity)).getPath());
             } else if (why == null && !engine) {
-                why = "The engine (" + HostedRun.ENGINE + ") is not in this build.";
+                why = activity.getString(R.string.hosted_panel_no_engine_error, HostedRun.ENGINE);
             }
             // the set is whole and this phone can run it, but its kernel or seed is not the one this build makes: the update
             // comes before a start (unless the user chose to start without it, after one that did not finish)
@@ -412,9 +414,9 @@ final class HostedPanel implements HomeSystem {
             String note = ready && verdict != null && verdict.note != null ? "\n" + verdict.note : "";
             String warn = ready ? HostedLimitText.panelWarning(limit, HostedSystem.IOS27) : null;
             // everything the card used to spell out, now behind "Details", the start mode's sentence first
-            String all = StartChoice.subtitle(keptMode()) + "\n\n" + (why != null ? why : what + String.format(Locale.ROOT,
-                    "Starts with a boot: the first picture after about a minute, the home screen after about three. RAM %d GB.",
-                    HostedPrefs.ramMiB(activity) / 1024) + note + (warn == null ? "" : "\n" + warn) + (setNote == null ? "" : "\n" + setNote))
+            String all = StartChoice.subtitle(keptMode()) + "\n\n" + (why != null ? why : what
+                    + activity.getString(R.string.hosted_panel_ready_boot_body, HostedPrefs.ramMiB(activity) / 1024)
+                    + note + (warn == null ? "" : "\n" + warn) + (setNote == null ? "" : "\n" + setNote))
                     + (last.isEmpty() ? "" : "\n" + last);
             String line;
             if (needsUpdate) {
@@ -445,7 +447,8 @@ final class HostedPanel implements HomeSystem {
             }
             say(line, all);
             // a phone that is out gets "Check again": the engine's check is kept per app version, engine and OS build
-            primaryLabel = needsSet ? "Set up" : needsUpdate ? HostedUpdate.BUTTON : ready ? "Start" : "Check again";
+            primaryLabel = needsSet ? "Set up" : needsUpdate ? HostedUpdate.BUTTON : ready ? "Start"
+                    : activity.getString(R.string.hosted_limit_check_again_button);
             stopVisible = false;
             // (the iPhone is there when its set is, whatever the state says about starting it)
             show(image.ok ? shot : null, image.ok);
@@ -510,7 +513,7 @@ final class HostedPanel implements HomeSystem {
         if (!ready) {
             // not ready: the checks run again, the engine's kept answer forgotten (HostedDevice.recheck), and the panel says what is
             // still wrong; the reasons are in its detail line
-            Toast.makeText(activity, "Checking this phone again…", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, R.string.hosted_panel_rechecking_toast, Toast.LENGTH_SHORT).show();
             new Thread(() -> {
                 HostedDevice.recheck(activity);
                 ui.post(this::check);
@@ -518,7 +521,7 @@ final class HostedPanel implements HomeSystem {
             return;
         }
         if (SetupService.busy()) {
-            Toast.makeText(activity, HostedRules.onlyOne(HostedSystem.IOS27, null) + ": turn the other off first", Toast.LENGTH_LONG).show();
+            Toast.makeText(activity, activity.getString(R.string.hosted_limit_only_one_toast, HostedRules.onlyOne(HostedSystem.IOS27, null)), Toast.LENGTH_LONG).show();
             return;
         }
         if (limitChecking) {
@@ -558,14 +561,14 @@ final class HostedPanel implements HomeSystem {
      */
     private void startUpdate() {
         if (HostedService.running() || SetupService.busy()) {
-            Toast.makeText(activity, HostedRules.onlyOne(HostedSystem.IOS27, HostedService.running() ? HostedService.system() : null)
-                    + ": turn the other off first", Toast.LENGTH_LONG).show();
+            Toast.makeText(activity, activity.getString(R.string.hosted_limit_only_one_toast,
+                    HostedRules.onlyOne(HostedSystem.IOS27, HostedService.running() ? HostedService.system() : null)), Toast.LENGTH_LONG).show();
             return;
         }
         try {
             SetupService.startHostedUpdate(activity);
         } catch (RuntimeException e) {
-            Toast.makeText(activity, "The update could not be started: " + e.getMessage(), Toast.LENGTH_LONG).show();
+            Toast.makeText(activity, activity.getString(R.string.hosted_panel_update_failed_toast, e.getMessage()), Toast.LENGTH_LONG).show();
         }
         check();
     }
@@ -590,7 +593,7 @@ final class HostedPanel implements HomeSystem {
                     primaryAction();
                     check();
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(activity.getString(R.string.common_cancel), null)
                 .show();
     }
 
@@ -615,16 +618,16 @@ final class HostedPanel implements HomeSystem {
         }
         // reached from the dialogs as well, so the one-at-a-time rule is looked at again
         if (HostedService.running() || SetupService.busy()) {
-            Toast.makeText(activity, HostedRules.onlyOne(HostedSystem.IOS27, HostedService.running() ? HostedService.system() : null)
-                    + ": turn the other off first", Toast.LENGTH_LONG).show();
+            Toast.makeText(activity, activity.getString(R.string.hosted_limit_only_one_toast,
+                    HostedRules.onlyOne(HostedSystem.IOS27, HostedService.running() ? HostedService.system() : null)), Toast.LENGTH_LONG).show();
             return;
         }
         // the rooted mode may have left the Data store's files with root's owner: the app could not open them
         if (RootedStore.foreign(HostedRun.data(HostedRun.root(activity)))) {
             if (afterFix) {
                 new Ask(activity).setTitle(RootedStore.title(HostedSystem.IOS27))
-                        .setMessage("Some of iOS 27's data still belongs to root, and root could not give it back.")
-                        .setPositiveButton("OK", null).show();
+                        .setMessage(activity.getString(R.string.hosted_panel_store_still_root_message))
+                        .setPositiveButton(activity.getString(R.string.common_ok), null).show();
             } else if (new RootedPrefs(activity).grantedBefore()) {
                 fixStoreThenStart();
             } else {
@@ -661,10 +664,10 @@ final class HostedPanel implements HomeSystem {
     /** Root was allowed before: it gives the Data store back to the app (RootedJob.fixStore), and the start goes on after it. */
     private void fixStoreThenStart() {
         if (RootedJob.state().busy()) {
-            Toast.makeText(activity, "The rooted mode is busy: try again in a moment", Toast.LENGTH_LONG).show();
+            Toast.makeText(activity, R.string.hosted_panel_rooted_busy_toast, Toast.LENGTH_LONG).show();
             return;
         }
-        Toast.makeText(activity, "Giving iOS 27's data back to the app…", Toast.LENGTH_LONG).show();
+        Toast.makeText(activity, R.string.hosted_panel_fixing_store_toast, Toast.LENGTH_LONG).show();
         final RootedJob.Listener[] me = new RootedJob.Listener[1];
         final boolean[] sawBusy = {false};
         me[0] = s -> {
@@ -681,8 +684,8 @@ final class HostedPanel implements HomeSystem {
             }
             if (s.failed) {
                 new Ask(activity).setTitle(RootedStore.title(HostedSystem.IOS27))
-                        .setMessage(s.message == null ? "Root could not give the data back." : s.message)
-                        .setPositiveButton("OK", null).show();
+                        .setMessage(s.message == null ? activity.getString(R.string.hosted_panel_fix_store_failed_message) : s.message)
+                        .setPositiveButton(activity.getString(R.string.common_ok), null).show();
             } else {
                 startWithoutRoot(true);
             }
@@ -690,7 +693,7 @@ final class HostedPanel implements HomeSystem {
         RootedJob.listen(me[0]);
         if (!RootedJob.fixStore(activity)) {
             RootedJob.unlisten(me[0]);
-            Toast.makeText(activity, "The rooted mode is busy: try again in a moment", Toast.LENGTH_LONG).show();
+            Toast.makeText(activity, R.string.hosted_panel_rooted_busy_toast, Toast.LENGTH_LONG).show();
         }
     }
 
@@ -812,7 +815,8 @@ final class HostedPanel implements HomeSystem {
     private void askRoot(StartChoice.Origin from) {
         String busy = RootedBusy.now(activity);
         if (busy != null) {
-            new Ask(activity).setTitle("Not now").setMessage(busy).setPositiveButton("OK", null).show();
+            new Ask(activity).setTitle(activity.getString(R.string.home_not_now_button)).setMessage(busy)
+                    .setPositiveButton(activity.getString(R.string.common_ok), null).show();
             return;
         }
         if (RootedJob.state().busy()) {
@@ -882,7 +886,7 @@ final class HostedPanel implements HomeSystem {
             if (retry) {
                 b.setPositiveButton(StartChoice.TRY_AGAIN, (d, w) -> startWithRoot(from)).setNegativeButton(StartChoice.CANCEL, null);
             } else {
-                b.setPositiveButton("OK", null);
+                b.setPositiveButton(activity.getString(R.string.common_ok), null);
                 if (requestPort) {
                     b.setNegativeButton(StartChoice.REQUEST_PORT, (d, w) -> PortRequestFlow.forNewPort(activity));
                 }
@@ -905,7 +909,7 @@ final class HostedPanel implements HomeSystem {
     /** At the Start tap, before the (possibly slow) read: the panel says so, and the poll's redraws keep saying it until the read is done. */
     private void showLimitChecking() {
         kind = SystemLine.Kind.STARTING;
-        say("Checking Android's limit on child processes\u2026", "");
+        say(activity.getString(R.string.hosted_panel_checking_limit_status), "");
         primaryLabel = "";
         stopVisible = false;
         changed();
@@ -922,7 +926,8 @@ final class HostedPanel implements HomeSystem {
                 HostedService.start(activity);
                 activity.startActivity(new Intent(activity, HostedScreenActivity.class));
             } catch (RuntimeException e) {
-                Toast.makeText(activity, "iOS 27 could not be started: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                Toast.makeText(activity, activity.getString(R.string.hosted_limit_start_failed_toast, HostedSystem.IOS27.name, e.getMessage()),
+                        Toast.LENGTH_LONG).show();
             }
             check();
         });
@@ -954,15 +959,13 @@ final class HostedPanel implements HomeSystem {
     public List<Row> quickRows() {
         List<Row> rows = new ArrayList<>();
         if (menuShown && setThere && !setupRuns()) {
-            rows.add(new Row(QUICK_IPA, "", ipaRow().action, false));
-            rows.add(new Row(QUICK_DISPLAY, "", displayRow().action, false));
+            rows.add(new Row(activity.getString(R.string.hosted_panel_quick_ipa_label), "", ipaRow().action, false));
+            rows.add(new Row(activity.getString(R.string.hosted_panel_quick_display_label), "", displayRow().action, false));
             // the frame rate, by its value: 60 Hz is the default and the page says so
             rows.add(new Row(HostedPrefs.frameRateQuick(HostedPrefs.hz60(activity, HostedSystem.IOS27)), "", this::chooseFrameRate, false));
         }
         return rows;
     }
-
-    static final String QUICK_IPA = "Install apps", QUICK_DISPLAY = "Display";
 
     @Override
     public List<Row> detailRows() {
@@ -986,7 +989,7 @@ final class HostedPanel implements HomeSystem {
             rows.add(Row.of(StartChoice.switchLabel(kept), HostedCard.modeWord(kept), () -> switchMode(kept)));
             // the rooted mode's own screen (set up, status, logs, the Data store fix): where root is in play
             if (kept == StartChoice.Mode.ROOTED || new RootedPrefs(activity).grantedBefore()) {
-                rows.add(Row.of("Rooted mode settings", "",
+                rows.add(Row.of(activity.getString(R.string.hosted_panel_rooted_settings_row), "",
                         () -> activity.startActivity(new Intent(activity, RootedActivity.class))));
             }
             // iOS 27's display has a page of its own (HostedDisplayActivity)
@@ -1016,18 +1019,18 @@ final class HostedPanel implements HomeSystem {
             rows.add(Row.of(WorksOffer.MENU_ITEM, "", () -> WorksReport.show(activity, TestedPhones.IOS27, this::showWorks)));
         }
         if (menuShown) {
-            rows.add(Row.of("Show logs", "", () -> HostedGuestPanel.showLogs(activity, HostedSystem.IOS27)));
+            rows.add(Row.of(activity.getString(R.string.hosted_panel_show_logs_row), "", () -> HostedGuestPanel.showLogs(activity, HostedSystem.IOS27)));
             // iOS 27's own log, read from the iPhone's data (IosLogShare): for a GitHub issue
             if (dataThere && !setupRuns() && IosLogShare.reader(activity).isFile()) {
                 rows.add(Row.of(IosLogShare.TITLE + "\u2026", "", () -> IosLogShare.ask(activity)));
             }
             // (nothing to erase, or a setup making the files: no erase)
             if (dataThere && !setupRuns()) {
-                rows.add(Row.danger("Erase the iPhone\u2026", this::askErase));
+                rows.add(Row.danger(activity.getString(R.string.hosted_panel_erase_iphone_row), this::askErase));
             }
             // last: what the setup screen's Remove does (the set's files, not the iPhone's data)
             if (setThere && !setupRuns() && !removingSet) {
-                rows.add(Row.danger("Remove from this phone\u2026", this::askRemoveSet));
+                rows.add(Row.danger(activity.getString(R.string.hosted_panel_remove_from_phone_row), this::askRemoveSet));
             }
         }
         return rows;
@@ -1047,10 +1050,11 @@ final class HostedPanel implements HomeSystem {
     private void chooseSmallWindow() {
         boolean on = HostedPrefs.smallWindow(activity);
         new Ask(activity)
-                .setTitle("iOS 27 in a small window: " + SmallWindow.label(on))
+                .setTitle(activity.getString(R.string.hosted_panel_small_window_title, SmallWindow.label(on)))
                 .setMessage(SmallWindow.explain("iOS 27"))
-                .setPositiveButton(on ? "Turn off" : "Turn on", (d, w) -> HostedPrefs.setSmallWindow(activity, !on))
-                .setNegativeButton("Cancel", null)
+                .setPositiveButton(activity.getString(on ? R.string.common_turn_off : R.string.common_turn_on),
+                        (d, w) -> HostedPrefs.setSmallWindow(activity, !on))
+                .setNegativeButton(activity.getString(R.string.common_cancel), null)
                 .show();
     }
 
@@ -1061,13 +1065,13 @@ final class HostedPanel implements HomeSystem {
         new Ask(activity)
                 .setTitle(HostedPrefs.FRAME_RATE_TITLE + ": " + HostedPrefs.frameRateLabel(on))
                 .setMessage(HostedPrefs.frameRateExplain(sys))
-                .setPositiveButton(on ? "Use the panel's rate" : "Use 60 Hz", (d, w) -> {
+                .setPositiveButton(activity.getString(on ? R.string.hosted_panel_use_panel_rate_button : R.string.duo_frame_rate_use_60_button), (d, w) -> {
                     HostedPrefs.setHz60(activity, sys, !on);
                     Toast.makeText(activity, HostedPacing.chosen(HostedPrefs.FRAME_RATE_TITLE, HostedPrefs.frameRateLabel(!on),
                             HostedService.running()), Toast.LENGTH_LONG).show();
                     changed();
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(activity.getString(R.string.common_cancel), null)
                 .show();
     }
 
@@ -1082,7 +1086,7 @@ final class HostedPanel implements HomeSystem {
                     Toast.makeText(activity, HostedPacing.chosen(HostedPacing.PACING_TITLE, HostedPacing.pacingLabel(HostedPacing.MODES[which]),
                             HostedService.running()), Toast.LENGTH_LONG).show();
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(activity.getString(R.string.common_cancel), null)
                 .show();
     }
 
@@ -1092,12 +1096,12 @@ final class HostedPanel implements HomeSystem {
         new Ask(activity)
                 .setTitle(HostedPacing.LOCK_TITLE + ": " + HostedPacing.lockLabel(on))
                 .setMessage(HostedPacing.LOCK_EXPLAIN)
-                .setPositiveButton(on ? "Turn off" : "Turn on", (d, w) -> {
+                .setPositiveButton(activity.getString(on ? R.string.common_turn_off : R.string.common_turn_on), (d, w) -> {
                     HostedPrefs.setVsyncLock(activity, !on);
                     Toast.makeText(activity, HostedPacing.chosen(HostedPacing.LOCK_TITLE, HostedPacing.lockLabel(!on),
                             HostedService.running()), Toast.LENGTH_LONG).show();
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(activity.getString(R.string.common_cancel), null)
                 .show();
     }
 
@@ -1113,14 +1117,14 @@ final class HostedPanel implements HomeSystem {
             }
         }
         new Ask(activity)
-                .setTitle("A new iPhone's storage")
+                .setTitle(activity.getString(R.string.hosted_panel_data_size_title))
                 .setSingleChoiceItems(labels, now, (d, which) -> {
                     HostedPrefs.setDataGib(activity, sizes[which]);
                     d.dismiss();
                     Toast.makeText(activity, HostedData.sizeChosen(sizes[which],
                             HostedData.storeGib(HostedRun.data(HostedRun.root(activity)))), Toast.LENGTH_LONG).show();
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(activity.getString(R.string.common_cancel), null)
                 .show();
     }
 
@@ -1140,7 +1144,7 @@ final class HostedPanel implements HomeSystem {
         if (removingSet) {
             return;
         }
-        String no = SetupHostedScreen.removeRefusal(HostedSystem.IOS27);
+        String no = SetupHostedScreen.removeRefusal(activity, HostedSystem.IOS27);
         if (no != null) {
             Toast.makeText(activity, no, Toast.LENGTH_LONG).show();
             return;
@@ -1172,19 +1176,20 @@ final class HostedPanel implements HomeSystem {
             return;
         }
         if (HostedService.running()) {
-            Toast.makeText(activity, "Turn " + HostedService.system().name + " off first (Stop)", Toast.LENGTH_LONG).show();
+            Toast.makeText(activity, activity.getString(R.string.hosted_panel_turn_off_stop_toast, HostedService.system().name),
+                    Toast.LENGTH_LONG).show();
             return;
         }
         if (setupRuns()) {
             return;
         }
         new Ask(activity)
-                .setTitle("Erase iOS 27's iPhone?")
+                .setTitle(activity.getString(R.string.hosted_panel_erase_iphone_title))
                 // (a seed that was held for this iPhone's data is made again once the data is gone: said before, not after)
                 .setMessage(HostedData.eraseMessage(dataBytes)
                         + (update != null && update.action != null && update.action.seedHeld ? "\n\n" + HostedUpdate.ERASE_NOTE : ""))
-                .setPositiveButton("Erase", (d, w) -> erase())
-                .setNegativeButton("Cancel", null)
+                .setPositiveButton(activity.getString(R.string.hosted_panel_erase_button), (d, w) -> erase())
+                .setNegativeButton(activity.getString(R.string.common_cancel), null)
                 .show();
     }
 
@@ -1194,7 +1199,7 @@ final class HostedPanel implements HomeSystem {
             String result;
             // a start since the question (an adb-driven one, say) would have the guest under the file
             if (HostedService.running() || HostedService.guestAlive(activity)) {
-                result = "iOS 27 is running: turn it off first";
+                result = activity.getString(R.string.hosted_seed_running_toast, HostedSystem.IOS27.name);
             } else {
                 try {
                     long freed = HostedData.erase(HostedRun.data(HostedRun.root(activity)), SIZER);
@@ -1202,10 +1207,10 @@ final class HostedPanel implements HomeSystem {
                     // the device's picture was of that iPhone
                     HostedThumb.file(HostedRun.root(activity)).delete();
                     Ipa27.erased(Ipa27.dir(HostedRun.root(activity)));
-                    result = "iOS 27's iPhone is erased: " + HostedData.size(freed) + " free again";
+                    result = activity.getString(R.string.hosted_panel_iphone_erased_toast, HostedData.size(freed));
                 } catch (IOException e) {
                     AppLog.note(activity, "hosted: Data store erase failed: " + e.getMessage());
-                    result = "Could not erase: " + e.getMessage();
+                    result = activity.getString(R.string.hosted_seed_erase_failed_toast, e.getMessage());
                 }
             }
             String text = result;

@@ -77,7 +77,7 @@ final class SystemPage extends LinearLayout {
         linkRow.setOrientation(HORIZONTAL);
         linkRow.setGravity(Gravity.CENTER);
         link = Ui.quietLink(a, "", v -> linkTapped());
-        details = Ui.quietLink(a, "Details", v -> showDetails());
+        details = Ui.quietLink(a, a.getString(R.string.setup_details_link), v -> showDetails());
         // 16 sp: at 14 the settings link was read as a footnote
         link.setTextSize(16);
         details.setTextSize(16);
@@ -286,8 +286,9 @@ final class SystemPage extends LinearLayout {
             boolean there = s.present();
             stage.setShot(i, s.thumbnail(), there, there);
             SystemLine l = s.line();
-            stage.setDescription(i, s.name() + ". " + l.text());
-            stage.setState(i, s.name() + ". " + l.text(), SystemStrip.on(l));
+            String desc = a.getString(R.string.system_page_device_desc, s.name(), l.text());
+            stage.setDescription(i, desc);
+            stage.setState(i, desc, SystemStrip.on(l));
         }
         strip.set(systems, groups, selected, stage::version);
         HomeSystem s = current();
@@ -305,8 +306,9 @@ final class SystemPage extends LinearLayout {
         boolean hasDetails = s.hasDetails();
         boolean linkOn = l.link != SystemLine.Link.NONE && !(l.link == SystemLine.Link.DETAILS && !hasDetails);
         link.setVisibility(linkOn ? VISIBLE : GONE);
-        link.setText(l.link == SystemLine.Link.DETAILS ? settingsLabel(s) : l.linkText);
-        details.setText(settingsLabel(s));
+        String settings = settingsLabel(a, s);
+        link.setText(l.link == SystemLine.Link.DETAILS ? settings : l.linkText);
+        details.setText(settings);
         link.setTextColor(l.link == SystemLine.Link.TURN_OFF || l.link == SystemLine.Link.STOP ? Ui.RED : Ui.DIM);
         boolean extra = l.alsoDetails && hasDetails;
         details.setVisibility(extra ? VISIBLE : GONE);
@@ -332,8 +334,8 @@ final class SystemPage extends LinearLayout {
      * What the Details link and sheet are called on the page: the system's own settings, by its name ("iOS 27 settings"). Not
      * "Settings" alone, which reads as the Settings app inside the system.
      */
-    static String settingsLabel(HomeSystem s) {
-        return s.name() + " settings";
+    static String settingsLabel(Activity a, HomeSystem s) {
+        return a.getString(R.string.system_page_settings_label, s.name());
     }
 
     /** The Details sheet of the selected system: its sentence, and its rows (today's menu, calling the same handlers). */
@@ -347,7 +349,7 @@ final class SystemPage extends LinearLayout {
     static void showDetails(Activity a, HomeSystem s) {
         // one sentence under the title; the long paragraph is its own sheet, behind "About this ..." at the end of the plain rows
         String text = s.detailText();
-        Sheet sh = Sheet.with(a).title(settingsLabel(s)).text(DetailText.firstSentence(text));
+        Sheet sh = Sheet.with(a).title(settingsLabel(a, s)).text(DetailText.firstSentence(text));
         List<HomeSystem.Row> plain = new ArrayList<>(), red = new ArrayList<>();
         for (HomeSystem.Row r : s.detailRows()) {
             (r.danger ? red : plain).add(r);
@@ -356,7 +358,8 @@ final class SystemPage extends LinearLayout {
             sh.row(r.label, r.value, r.action);
         }
         if (DetailText.hasMore(text)) {
-            sh.row("About this " + s.name(), "", () -> Sheet.with(a).title("About this " + s.name()).text(text).show());
+            String about = a.getString(R.string.system_page_about_label, s.name());
+            sh.row(about, "", () -> Sheet.with(a).title(about).text(text).show());
         }
         // the ones that take something away come last, in red
         for (HomeSystem.Row r : red) {
