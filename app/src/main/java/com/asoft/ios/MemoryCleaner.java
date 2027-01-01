@@ -148,8 +148,7 @@ final class MemoryCleaner {
     static Info info(Context c, int n, int timeoutMs) {
         Info i = new Info();
         if (!WirelessAdb.paired(c)) {
-            i.top = "Wireless debugging is not paired: the apps cannot be listed (the kill still ends this app's "
-                    + "background processes on Android 13 and older).";
+            i.top = c.getString(R.string.memory_cleaner_not_paired_status);
             return i;
         }
         try {
@@ -158,7 +157,7 @@ final class MemoryCleaner {
             i.summary = summaryLines(d);
             return i;
         } catch (java.io.IOException e) {
-            i.top = "Could not list the apps: " + e.getMessage();
+            i.top = c.getString(R.string.memory_cleaner_list_failed_status, e.getMessage());
             return i;
         }
     }

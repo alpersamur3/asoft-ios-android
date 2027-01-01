@@ -50,7 +50,8 @@ final class PortRequestFlow {
             return;
         }
         // The engine's own check needs no root: a phone it already rules out is not asked for root.
-        Ask.Shown checking = waiting(a, "Checking this phone", "A moment.");
+        Ask.Shown checking = waiting(a, a.getString(R.string.port_request_flow_checking_title),
+                a.getString(R.string.port_request_flow_checking_message));
         new Thread(() -> {
             String blocked = null;
             try {
@@ -80,7 +81,7 @@ final class PortRequestFlow {
     }
 
     private static void blocked(Activity a, String text) {
-        new Ask(a).setTitle(PortRequest.BLOCKED_TITLE).setMessage(text).setPositiveButton("OK", null).show();
+        new Ask(a).setTitle(PortRequest.BLOCKED_TITLE).setMessage(text).setPositiveButton(a.getString(R.string.common_ok), null).show();
     }
 
     private static void ask(Activity a, PortRequest.Kind kind, PortFile port, String why) {
@@ -118,7 +119,7 @@ final class PortRequestFlow {
                     read(a, kind, port, why, tried, orElse);
                 } else {
                     new Ask(a).setTitle(PortRequest.noRootTitle()).setMessage(PortRequest.noRootText(g))
-                            .setPositiveButton("OK", (d, w) -> then(orElse)).show();
+                            .setPositiveButton(a.getString(R.string.common_ok), (d, w) -> then(orElse)).show();
                 }
             });
         }, "port-request-grant").start();
@@ -131,7 +132,8 @@ final class PortRequestFlow {
     }
 
     private static void read(Activity a, PortRequest.Kind kind, PortFile port, String why, PortRequest.Tried tried, Runnable orElse) {
-        Ask.Shown reading = waiting(a, "Collecting the facts", "Read only. It takes a few seconds.");
+        Ask.Shown reading = waiting(a, a.getString(R.string.port_request_flow_collecting_title),
+                a.getString(R.string.port_request_flow_collecting_message));
         new Thread(() -> {
             PortRequest.Draft draft;
             String blocked;
@@ -145,9 +147,10 @@ final class PortRequestFlow {
                         reading.dismiss();
                     }
                     if (!gone(a)) {
-                        new Ask(a).setTitle("The phone could not be read")
-                                .setMessage("Reading failed (" + RootedShell.oneLine(String.valueOf(e.getMessage()))
-                                        + "). Nothing was sent.").setPositiveButton("OK", (d, w) -> then(orElse)).show();
+                        new Ask(a).setTitle(a.getString(R.string.port_request_flow_read_failed_title))
+                                .setMessage(a.getString(R.string.port_request_flow_read_failed_message,
+                                        RootedShell.oneLine(String.valueOf(e.getMessage()))))
+                                .setPositiveButton(a.getString(R.string.common_ok), (d, w) -> then(orElse)).show();
                     }
                 });
                 return;

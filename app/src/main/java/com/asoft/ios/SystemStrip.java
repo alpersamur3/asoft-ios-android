@@ -92,7 +92,7 @@ final class SystemStrip extends LinearLayout {
             minis.get(i).setOn(runs);
             bars.get(i).setVisibility(sel ? VISIBLE : INVISIBLE);
             cells.get(i).setSelected(sel);
-            cells.get(i).setContentDescription(s.name() + ". " + s.line().text());
+            cells.get(i).setContentDescription(getContext().getString(R.string.system_page_device_desc, s.name(), s.line().text()));
         }
     }
 
