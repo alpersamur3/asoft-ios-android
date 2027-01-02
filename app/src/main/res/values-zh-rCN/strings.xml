@@ -1,0 +1,1119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Simplified Chinese (zh-rCN) translation of values/strings.xml.
+  app_name stays in values/strings.xml (BrandTest pins it to Brand.NAME).
+  Includes and adapts useful translations from PR #1376 by @robloxdew.
+-->
+<resources>
+    <!-- Common -->
+    <string name="home_menu_desc">菜单</string>
+    <string name="common_home_back">‹ 主页</string>
+    <string name="common_cancel">取消</string>
+    <string name="common_close">关闭</string>
+    <string name="common_ok">确定</string>
+    <string name="common_turn_on">开启</string>
+    <string name="common_turn_off">关闭</string>
+
+    <!-- Credits -->
+    <string name="credits_title">致谢</string>
+    <!-- %1$s: the URL of the CREDITS.md page on GitHub -->
+    <string name="credits_fallback_body">内容在 GitHub 上：[CREDITS.md](%1$s)。</string>
+
+    <!-- iOS 27 side bar. The _desc texts are content descriptions, tooltips and long-press toasts. -->
+    <string name="hosted_bar_home_desc">主页</string>
+    <string name="hosted_bar_side_desc">侧边按钮：锁定或唤醒 iOS</string>
+    <string name="hosted_bar_touch_desc">触摸锁：触摸不会传到 iOS</string>
+    <string name="hosted_bar_pin_desc">固定应用：Android 的边缘滑动不会干扰 iOS</string>
+    <string name="hosted_bar_off_desc">关闭 iOS 27</string>
+    <string name="hosted_bar_handle_toast">点按：显示或隐藏按钮。拖动：上下移动这条栏。</string>
+    <string name="hosted_bar_touch_on_toast">触摸锁已开启：触摸不会传到 iOS</string>
+    <string name="hosted_bar_touch_off_toast">触摸锁已关闭</string>
+    <!-- %1$s: the system's error message -->
+    <string name="hosted_bar_pin_failed_toast">Android 未能固定该应用：%1$s</string>
+    <string name="hosted_bar_off_title">关闭 iOS 27？</string>
+    <string name="hosted_bar_off_message">关闭 iOS 27 的方式和关机一样：其中的应用会关闭，存储会同步。iOS 里已打开的内容会丢失；下次启动会重新引导。</string>
+    <string name="hosted_bar_off_confirm_button">关闭</string>
+
+    <!-- Logs screen. Report text, the GPU check's own summary and the app's log lines stay English. -->
+    <string name="logs_title">日志</string>
+    <string name="logs_intro_body">出问题时留下的记录，最新的在前。不会自动上传：分享前你会先看到具体内容。</string>
+    <string name="logs_empty_body">目前一切正常：没有记录。</string>
+    <string name="logs_app_logs_title">应用自身的日志</string>
+    <string name="logs_app_log_title">应用日志</string>
+    <string name="logs_app_log_body">应用做了什么决定以及原因：启动、保存、安装</string>
+    <string name="logs_app_log_empty_message">空</string>
+    <string name="logs_app_log_meta_body">它的最新部分：应用做了什么决定以及原因（启动、保存、安装、辅助 VM）。</string>
+    <string name="logs_system_logs_title">系统日志</string>
+    <string name="logs_loading_body">正在加载…</string>
+    <string name="logs_record_kind_guest_body">来宾系统中止</string>
+    <string name="logs_record_kind_setup_body">中断的安装</string>
+    <string name="logs_record_kind_app_body">应用自身中止</string>
+    <!-- %1$s and %2$s: sizes, as RunLogs.size() gives them -->
+    <string name="logs_run_tail_body">最后 %1$s（共 %2$s）</string>
+    <string name="logs_gone_toast">该日志已被清理</string>
+    <string name="logs_share_button">分享</string>
+    <string name="logs_share_file_button">分享为文件</string>
+    <string name="logs_refresh_button">刷新</string>
+    <string name="logs_report_button">在 GitHub 上反馈</string>
+    <string name="logs_delete_button">删除</string>
+    <string name="logs_delete_title">删除这条记录？</string>
+    <string name="logs_delete_message">删除后将无法再分享或反馈。</string>
+    <string name="logs_delete_all_button">删除全部记录</string>
+    <plurals name="logs_delete_all_title">
+        <item quantity="other">删除全部 %1$d 条记录？</item>
+    </plurals>
+    <string name="logs_delete_all_message">删除后将无法再分享或反馈。应用日志和 GPU 检测会保留。</string>
+    <string name="logs_delete_all_confirm_button">全部删除</string>
+    <string name="logs_nothing_title">没有可反馈的内容</string>
+    <string name="logs_nothing_message">该日志只有常规记录：没有错误，也没有中止。如果确实出了问题，请用文字描述一下。</string>
+    <string name="logs_describe_button">去描述</string>
+    <string name="logs_system_label">系统</string>
+    <string name="logs_system_title">显示以下系统的日志</string>
+    <string name="logs_save_file_button">保存为文件</string>
+    <string name="logs_zip_button">全部保存为 zip</string>
+    <string name="logs_describe_title">发生了什么？</string>
+    <string name="logs_continue_button">继续</string>
+    <string name="logs_done_button">完成</string>
+    <string name="logs_zip_collecting_toast">正在收集日志…</string>
+    <!-- %1$s: why it failed -->
+    <string name="logs_zip_failed_toast">未能保存 zip：%1$s</string>
+    <string name="logs_zip_title">全部保存为 zip</string>
+    <!-- %1$s: All, or a system's name -->
+    <string name="logs_zip_message">系统：%1$s。请选择要包含的内容。个人信息会像分享时一样被移除。</string>
+    <string name="logs_zip_saved_title">已保存</string>
+    <!-- %1$s: the file's name -->
+    <string name="logs_zip_saved_message">已保存 %1$s。GitHub 无法通过链接接收文件：如果在 GitHub 上反馈，请将该 zip 拖入 Issue 的文本框中。</string>
+    <string name="logs_no_system_logs_body">日志中还没有关于 %1$s 的内容。</string>
+    <string name="logs_app_log_system_body">仅包含与 %1$s 运行和安装相关的行</string>
+
+    <!-- Settings -->
+    <string name="settings_title">设置</string>
+    <string name="settings_free_memory_title">为 iOS 释放内存</string>
+    <string name="settings_keep_screen_title">安装期间保持屏幕常亮</string>
+    <string name="settings_wadb_title">无线调试</string>
+    <string name="settings_setup_window_title">安装期间使用小窗</string>
+    <string name="settings_updates_title">检查更新</string>
+    <string name="settings_setup_system_title">安装或添加系统</string>
+    <string name="settings_logs_title">日志</string>
+    <string name="settings_credits_title">致谢</string>
+    <string name="settings_whats_new_title">更新内容</string>
+
+    <!-- The state each row shows after its name. -->
+    <string name="settings_toggle_on">开</string>
+    <string name="settings_toggle_off">关</string>
+    <string name="settings_free_memory_pair_first">先配对</string>
+    <plurals name="settings_logs_records">
+        <item quantity="other">%1$d 条记录</item>
+    </plurals>
+    <string name="settings_wadb_pairing">正在配对…</string>
+    <string name="settings_wadb_not_paired">未配对</string>
+    <string name="settings_wadb_pair_again">重新配对</string>
+    <string name="settings_wadb_connected">已连接</string>
+    <string name="settings_wadb_paired_off">已配对，当前关闭</string>
+    <string name="settings_wadb_paired">已配对</string>
+
+    <!-- Free memory for iOS -->
+    <string name="settings_free_memory_confirm_title">iOS 运行时释放内存？</string>
+    <string name="settings_free_memory_confirm_message">在 iOS 运行期间（且仅在此期间），本应用每 90 秒结束一次其他应用的后台进程，就像 Android 内存紧张时自己会做的那样（在一次需要内存的安装步骤之前也会做一次）。iOS 需要 4 到 8 GB，存档还需 3 GB；空间不足时 Android 可能关掉本应用，iOS 也会随之关闭。\n\n你的其他应用不会被强制停止：闹钟和通知照常。但你留在后台的应用再次打开时会从首屏重新启动，音乐或通话只有在显示通知时才会继续。</string>
+
+    <!-- The setup's screen wake lock, and its small window -->
+    <string name="settings_keep_screen_confirm_title">安装期间保持屏幕常亮？</string>
+    <string name="settings_keep_screen_confirm_message">安装进行时，应用会持有屏幕唤醒锁：即使显示着其他界面，屏幕也保持点亮，这样 Android 会让引导跑在大核上。这不会改变亮度。屏幕和手机会更耗电、更热：请调低亮度并保持充电。关闭该选项后，安装界面打开期间仍会保持屏幕点亮。</string>
+    <!-- %1$s: the small window's state, on or off -->
+    <string name="settings_setup_window_confirm_title">安装期间使用小窗：%1$s</string>
+
+    <!-- The setups' wait for heat -->
+    <string name="settings_heat_wait_confirm_title">手机发热时仍继续安装？</string>
+    <string name="settings_heat_wait_confirm_message">安装进行时，如果 Android 报告手机温度达到“严重”或更高，应用会暂停安装，等手机降温后再继续。有些手机只是微温就报“严重”，安装因此变得很慢。\n\n关闭该选项后，无论 Android 报告多热，安装都不会因温度暂停：手机会更热，Android 会降频，在真的很烫的手机上某一步可能失败，甚至手机自动关机。请取下手机壳，避免阳光直射；如果手机烫得拿不住，请自行暂停安装。</string>
+
+    <!-- Wireless debugging: the pairing, its code, and the test -->
+    <string name="settings_wadb_pairing_title">配对</string>
+    <string name="settings_wadb_pair_title">与无线调试配对</string>
+    <string name="settings_wadb_pair_message">Android 14 及以后只允许应用结束自己的后台进程。与本机的无线调试配对后，应用可以在 iOS 运行期间请求 Android 结束你其他应用的后台进程，避免 Android 因内存不足而关闭 iOS。\n\n1. 点“配对”：会打开开发者选项。\n2. 打开“无线调试”（需要 Wi-Fi），再选“使用配对码配对设备”。\n3. 本应用会发一条通知要求输入六位数字：就在那里输入，不要离开那个界面。（没有输入框？把本应用和设置分屏并排放，然后在这里：无线调试 &gt; 在此输入配对码。）\n\n只有本应用、在本机上使用该配对。手机重启后无线调试会关闭，需要重新打开。</string>
+    <!-- %1$s: Wireless debugging's status, as WirelessAdb reports it -->
+    <string name="settings_wadb_status_message">%1$s。\n\niOS 运行期间，应用通过它请求 Android 结束其他应用的后台进程（iOS 运行时释放内存）。\n\n手机重启后无线调试会关闭（开发者选项，需在 Wi-Fi 下），配对关系仍保留，重新打开即可。</string>
+    <string name="settings_wadb_open_developer_options_button">打开开发者选项</string>
+    <string name="settings_wadb_type_code_button">在此输入配对码</string>
+    <string name="settings_wadb_test_button">立即测试</string>
+    <string name="settings_wadb_unpair_button">取消配对</string>
+    <string name="settings_wadb_pair_button">配对</string>
+    <string name="settings_wadb_unpaired_toast">已取消配对。设置里“无线调试 &gt; 已配对设备”仍会列出该密钥：请一并删除。</string>
+    <string name="settings_wadb_not_running_toast">配对未在运行：请先点“配对”。</string>
+    <string name="settings_wadb_notifications_toast">配对码需要输入到本应用的通知里：请先允许它的通知。</string>
+    <string name="settings_wadb_developer_options_toast">开发者选项未开启：设置 &gt; 关于手机 &gt; 软件信息，连续点按版本号七次，然后打开开发者选项。</string>
+    <string name="settings_wadb_testing_toast">正在请求 Android…</string>
+    <!-- %1$d: memory available before, in MB; %2$d: the same after, in MB -->
+    <string name="settings_wadb_test_ok_message">成功：可用内存之前 %1$d MB，之后 %2$d MB。</string>
+    <!-- %1$s: the error -->
+    <string name="settings_wadb_test_failed_message">失败：%1$s。</string>
+
+    <!-- The pairing code typed in the app, for a phone whose notification has no reply field -->
+    <string name="settings_wadb_code_title">配对码</string>
+    <string name="settings_wadb_code_message">输入设置配对对话框中显示的六位数字。</string>
+    <string name="settings_wadb_code_port_message">输入设置配对对话框中显示的六位数字，以及 IP 地址后面的端口（如 192.168.1.5:37215，端口是 37215）。</string>
+    <string name="settings_wadb_code_hint">六位数字</string>
+    <string name="settings_wadb_port_hint">端口（冒号后的数字）</string>
+
+    <!-- The page of a rooted report with the phone's facts -->
+    <string name="port_request_back_link">‹ 返回</string>
+    <string name="port_request_gone_toast">该报告已不在内存中：请重新生成。</string>
+    <string name="port_request_read_it_link">查看</string>
+    <string name="port_request_issue_title">作为 Issue 提交</string>
+    <string name="port_request_issue_button">在 GitHub 上打开</string>
+    <string name="port_request_issue_opened_message">已打开。GitHub 显示你的 Issue 后就完成了，可以关闭本页。</string>
+    <string name="port_request_facts_title">将要发送到 GitHub 的全部内容</string>
+    <string name="port_request_not_saved_title">文件未保存</string>
+    <string name="port_request_open_github_button">打开 GitHub</string>
+    <string name="port_request_saving_toast">正在把手机信息保存到“下载”…</string>
+    <string name="port_request_no_browser_toast">没有可用来打开 GitHub 的浏览器</string>
+
+    <!-- The setup page itself -->
+    <string name="setup_title">安装</string>
+    <string name="setup_home_link">‹  主页</string>
+    <string name="setup_home_desc">返回主屏</string>
+    <string name="setup_logs_link">日志</string>
+    <string name="setup_go_home_button">回到主页</string>
+    <string name="setup_not_arm_title">不是 ARM 手机</string>
+    <string name="setup_start_tail_message">\u0020从主屏启动。</string>
+
+    <!-- A section's details link (SetupSection) -->
+    <string name="setup_details_link">详情</string>
+    <string name="setup_hide_details_link">收起详情</string>
+
+    <!-- iOS 16's graphics choice -->
+    <string name="ios16_graphics_label">图形</string>
+    <string name="ios16_graphics_value_cpu">CPU 绘制</string>
+    <string name="ios16_graphics_value_metal">手机 GPU</string>
+    <string name="ios16_graphics_title">iOS 16 图形方式</string>
+    <string name="ios16_graphics_option_cpu">CPU 绘制（较慢：所有需要 3D 的内容都无法运行）</string>
+    <string name="ios16_graphics_option_metal">通过 Metal 使用手机 GPU（默认）</string>
+    <string name="ios16_graphics_option_metal_fetch">通过 Metal 使用手机 GPU（默认；首次会下载一个 %1$d MB 的插件）</string>
+    <string name="ios16_graphics_cancel_button">取消</string>
+    <string name="ios16_graphics_saved_toast">已保存，下次启动生效。</string>
+    <string name="ios16_graphics_next_start_toast">已保存，重新启动 iOS 16 后生效。</string>
+    <string name="ios16_graphics_line_cpu">%1$s 使用 CPU（2D）绘制。</string>
+    <string name="guest_card_update_kernel_metal">内核需要简短更新后才能使用手机 GPU。</string>
+    <string name="guest_card_update_kernel">内核需要简短更新。</string>
+    <string name="first_start_shaders_watch">首次使用手机 GPU 启动时会准备着色器：屏幕可能会黑屏约 5 分钟。</string>
+    <string name="first_start_shaders_ios16">首次使用手机 GPU 启动时会准备着色器：屏幕可能会黑屏几分钟。</string>
+    <string name="ios16_graphics_line_metal">%1$s 通过 Metal 使用手机 GPU。</string>
+    <string name="ios16_graphics_line_metal_kernel">%1$s 已设为通过 Metal 使用手机 GPU，但当前内核版本低于本版本所需。在更新内核前（见“详情”），它会先以较慢的 CPU 模式启动。</string>
+    <string name="ios16_metal_needs_kernel">%1$s 的内核版本低于本版本手机 GPU 所需的版本。请更新内核（详情：%2$s）；更新前 %1$s 将使用 CPU 启动。</string>
+
+    <!-- The watch's graphics choice -->
+    <string name="watch_graphics_title">手表图形方式</string>
+    <string name="watch_graphics_next_start_toast">已保存，重新启动手表后生效。</string>
+    <string name="watch_graphics_line_metal">手表通过 Metal 使用手机 GPU。</string>
+    <string name="watch_graphics_line_metal_kernel">手表已设为通过 Metal 使用手机 GPU，但当前内核版本低于本版本所需。在更新内核前（见“详情”），它会先以较慢的 CPU 模式启动。</string>
+    <string name="vulkan_layer_downloading">正在下载用于本机 Vulkan 驱动绘制的 GPU 库（约 20 MB，仅下载一次）…</string>
+    <string name="watch_metal_needs_kernel">手表的内核版本低于本版本手机 GPU 所需的版本。请更新内核（详情：%2$s）；更新前手表将使用 CPU 启动。</string>
+
+    <!-- Apps from .ipa files for iOS 27 (Ipa27Activity) -->
+    <string name="ipa27_menu_label">从 .ipa 文件安装应用…</string>
+    <string name="ipa27_back_link">‹ iOS 27</string>
+    <string name="ipa27_title">从 .ipa 文件安装应用</string>
+    <string name="ipa27_intro_body">选择一个或多个 .ipa 文件。每个文件都会在本机复制并签名，iOS 27 下次启动时会将其安装并放到主屏上。无法安装的应用会说明原因，不会再重复尝试。</string>
+    <string name="ipa27_choose_button">选择 .ipa 文件</string>
+    <string name="ipa27_stop_button">停止</string>
+    <string name="ipa27_no_file_picker_toast">本机没有可用的文件选择器</string>
+    <string name="ipa27_fallback_label">一个 .ipa 文件</string>
+    <string name="ipa27_starting_status">正在开始</string>
+    <string name="ipa27_file_open_error">无法打开该文件</string>
+    <!-- %1$s: the app's name (with its version, if any) -->
+    <string name="ipa27_added_status">%1$s 将在 iOS 27 下次启动时安装。</string>
+    <!-- %1$s: the file's name; %2$s: why it was not added -->
+    <string name="ipa27_not_added_status">未能添加 %1$s：%2$s</string>
+    <!-- %1$s: the file's name -->
+    <string name="ipa27_adding_status">正在添加 %1$s</string>
+    <!-- %1$s: the file's name; %2$d: how many more picked files wait after it -->
+    <plurals name="ipa27_adding_more_status">
+        <item quantity="other">正在添加 %1$s \u0020·\u0020 后面还有 %2$d 个</item>
+    </plurals>
+    <string name="ipa27_rooted_note">本机以 Root 模式启动 iOS 27，待装应用也会在该次启动时安装；手机返回 Android 后会在这里显示结果。</string>
+    <string name="ipa27_running_installing_note">iOS 27 正在运行。现在添加的应用会在下次启动时安装。</string>
+    <string name="ipa27_running_restart_note">iOS 27 正在运行。将其关闭并重新启动即可安装等待中的应用。</string>
+    <string name="ipa27_empty_body">还没有应用。</string>
+    <!-- %1$s: the app's bundle identifier; %2$s: its unpacked size, as Ipa27.gb() gives it -->
+    <string name="ipa27_row_detail_body">%1$s \u0020·\u0020 在 iOS 27 中占 %2$s</string>
+    <!-- %1$s: the installer's current step; %2$d: progress percentage (0 to 100) -->
+    <string name="ipa27_installing_pct_status">%1$s \u0020·\u0020 %2$d%%</string>
+    <string name="ipa27_installed_status">已安装：位于 iOS 27 主屏</string>
+    <!-- %1$s: why the app was not installed -->
+    <string name="ipa27_failed_status">未安装：%1$s</string>
+    <string name="ipa27_waiting_turn_status">正在等待本次启动轮到它安装</string>
+    <string name="ipa27_waiting_start_status">等待 iOS 27 下次启动时安装</string>
+    <!-- %1$d: how many Mach-O programs were signed on this phone -->
+    <plurals name="ipa27_signed_body">
+        <item quantity="other">已在本机签名 %1$d 个程序</item>
+    </plurals>
+    <!-- %1$d: how many Mach-O programs were signed on this phone -->
+    <plurals name="ipa27_signed_no_debug_body">
+        <item quantity="other">已在本机签名 %1$d 个程序（已关闭调试权限，满足未开启开发者模式时的 iOS 要求）</item>
+    </plurals>
+    <!-- %1$d: how many system-only entitlements were removed before signing -->
+    <plurals name="ipa27_signed_system_off_body">
+        <item quantity="other">已略过 %1$d 项仅限 Apple 自带程序使用的权限</item>
+    </plurals>
+    <!-- %1$s: the signed programs summary; %2$s: the removed system-only entitlements summary -->
+    <string name="ipa27_signed_with_system_off_body">%1$s；%2$s</string>
+    <string name="ipa27_remove_button">移除</string>
+    <string name="ipa27_remove_busy_toast">iOS 27 可能正在安装它：请等 iOS 27 关闭后再移除</string>
+    <!-- %1$s: the error message -->
+    <string name="ipa27_remove_failed_toast">未能移除：%1$s</string>
+
+    <!-- Child process limit screen (HostedLimitActivity) -->
+    <string name="hosted_limit_checking_status">正在检查…</string>
+    <!-- %1$s: the system's name (such as iOS 27 or macOS) -->
+    <string name="hosted_limit_can_start_body">%1$s 现在可以启动了：返回并点按“启动”。</string>
+    <string name="hosted_limit_undo_button">撤销</string>
+    <string name="hosted_limit_check_again_button">重新检查</string>
+    <string name="hosted_limit_back_button">返回</string>
+    <string name="hosted_limit_settings_title">在系统设置中修改</string>
+    <string name="hosted_limit_app_way_title">或者让应用代劳</string>
+    <string name="hosted_limit_needs_android_11_body">需要 Android 11 或更高版本。</string>
+    <!-- %1$s: which two systems cannot run at once, as HostedRules.onlyOne() gives it -->
+    <string name="hosted_limit_only_one_toast">%1$s：请先关闭另一个</string>
+    <!-- %1$s: the system's name (such as iOS 27 or macOS); %2$s: the error message -->
+    <string name="hosted_limit_start_failed_toast">无法启动 %1$s：%2$s</string>
+    <string name="hosted_limit_wadb_off_toast">请先开启无线调试（开发者选项，需在 Wi-Fi 下）。</string>
+    <string name="hosted_limit_reading_toast">正在读取设置…</string>
+    <string name="hosted_limit_lift_confirm_button">解除限制</string>
+    <string name="hosted_limit_changing_toast">正在更改设置…</string>
+    <string name="hosted_limit_undoing_toast">正在恢复设置…</string>
+    <string name="hosted_limit_pair_message">1. 点“配对”：会打开开发者选项。\n2. 打开“无线调试”（需要 Wi-Fi），再选“使用配对码配对设备”。\n3. 本应用会发一条通知要求输入六位数字：就在那里输入，不要离开那个界面。\n4. 回到这里并点按“重新检查”。\n\n只有本应用、在本机上使用该配对。</string>
+
+    <!-- iOS 27 display screen (HostedDisplayActivity) -->
+    <string name="hosted_display_title">iOS 27 显示设置</string>
+    <string name="hosted_display_intro_body">设置 iOS 27 的绘制屏幕尺寸和界面元素大小。所选设置会立即保存，并在下次启动 iOS 27 时生效。</string>
+    <string name="hosted_display_running_note">iOS 27 正在运行，当前仍沿用启动时的屏幕设置。将其关闭并重新启动后即可应用这里的更改。</string>
+    <string name="hosted_display_size_title">屏幕尺寸</string>
+    <string name="hosted_display_size_note">“自动”会适配 iOS 27 启动时正在使用的屏幕，因此在折叠屏手机上会自动铺满展开屏或折叠屏。自定义尺寸会保持自身比例，并尽可能放大显示。</string>
+    <string name="hosted_display_zoom_title">界面大小</string>
+    <string name="hosted_display_zoom_note">iOS 以“点（pt）”衡量屏幕。界面大小越小，同一块屏幕上容纳的点数越多：所有内容会更小，同屏显示更多信息。</string>
+    <string name="hosted_display_defaults_link">恢复默认</string>
+    <string name="hosted_display_summary_title">下次启动时</string>
+    <!-- %1$s: the screen size in iOS points; %2$s: the short detail line, as HostedDisplay.shortDetail() gives it -->
+    <string name="hosted_display_summary_desc">下次启动时：%1$s，%2$s</string>
+    <string name="hosted_display_size_auto_label">自动</string>
+    <string name="hosted_display_size_custom_label">自定义</string>
+    <!-- %1$s: the custom size in pixels, as HostedDisplay.sizeName() gives it -->
+    <string name="hosted_display_size_custom_desc">自定义，%1$s</string>
+    <string name="hosted_display_this_screen_label">当前屏幕</string>
+    <string name="hosted_display_screen_unread_status">iOS 27 启动时读取</string>
+    <string name="hosted_display_width_hint">宽度</string>
+    <string name="hosted_display_width_desc">像素宽度</string>
+    <string name="hosted_display_height_hint">高度</string>
+    <string name="hosted_display_height_desc">像素高度</string>
+    <string name="hosted_display_use_button">使用</string>
+    <!-- %1$s: the valid pixel range hint, as HostedDisplay.TYPED_HINT gives it -->
+    <string name="hosted_display_typed_hint_auto_note">%1$s 在你点击使用前会保持“自动”。</string>
+    <!-- %1$d: width in pixels; %2$d: height in pixels -->
+    <string name="hosted_display_turned_upright_toast">已转为竖屏：%1$d × %2$d</string>
+    <!-- %1$d: UI size percentage (such as 100 or 85) -->
+    <string name="hosted_display_zoom_percent_label">%1$d%%</string>
+    <!-- %1$d: UI size percentage; %2$s: its name, as HostedDisplay.zoomName() gives it; %3$d and %4$d: width and height in iOS points -->
+    <string name="hosted_display_zoom_stop_desc">%1$d%%，%2$s，%3$d × %4$d 点</string>
+    <!-- %1$d: UI size percentage; %2$s: its name, as HostedDisplay.zoomName() gives it; %3$d and %4$d: width and height in iOS points -->
+    <string name="hosted_display_zoom_stop_replaced_desc">%1$d%%，%2$s，%3$d × %4$d 点，已选择，但未用于当前屏幕</string>
+    <string name="hosted_display_zoom_larger_label">更大</string>
+    <string name="hosted_display_zoom_more_fits_label">显示更多</string>
+    <!-- %1$d: the chosen UI size percentage; %2$d: the UI size percentage used on this screen instead -->
+    <string name="hosted_display_zoom_replaced_note">%1$d%% 会让 iOS 在当前屏幕上的点数过少，因此这里改用 %2$d%%。</string>
+    <!-- %1$d: the minimum default width in points (HostedDisplay.DEFAULT_MIN_POINTS_W); %2$d: the UI size percentage used by default -->
+    <string name="hosted_display_zoom_auto_narrow_note">100%% 会让 iOS 在当前屏幕上的宽度不足 %1$d 点（比任何 iPhone 都窄），因此在你手动选择前默认使用 %2$d%%。</string>
+    <string name="hosted_display_two_columns_note">宽度足以让“设置”等 iOS 应用以双栏显示。</string>
+    <!-- %1$d: width in iOS points; %2$d: height in iOS points -->
+    <string name="hosted_display_points_label">%1$d × %2$d 点</string>
+    <string name="hosted_display_sharper_title">更清晰画面</string>
+    <string name="hosted_display_sharper_on_body">每个点对应三个像素，与 iPhone 相同。手机会更热。</string>
+    <string name="hosted_display_sharper_off_body">关闭：每个点对应两个像素并放大显示。手机温度更低。</string>
+    <string name="hosted_display_sharper_unavailable_body" formatted="false">仅在 100% 和 125% 时可用。低于此比例时，iOS 27 始终以每点两像素绘制。</string>
+    <!-- %1$s: the sharper picture setting label; %2$s: its current state description -->
+    <string name="hosted_display_sharper_desc">%1$s。%2$s</string>
+
+    <!-- Controller settings and sensitivity (HostedPadSettings, HostedSensitivity, HostedPadField) -->
+    <string name="controller_buttons_row">按键设置…</string>
+    <string name="controller_sensitivity_row">灵敏度…</string>
+    <!-- %1$s: On or Off -->
+    <string name="controller_pointer_ring_row">visionOS 指针跟随圆环：%1$s</string>
+    <string name="controller_turning_steps_label">每次 30° 转向</string>
+    <string name="controller_turning_smooth_label">平滑转向</string>
+    <!-- %1$s: the turning mode (30° steps or Smooth) -->
+    <string name="controller_turning_row">转向方式：%1$s</string>
+    <string name="controller_air_held_label">按住对应按键时</string>
+    <string name="controller_air_always_label">始终开启</string>
+    <!-- %1$s: Off, While its button is held, or Always -->
+    <string name="controller_air_pointer_row">隔空指针：%1$s</string>
+    <!-- %1$s: the controller's current button and stick list, as PadMapping.list() gives it -->
+    <string name="controller_list_body">%1$s\n鼠标：移动光标，左键捏合，滚轮滚动，右键返回主屏\nVR 遥控器按住 R1：自带扳机键和触控板可进行捏合\n\nMeta Quest Touch 手柄只能与头显配对；PS VR2 Sense 手柄预计无法使用。</string>
+    <!-- %1$s: the controller's name -->
+    <string name="controller_buttons_title">%1$s：按键</string>
+    <string name="controller_test_row">测试按键或摇杆…</string>
+    <!-- %1$s: a role, action or slider label; %2$s: its current assignment or value -->
+    <string name="controller_binding_row">%1$s：%2$s</string>
+    <string name="controller_unassign_row">取消按键绑定…</string>
+    <!-- %1$s: stick role name (lowercase, as PadMapping.Work gives it); %2$s: On or Off -->
+    <string name="controller_invert_vertical_row">反转 %1$s 上下方向：%2$s</string>
+    <!-- %1$s: stick role name (lowercase, as PadMapping.Work gives it); %2$s: On or Off -->
+    <string name="controller_invert_horizontal_row">反转 %1$s 左右方向：%2$s</string>
+    <string name="controller_reset_row">恢复默认</string>
+    <!-- %1$s: the stick role or action label being assigned -->
+    <string name="controller_learn_message">%1$s\n\n请按下要指定的按键或推动摇杆。</string>
+    <string name="controller_no_stick_button">不使用摇杆</string>
+    <string name="controller_test_body">按下任意按键或移动摇杆。点按“完成”退出。</string>
+    <!-- %1$s: the controller's name -->
+    <string name="controller_sensitivity_title">灵敏度：%1$s</string>
+    <string name="controller_sensitivity_intro_body">移动摇杆并捏合圆点测试。方向键：选择与调节，B 键：返回。</string>
+    <string name="controller_left_stick_label">左摇杆</string>
+    <string name="controller_right_stick_label">右摇杆</string>
+    <string name="controller_pointer_speed_label">指针速度</string>
+    <string name="controller_look_speed_label">视角速度</string>
+    <string name="controller_dead_zone_left_label">左摇杆死区</string>
+    <string name="controller_dead_zone_right_label">右摇杆死区</string>
+    <string name="controller_curve_label">响应曲线（线性 … 起步柔和）</string>
+    <!-- %1$d: percentage value -->
+    <string name="controller_percent_value">%1$d%%</string>
+    <!-- %1$s: On or Off -->
+    <string name="controller_sensitivity_invert_look_row">反转视角上下方向：%1$s</string>
+    <!-- %1$d: targets hit so far; %2$d: total number of targets -->
+    <string name="controller_test_hits_status">命中 %1$d / %2$d</string>
+    <!-- %1$d: yaw angle in degrees; %2$d: pitch angle in degrees -->
+    <string name="controller_test_look_status">视角左转 %1$d°，上仰 %2$d°</string>
+
+    <!-- visionOS walking, room camera, VR controller pairing and phone goggles -->
+    <string name="vision_walk_title">行走模式</string>
+    <string name="vision_walk_not_in_version_status">本版本暂不支持</string>
+    <string name="vision_walk_needs_update_status">需要更新</string>
+    <string name="vision_walk_not_on_phone_status">本机不支持</string>
+    <string name="vision_walk_no_engine_message">当前版本的引擎不支持移动头部位置。坐姿下的头部追踪仍可正常使用。</string>
+    <string name="vision_walk_missing_ar_message">行走模式需要 Google Play Services for AR，但本机未安装（或已停用）。没有它时，坐姿下的头部追踪仍可使用。</string>
+    <string name="vision_walk_old_ar_message">行走模式需要更新版本的 Google Play Services for AR：请在 Play 商店中更新。未更新时，坐姿下的头部追踪仍可使用。</string>
+    <string name="vision_walk_off_toast">行走模式已关闭：摄像头保持关闭</string>
+    <string name="vision_walk_confirm_title">开启行走模式？</string>
+    <string name="vision_walk_confirm_message">倾身、下蹲和走动时，你在 visionOS 中也会同步移动。visionOS 显示在屏幕上期间摄像头会保持开启；本应用不会保存或上传摄像头画面。手机会更热且更耗电。请仅在周围无障碍物的地方走动。\n\n本应用运行于 Google Play Services for AR（ARCore）之上，该服务由 Google LLC 提供，并受 Google 隐私权政策约束。</string>
+    <string name="vision_walk_camera_denied_toast">行走模式保持关闭：需要摄像头权限，可在 Android 的本应用设置中授予。</string>
+    <string name="vision_walk_on_toast">行走模式已开启</string>
+
+    <string name="vision_room_camera_label">手机摄像头</string>
+    <string name="vision_room_living_room_label">客厅</string>
+    <string name="vision_room_living_room_toast">客厅：将于下次启动 visionOS 时生效</string>
+    <string name="vision_room_confirm_title">使用你所在的真实房间？</string>
+    <string name="vision_room_confirm_message">visionOS 会用手机摄像头拍到的画面替代默认客厅。visionOS 显示在屏幕上期间摄像头会保持开启；本应用不会保存或上传画面。手机会更热且更耗电。开启行走模式时，房间画面视野会更窄。\n\n实验性功能，将在下次启动 visionOS 时生效。</string>
+    <string name="vision_room_confirm_button">使用摄像头</string>
+    <string name="vision_room_camera_denied_toast">保持使用客厅：未授予摄像头权限，可在 Android 的本应用设置中授予。</string>
+    <string name="vision_room_camera_toast">手机摄像头：将于下次启动 visionOS 时生效</string>
+
+    <string name="vision_vr_paired_message">visionOS 显示在屏幕上时会自动连接该遥控器。</string>
+    <string name="vision_vr_forget_button">取消配对</string>
+    <string name="vision_vr_keep_button">保留</string>
+    <string name="vision_vr_pair_title">配对 VR 遥控器</string>
+    <string name="vision_vr_pair_message">适用于 Samsung Gear VR 遥控器和 Google Daydream 遥控器。先唤醒它（按住其主屏幕键），再点按“搜索”。Android 会请求“附近设备”权限。\n\n游戏手柄和普通蓝牙遥控器请直接在 Android 的蓝牙设置中配对。</string>
+    <string name="vision_vr_search_button">搜索</string>
+    <string name="vision_vr_permission_denied_toast">未能搜索：需要“附近设备”权限</string>
+    <string name="vision_vr_bluetooth_off_toast">请先开启蓝牙</string>
+    <string name="vision_vr_none_found_toast">未找到 VR 遥控器：请先唤醒它再重新搜索</string>
+    <string name="vision_vr_searching_toast">正在搜索遥控器…</string>
+    <!-- %1$s: the VR controller's Bluetooth device name -->
+    <string name="vision_vr_found_toast">已找到 %1$s：visionOS 显示在屏幕上时即可使用</string>
+
+    <string name="vision_goggles_glass_desc">头显模式：点按在指针处点击，按住并转动头部可拖动，静止按住 1 秒返回主屏，按住 2 秒退出</string>
+    <string name="vision_goggles_enter_head_toast">直视前方并按一次。之后按一下为点击，按住转头为拖动；静止按住 1 秒回主屏，2 秒退出。</string>
+    <string name="vision_goggles_enter_toast">按一下为点击，按住 1 秒回主屏，2 秒退出。</string>
+    <string name="vision_goggles_unsupported_toast">本机无法绘制头显模式画面</string>
+    <string name="vision_goggles_title">头显模式</string>
+    <string name="vision_goggles_adjust_message">如果看到重影，请调节间距直到两个画面合二为一。</string>
+    <string name="vision_goggles_eyes_label">瞳距</string>
+    <!-- %1$d: distance between the lenses in millimetres -->
+    <string name="vision_goggles_mm_value">%1$d mm</string>
+    <string name="vision_goggles_size_label">画面大小</string>
+    <!-- %1$s: the setting label (such as Between the eyes or Picture size) -->
+    <string name="vision_goggles_less_desc">减小%1$s</string>
+    <!-- %1$s: the setting label (such as Between the eyes or Picture size) -->
+    <string name="vision_goggles_more_desc">增大%1$s</string>
+
+    <!-- Running guest screen, hardware frame/case controls, and side bar additions -->
+    <!-- %1$s: the guest system's name (such as iOS 27 or macOS) -->
+    <string name="hosted_screen_not_running_toast">%1$s 未在运行</string>
+    <!-- %1$s: why the camera stopped -->
+    <string name="hosted_screen_camera_stopped_toast">摄像头已停止：%1$s</string>
+    <string name="hosted_screen_vision_keyboard_toast">要使用该键盘输入，请关闭 visionOS 后重新启动</string>
+    <string name="hosted_screen_watch_case_desc">Apple Watch：右侧为数码表冠（主屏键）和侧边按钮</string>
+    <string name="hosted_screen_phone_frame_desc">iPhone 5s：主屏幕按钮位于屏幕下方</string>
+    <string name="hosted_screen_vision_crown_desc">数码表冠：点按回主屏，长按保持按住，上下拖动旋转（调整沉浸度）</string>
+    <!-- %1$d: the fold hinge angle in degrees (0 to 180) -->
+    <string name="hosted_screen_duo_hinge_desc">铰链，%1$d 度。长按打开屏幕选项</string>
+
+    <!-- %1$s: the app name (Brand.NAME) -->
+    <string name="hosted_bar_tab_desc">%1$s 侧栏</string>
+    <!-- %1$s: the running system's name (such as macOS, watchOS or visionOS) -->
+    <string name="hosted_bar_side_system_desc">侧边按钮：锁定或唤醒 %1$s</string>
+    <!-- %1$s: the running system's name -->
+    <string name="hosted_bar_touch_system_desc">触摸锁：触摸不会传到 %1$s</string>
+    <!-- %1$s: the running system's name -->
+    <string name="hosted_bar_pin_system_desc">固定应用：Android 的边缘滑动不会干扰 %1$s</string>
+    <!-- %1$s: the running system's name -->
+    <string name="hosted_bar_off_system_desc">关闭 %1$s</string>
+    <!-- %1$s: the running system's name -->
+    <string name="hosted_bar_touch_on_system_toast">触摸锁已开启：触摸不会传到 %1$s</string>
+    <!-- %1$s: the running system's name -->
+    <string name="hosted_bar_off_system_title">关闭 %1$s？</string>
+    <!-- %1$s: the running system's name -->
+    <string name="hosted_bar_off_system_message">关闭 %1$s 的方式和关机一样：其中的应用会关闭，存储会同步。里面已打开的内容会丢失；下次启动会重新引导。</string>
+    <string name="hosted_bar_head_desc">头部：点按回正前方视角，长按开启或关闭头部追踪</string>
+    <string name="hosted_bar_goggles_desc">头显：点按将手机切入头显模式，长按调整镜片参数</string>
+    <string name="hosted_bar_sensitivity_desc">手柄灵敏度</string>
+    <string name="hosted_bar_keyboard_desc">键盘：Android 自带键盘，附带 Mac 按键</string>
+    <string name="hosted_bar_head_off_hint_toast">头部追踪已关闭：长按可重新开启</string>
+    <string name="hosted_bar_head_on_toast">头部追踪已开启</string>
+    <string name="hosted_bar_head_off_toast">头部追踪已关闭</string>
+    <string name="hosted_bar_slim_thin_label">细线</string>
+    <string name="hosted_bar_slim_round_label">圆形按钮</string>
+    <!-- %1$s: the closed side bar style (Thin line or Round button) -->
+    <string name="hosted_bar_slim_title">侧栏收起时的样式：%1$s</string>
+    <string name="hosted_bar_slim_message">运行中系统屏幕边缘的侧栏包含主页、侧边按钮、触摸锁、固定应用和关闭按钮。收起时默认是边缘的一条细线：点按或向内拉出即可展开，沿边缘拖动可移动位置。圆形按钮占更多画面，但更容易点中。</string>
+    <string name="hosted_bar_slim_use_round_button">改用圆形按钮</string>
+    <string name="hosted_bar_slim_use_thin_button">改用细线</string>
+
+    <!-- iPhone Duo Details rows and dialogs (DuoRows) -->
+    <string name="duo_fold_label">折叠</string>
+    <string name="duo_screen_label">屏幕</string>
+    <string name="duo_fold_bar_only_status">仅折叠条</string>
+    <string name="duo_sharper_message">两块屏幕均采用每点三像素（而非两像素）。这会占用更多手机内存，绘制也会更慢。</string>
+    <string name="duo_frame_rate_60_label">60 Hz</string>
+    <string name="duo_frame_rate_panel_label">跟随屏幕</string>
+    <string name="duo_frame_rate_use_panel_button">跟随屏幕刷新率</string>
+    <string name="duo_frame_rate_use_60_button">改用 60 Hz</string>
+    <string name="duo_next_start_toast">将在下次启动时生效</string>
+
+    <!-- Hosted setup run page and setup/pre-start dialogs -->
+    <string name="setup_run_pause_button">暂停</string>
+    <string name="setup_run_mobile_data_link">改用移动数据</string>
+    <string name="setup_run_show_steps_link">显示步骤</string>
+    <string name="setup_run_hide_steps_link">隐藏步骤</string>
+    <string name="setup_run_cancel_link">取消安装</string>
+    <string name="setup_run_charger_note">请保持手机充电，期间可正常使用手机。</string>
+
+    <string name="hosted_account_making_status">正在创建账户…</string>
+    <!-- %1$s: the error message -->
+    <string name="hosted_account_save_failed_error">未能保存账户：%1$s</string>
+
+    <string name="ios7_key_title">磁盘镜像密钥</string>
+    <!-- %1$s: the key format hint, as Ios7Key.FORM gives it -->
+    <string name="ios7_key_body">Apple 的 iOS 7.1.2 磁盘镜像已加密，本应用未内置密钥。请输入或粘贴其根文件系统（构建版本 11D257，iPhone6,1）的密钥。%1$s 镜像打开后该密钥即会被删除。\n\n点按“查找密钥”会在浏览器中打开 The Apple Wiki：复制 Root Filesystem 下的 Key 后返回这里即可。</string>
+    <string name="ios7_key_find_button">查找密钥</string>
+    <!-- %1$s: the Apple Wiki URL (Ios7Key.PAGE) -->
+    <string name="ios7_key_no_browser_error">未能打开浏览器。网页地址为 %1$s</string>
+
+    <!-- %1$s: the running system's name -->
+    <string name="hosted_seed_running_toast">%1$s 正在运行：请先将其关闭</string>
+    <!-- %1$s: the error message -->
+    <string name="hosted_seed_erase_failed_toast">未能抹掉：%1$s</string>
+    <!-- %1$s: the error message -->
+    <string name="hosted_seed_record_failed_toast">未能保存选择：%1$s</string>
+
+    <!-- %1$s: the system's name; %2$s: total phone RAM in GB (such as 12.0) -->
+    <string name="hosted_ram_title">%1$s 的内存（本机：%2$s GB；分配越少，留给 Android 的越多）</string>
+    <!-- %1$s: the system's name; %2$d: chosen memory size in GB -->
+    <string name="hosted_ram_saved_toast">%1$s 将使用 %2$d GB 内存。</string>
+    <!-- %1$s: the system's name; %2$d: chosen memory size in GB -->
+    <string name="hosted_ram_next_start_toast">%1$s 将从下次启动起使用 %2$d GB 内存。</string>
+
+    <!-- %1$s: free RAM (such as 3.2 GB); %2$s: total RAM; %3$s: what is starting; %4$s: estimated RAM needed -->
+    <string name="memory_before_stats_short_body">可用内存 %1$s / %2$s \u0020·\u0020 %3$s 约需 %4$s。\n内存紧张：Android 可能会关闭本应用，未保存的内容将丢失。</string>
+    <!-- %1$s: free RAM (such as 6.4 GB); %2$s: total RAM; %3$s: what is starting; %4$s: estimated RAM needed -->
+    <string name="memory_before_stats_enough_body">可用内存 %1$s / %2$s \u0020·\u0020 %3$s 约需 %4$s。\n内存充足，可以启动。</string>
+    <!-- %1$s: what is about to start (such as iOS 27 or the iOS 16 setup) -->
+    <string name="memory_before_title">启动 %1$s 前的内存状态</string>
+    <string name="memory_before_reading_status">正在读取内存占用情况…</string>
+    <string name="memory_before_kill_button">清理后台</string>
+    <string name="memory_before_kill_note">“清理后台”会结束其他应用的缓存进程，它们的通知仍会保留。Android 14 及更高版本通过无线调试配对执行此操作；未配对时，Android 13 及更早版本仍允许本应用结束自己的后台进程。</string>
+    <string name="memory_before_start_button">启动</string>
+    <string name="memory_before_no_list_status">未能获取进程列表。</string>
+    <string name="memory_before_killing_status">正在结束其他应用的后台进程…</string>
+    <!-- %1$d: available memory before in MB; %2$d: available memory after in MB; %3$d: freed memory in MB -->
+    <string name="memory_before_kill_result_status">清理后台：%1$d MB -&gt; %2$d MB（释放了 %3$d MB）</string>
+    <!-- %1$s: the error message -->
+    <string name="memory_before_kill_failed_error">未能释放内存：%1$s</string>
+
+    <!-- Remaining home screen UI and shared SaveAs dialogs -->
+    <string name="home_about_update_row">关于更新</string>
+    <string name="home_mark_notices_seen_row">将提示标为已读</string>
+    <string name="home_old_install_delete_button">永久删除</string>
+    <string name="home_not_now_button">暂不</string>
+    <!-- %1$s: release version tag (such as 0.2.3) -->
+    <string name="home_update_title">%1$s 已发布</string>
+    <!-- %1$s: the currently installed version -->
+    <string name="home_update_current_body">当前版本为 %1$s。</string>
+    <string name="home_update_get_button">获取更新</string>
+    <string name="home_update_dismiss_link">忽略此更新</string>
+    <string name="home_power_saver_body">速度较慢 · 已开启省电模式。点按前往设置。</string>
+    <!-- %1$s: the CPU frequency cap (such as 1.56 GHz) -->
+    <string name="home_power_saver_cap_body">速度较慢 · 已开启省电模式（CPU 限制在 %1$s）。点按前往设置。</string>
+    <!-- %1$s: the CPU frequency cap (such as 1.56 GHz) -->
+    <string name="home_power_cpu_cap_body">速度较慢 · CPU 当前被限制在 %1$s（可能因发热、电池或性能设置）。点按前往电池设置。</string>
+    <!-- %1$s: release version tag (such as 0.2.3) -->
+    <string name="home_update_quiet_body">更新 · %1$s 已发布，点按获取。</string>
+    <!-- %1$s: app name (Brand.NAME); %2$s: app version; %3$s: free storage in GB (such as 42.3) -->
+    <string name="home_footer_status">%1$s %2$s \u0020·\u0020 本机剩余 %3$s GB</string>
+
+    <string name="save_as_no_picker_toast">本机没有可用的文件选择器</string>
+    <!-- %1$s: the saved file's name -->
+    <string name="save_as_saved_toast">已保存 %1$s</string>
+    <!-- %1$s: why saving failed -->
+    <string name="save_as_failed_toast">未能保存文件：%1$s</string>
+    <string name="save_as_fallback_name">该文件</string>
+
+    <string name="battery_exempt_title">允许在后台持续运行？</string>
+    <!-- %1$s: why the app needs to keep running; %2$s: app name (Brand.NAME) -->
+    <string name="battery_exempt_message">%1$s，部分手机会关闭运行这么久的应用。允许 %2$s 在后台持续运行吗？</string>
+    <string name="battery_exempt_yes_button">允许</string>
+    <string name="battery_exempt_no_button">不允许</string>
+
+    <!-- Hosted setup screen (SetupHostedScreen) -->
+    <string name="setup_hosted_keep_going_button">继续</string>
+    <string name="setup_hosted_cancel_title">取消安装？</string>
+    <string name="setup_hosted_cancel_message">已下载和生成的内容会被删除。</string>
+    <string name="setup_hosted_cancel_confirm_button">取消安装</string>
+    <string name="setup_hosted_choose_kernel_button">选择内核文件…</string>
+    <string name="setup_hosted_choose_hashes_link">选择 kernel.kc.hashes（可选）</string>
+    <string name="setup_hosted_choose_ipsw_link">改选本地 Apple IPSW 文件（不下载）…</string>
+    <string name="setup_hosted_download_title">下载</string>
+    <string name="setup_hosted_steps_title">步骤</string>
+    <!-- %1$s: the running system's name -->
+    <string name="setup_hosted_refusal_running_error">请先关闭 %1$s：安装需要占用它的内存和文件。</string>
+    <string name="setup_hosted_refusal_other_error">另一个安装正在进行：请先等它完成。</string>
+    <string name="setup_hosted_battery_why">安装大约需要一小时</string>
+    <string name="setup_hosted_replace_duo_title">替换 iPhone Duo 文件？</string>
+    <string name="setup_hosted_replace_duo_message">本机上存在并非由本次安装生成的 iPhone Duo 文件（从 PC 放入），且不完整。安装会用自己的文件替换镜像、内核、GPU 插件以及该镜像集中的其他文件。iPhone Duo 的数据会保留。如果中途取消安装，该镜像集的文件（包括从 PC 放入的）都会被删除。</string>
+    <string name="setup_hosted_replace_vision_title">替换 visionOS 文件？</string>
+    <string name="setup_hosted_replace_vision_message">本机上存在并非由本次安装生成的 visionOS 文件（从 PC 放入），且不完整。安装会用自己的文件替换系统镜像、内核、GPU 插件以及该镜像集中的其他文件。visionOS 的数据会保留；如果它之前是从非本次安装生成的其他种子启动的，则不会覆盖该种子，也不会抹掉任何数据。如果中途取消安装，该镜像集的文件（包括从 PC 放入的）都会被删除。</string>
+    <string name="setup_hosted_replace_button">替换</string>
+    <string name="setup_hosted_checking_prestart_status">开始下载前正在检查…</string>
+    <string name="setup_hosted_cannot_begin_title">无法开始安装</string>
+    <!-- %1$s: required free space in GB (such as 2.1) -->
+    <string name="setup_hosted_ipsw_space_error">复制文件大约需要 %1$s GB 可用空间</string>
+    <string name="setup_hosted_file_open_error">无法打开该文件</string>
+    <!-- %1$s: expected OS title from the plan; %2$d: picked file size in bytes; %3$d: expected size in bytes -->
+    <string name="setup_hosted_ipsw_size_error">这不是该版本（%1$s）对应的 Apple IPSW：大小为 %2$d 字节，应为 %3$d 字节</string>
+    <!-- %1$s: destination file name -->
+    <string name="setup_hosted_cannot_keep_error">无法保存 %1$s</string>
+    <!-- %1$s: why the IPSW file was rejected -->
+    <string name="setup_hosted_ipsw_rejected_error">未采用该 IPSW 文件：%1$s</string>
+    <!-- %1$s: the running system's name -->
+    <string name="setup_hosted_remove_in_use_error">请先关闭 %1$s：它的文件正在使用中。</string>
+    <!-- %1$s: the running system's name -->
+    <string name="setup_hosted_remove_one_at_a_time_error">请先关闭 %1$s：手机一次只能运行一个系统。</string>
+    <string name="setup_hosted_remove_other_running_error">另一个系统或安装正在运行：请先等它结束。</string>
+    <string name="setup_hosted_size_about_17_gb">约 17 GB</string>
+    <string name="setup_hosted_size_about_2_gb">约 2 GB</string>
+    <string name="setup_hosted_size_about_20_gb">约 20 GB</string>
+    <!-- %1$s: the system's name -->
+    <string name="setup_hosted_remove_title">移除 %1$s 的文件？</string>
+    <!-- %1$s: hash list file name; %2$d: file size in bytes -->
+    <string name="setup_hosted_hashes_size_error">%1$s 的大小为 %2$d 字节：这不是内核的哈希列表（约 3 KB）</string>
+    <string name="setup_hosted_chosen_file_label">你选择的文件</string>
+    <!-- %1$s: why the hash list was rejected -->
+    <string name="setup_hosted_hashes_rejected_error">未采用该哈希列表：%1$s</string>
+    <!-- %1$s: why the kernel file was rejected -->
+    <string name="setup_hosted_kernel_rejected_error">未采用该内核文件：%1$s</string>
+    <string name="setup_hosted_removing_status">正在移除…</string>
+    <string name="setup_hosted_paused_status">已暂停</string>
+    <!-- %1$s: free storage on phone; %2$s: space needed for the next step -->
+    <string name="setup_hosted_free_next_step_body">本机剩余 %1$s；下一步大约需要 %2$s 可用空间。</string>
+    <!-- %1$s: free storage on phone; %2$s: space needed for the setup -->
+    <string name="setup_hosted_free_setup_body">本机剩余 %1$s；安装大约需要 %2$s 可用空间。</string>
+    <!-- %1$s: free storage on phone -->
+    <string name="setup_hosted_free_only_body">本机剩余 %1$s。</string>
+    <string name="setup_hosted_start_from_home_body">请从主屏启动。</string>
+    <string name="setup_hosted_copying_file_status">正在复制文件…</string>
+    <!-- %1$s: chosen kernel file size -->
+    <string name="setup_hosted_kernel_chosen_body">已选择内核文件（%1$s）。点按“继续”以导入。</string>
+    <!-- %1$s: the other system currently being set up -->
+    <string name="setup_hosted_other_installing_body">正在安装 %1$s：一次只能安装一个。</string>
+    <string name="setup_hosted_resume_button">继续</string>
+    <!-- %1$s: downloaded size; %2$s: total download size -->
+    <string name="setup_hosted_download_progress_status">已从 Apple 下载 %1$s / %2$s</string>
+    <!-- %1$s: downloaded size; %2$s: total download size -->
+    <string name="setup_hosted_file_progress_status">已从你的 IPSW 文件读取 %1$s / %2$s</string>
+    <string name="setup_hosted_downloaded_status">已下载并校验</string>
+    <!-- %1$s: planned download size -->
+    <string name="setup_hosted_planned_download_status">从 Apple 下载 %1$s</string>
+    <string name="setup_hosted_from_apple_status">来自 Apple</string>
+    <!-- %1$s: download speed in MB/s; %2$s: estimated time left; %3$d: number of connections -->
+    <string name="setup_hosted_download_rate_status">%1$s MB/s · 剩余 %2$s · %3$d 个连接</string>
+    <!-- %1$s: download speed in MB/s; %2$s: estimated time left; %3$d: number of connections; %4$s: server list -->
+    <string name="setup_hosted_download_rate_servers_status">%1$s MB/s · 剩余 %2$s · %3$d 个连接 · %4$s</string>
+    <string name="setup_hosted_no_internet_status">无网络连接：恢复联网后会自动继续</string>
+    <string name="setup_hosted_waiting_wifi_status">等待 Wi-Fi（已开启“仅在 Wi-Fi 下下载”）</string>
+    <string name="setup_hosted_paused_detail_status">已暂停：已下载的内容会保留，点“继续”可接着进行</string>
+    <string name="setup_hosted_finding_servers_status">正在寻找 Apple 最快的服务器…</string>
+    <!-- %1$s: member file size -->
+    <string name="setup_hosted_member_checked_status">✓ %1$s 已校验</string>
+    <string name="setup_hosted_member_failed_status">✕ 失败</string>
+    <!-- %1$s: download error message -->
+    <string name="setup_hosted_member_error_status">✕ %1$s</string>
+    <!-- %1$s: downloaded size; %2$s: total member size -->
+    <string name="setup_hosted_member_progress_status">%1$s / %2$s</string>
+
+    <!-- Home system panels, Details sheets, pre-start confirm, and Works report dialog shell -->
+    <!-- %1$s: the first lines of the start error -->
+    <string name="hosted_panel_did_not_run_status">未能运行：%1$s</string>
+    <string name="hosted_panel_saving_data_status">正在保存 iOS 数据。</string>
+    <string name="hosted_panel_first_picture_status">首个画面约在一分钟后出现。</string>
+    <!-- %1$s: formatted data size, as HostedData.size() gives it -->
+    <string name="hosted_panel_data_size_status">数据占 %1$s</string>
+    <string name="hosted_panel_stopping_detail_body">xnuhost 正在结束任务并同步数据存储。</string>
+    <string name="hosted_panel_starting_detail_body">首个画面约在一分钟后出现，主屏约在三分钟后出现。</string>
+    <string name="hosted_panel_open_button">打开</string>
+    <string name="hosted_panel_setting_up_status">正在安装</string>
+    <!-- %1$s: setup status label (such as Setting up or Paused); %2$s: current setup progress -->
+    <string name="hosted_panel_setting_up_progress_status">%1$s：%2$s</string>
+    <string name="hosted_panel_show_button">查看</string>
+    <!-- %1$s: the engine binary name (HostedRun.ENGINE) -->
+    <string name="hosted_panel_no_engine_error">此构建版本未包含引擎（%1$s）。</string>
+    <!-- %1$d: guest RAM in GB -->
+    <string name="hosted_panel_ready_boot_body">启动时将从引导开始：首个画面约一分钟后出现，主屏约三分钟后出现。内存 %1$d GB。</string>
+    <string name="hosted_panel_rechecking_toast">正在重新检查本机…</string>
+    <!-- %1$s: the error message -->
+    <string name="hosted_panel_update_failed_toast">无法启动更新：%1$s</string>
+    <string name="hosted_panel_store_still_root_message">iOS 27 的部分数据仍归属 root，且未能通过 root 交还给应用。</string>
+    <string name="hosted_panel_rooted_busy_toast">Root 模式正忙：请稍后再试</string>
+    <string name="hosted_panel_fixing_store_toast">正在将 iOS 27 的数据归还给应用…</string>
+    <string name="hosted_panel_fix_store_failed_message">Root 未能将数据归还给应用。</string>
+    <string name="hosted_panel_checking_limit_status">正在检查 Android 的子进程限制…</string>
+    <string name="hosted_panel_quick_ipa_label">安装应用</string>
+    <string name="hosted_panel_quick_display_label">显示</string>
+    <string name="hosted_panel_rooted_settings_row">Root 模式设置</string>
+    <string name="hosted_panel_show_logs_row">查看日志</string>
+    <string name="hosted_panel_erase_iphone_row">抹掉此 iPhone…</string>
+    <string name="hosted_panel_remove_from_phone_row">从本机移除…</string>
+    <!-- %1$s: small window state (On or Off, as SmallWindow.label() gives it) -->
+    <string name="hosted_panel_small_window_title">小窗运行 iOS 27：%1$s</string>
+    <string name="hosted_panel_use_panel_rate_button">跟随屏幕刷新率</string>
+    <string name="hosted_panel_data_size_title">新 iPhone 的存储容量</string>
+    <!-- %1$s: the running system's name -->
+    <string name="hosted_panel_turn_off_stop_toast">请先关闭 %1$s（点“停止”）</string>
+    <string name="hosted_panel_erase_iphone_title">抹掉 iOS 27 的 iPhone？</string>
+    <string name="hosted_panel_erase_button">抹掉</string>
+    <!-- %1$s: freed space size, as HostedData.size() gives it -->
+    <string name="hosted_panel_iphone_erased_toast">已抹掉 iOS 27 的 iPhone：已释放 %1$s</string>
+    <string name="hosted_panel_erase_its_files">相关文件</string>
+    <!-- %1$s: freed space size, as HostedData.size() gives it -->
+    <string name="hosted_panel_erased_toast">已抹掉：释放了 %1$s</string>
+    <!-- %1$s: the error message -->
+    <string name="hosted_panel_not_erased_toast">未能抹掉：%1$s</string>
+
+    <string name="hosted_guest_phone_frame_row">屏幕外框</string>
+    <string name="hosted_guest_room_row">房间场景</string>
+    <string name="hosted_guest_controller_row">手柄</string>
+    <!-- %1$s: the running system's name -->
+    <string name="hosted_guest_turn_off_toast">请先关闭 %1$s</string>
+    <string name="hosted_guest_erase_watch_row">抹掉手表…</string>
+    <string name="hosted_guest_erase_duo_row">抹掉 iPhone Duo…</string>
+    <!-- %1$s: the system's name (such as iOS 16, iOS 7 or visionOS) -->
+    <string name="hosted_guest_erase_system_row">抹掉 %1$s…</string>
+    <string name="hosted_guest_erase_watch_title">抹掉手表？</string>
+    <string name="hosted_guest_erase_duo_title">抹掉 iPhone Duo？</string>
+    <!-- %1$s: the system's name (such as iOS 16, iOS 7 or visionOS) -->
+    <string name="hosted_guest_erase_system_title">抹掉 %1$s？</string>
+    <!-- %1$s: Data store size (as HostedData.size() gives it) or "its files" -->
+    <string name="hosted_guest_erase_watch_message">手表的数据存储将被删除（%1$s）：下次启动时会从镜像集的初始种子重新生成。镜像集本身会保留。此操作无法撤销。</string>
+    <!-- %1$s: Data store size (as HostedData.size() gives it) or "its files" -->
+    <string name="hosted_guest_erase_duo_message">iPhone Duo 的数据存储将被删除（%1$s）：下次启动时会从镜像集的初始种子重新生成。镜像集本身会保留。此操作无法撤销。</string>
+    <!-- %1$s: the system's name (such as iOS 16, iOS 7, visionOS or macOS); %2$s: Data store size or "its files" -->
+    <string name="hosted_guest_erase_system_message">%1$s 的数据存储将被删除（%2$s）：下次启动时会从镜像集的初始种子重新生成。镜像集本身会保留。此操作无法撤销。</string>
+
+    <!-- %1$s: the system's name (macOS) -->
+    <string name="mac_home_start_title">启动 %1$s</string>
+    <!-- %1$s: the system's name (macOS) -->
+    <string name="mac_home_start_mode_message">使用 Root 时，%1$s 会接管整台手机：运行期间 Android 会停止，结束后再恢复（同时按住音量加减键 3 秒可返回；如果 %1$s 十分钟内未绘制任何画面，Android 会自动恢复）。不使用 Root 时，它会在本应用内与 Android 并行运行。</string>
+    <string name="mac_home_store_root_message">Root 会话结束后，macOS 的部分数据仍归属 root。前往 Root 模式页面可将其归还。</string>
+    <string name="mac_home_rooted_mode_row">macOS 的 Root 模式</string>
+    <string name="mac_home_erase_row">抹掉此 Mac…</string>
+    <string name="mac_home_erase_title">抹掉此 Mac？</string>
+
+    <string name="works_report_rooted_mode_label">Root 模式</string>
+    <string name="works_report_title">将本机添加到兼容列表</string>
+    <!-- %1$s: the prefilled GitHub issue title; %2$s: the prefilled GitHub issue body -->
+    <string name="works_report_message">报告内容如下。它会在 GitHub 上打开一个新 Issue，你可以自行查看并决定是否提交；应用不会自动发送任何内容。\n\n%1$s\n\n%2$s</string>
+    <string name="works_report_open_github_button">在 GitHub 上打开</string>
+
+    <!-- %1$s: the Free memory for iOS setting title -->
+    <string name="start_confirm_turn_on_link">开启“%1$s”</string>
+    <!-- %1$s: the Wireless debugging setting title -->
+    <string name="start_confirm_pair_with_link">与“%1$s”配对</string>
+
+    <!-- %1$s: the system's name; %2$s: its state line -->
+    <string name="system_page_device_desc">%1$s。%2$s</string>
+    <!-- %1$s: the system's name -->
+    <string name="system_page_settings_label">%1$s 设置</string>
+    <!-- %1$s: the system's name -->
+    <string name="system_page_about_label">关于 %1$s</string>
+
+    <!-- Rooted mode screen, report dialog, and made-up port flow -->
+    <string name="rooted_more_label">更多</string>
+    <string name="rooted_working_status">正在处理…</string>
+    <!-- %1$s: the offer title from MadePort.OFFER_TITLE -->
+    <string name="rooted_offer_title">%1$s.</string>
+    <string name="rooted_unsupported_title">暂不支持本机。</string>
+    <!-- %1$s: the button label from MadePort.TRY_BUTTON -->
+    <string name="rooted_offer_details_body">实验性功能。“%1$s”会请求 Root 权限并读取本机能否运行 Root 模式（包括处理器、内核和 GPU）。仅读取信息，不会做任何更改。</string>
+    <string name="rooted_unsupported_details_body">Root 模式需要针对该机型的运行时配置：每款手机的时钟、屏幕面板、触摸和温控限制各不相同。未对本机做任何更改。</string>
+    <string name="rooted_reading_github_status">正在读取 GitHub…</string>
+
+    <string name="rooted_warnings_title">请先阅读</string>
+    <!-- %1$s: the system's name (such as iOS 27 or macOS) -->
+    <string name="rooted_warnings_intro_body">在这里，%1$s 并非运行在 Android 内的应用，而是会接管整台手机。</string>
+    <string name="rooted_warnings_continue_button">我已了解，继续</string>
+    <string name="rooted_warn_experimental_title">实验性功能</string>
+    <string name="rooted_warn_experimental_body">可能会崩溃、卡死，或导致手机重启。</string>
+    <string name="rooted_warn_root_title">需要 Root 权限</string>
+    <string name="rooted_warn_root_short">仅在你选择继续时才会请求 Root 权限，之前不会请求。</string>
+    <string name="rooted_warn_root_full">仅在你选择继续时才会请求 Root 权限，之前不会请求。你的 Root 管理器会弹出对应的授权询问。</string>
+    <!-- %1$s: the guest's short name (iOS or macOS) -->
+    <string name="rooted_warn_android_stops_title">%1$s 运行期间 Android 会停止</string>
+    <string name="rooted_warn_android_stops_short">无法接听电话、收发短信或接收闹钟与通知，包括紧急呼叫。</string>
+    <string name="rooted_warn_android_stops_full">无法接听电话、收发短信或接收闹钟与通知，包括紧急呼叫。Android 应用会在不保存状态下被关闭。</string>
+    <string name="rooted_warn_way_back_title">返回 Android 的方法</string>
+    <string name="rooted_warn_way_back_short">同时按住音量加减键 3 秒。</string>
+    <!-- %1$s: the guest's short name (iOS or macOS) -->
+    <string name="rooted_warn_way_back_full">同时按住音量加减键 3 秒。无论 %1$s 当前状态如何，该操作都有效。如果 Android 无法原地恢复，手机会自动重启。</string>
+    <!-- %1$s: the guest's short name (iOS or macOS) -->
+    <string name="rooted_warn_boot_wait_title">进入 %1$s 前需等待一分钟或更久</string>
+    <!-- %1$s: the guest's short name (iOS or macOS) -->
+    <string name="rooted_warn_boot_wait_short">在 %1$s 绘制首个画面前，屏幕会显示 ASoftware 的引导界面。</string>
+    <!-- %1$s: the guest's short name (iOS or macOS) -->
+    <string name="rooted_warn_boot_wait_full">从切换开始直到 %1$s 绘制出首个画面期间，屏幕会显示 ASoftware 的引导界面及当前启动进度（若无法绘制则会黑屏）。首次启动耗时更长，因为 %1$s 此时需要初始化数据。</string>
+    <string name="rooted_warn_heat_title">发热</string>
+    <!-- %1$s: the guest's short name (iOS or macOS) -->
+    <string name="rooted_warn_heat_short">%1$s 运行期间手机会发热并自行降频。</string>
+    <!-- %1$s: the guest's short name (iOS) -->
+    <string name="rooted_warn_heat_ios_full">%1$s 运行期间手机会发热并自行降频，iOS 也可能会显示自己的高温冷却提示界面。未充电且电量低于 30%% 或机身已偏热时将拒绝启动。</string>
+    <!-- %1$s: the guest's short name (macOS) -->
+    <string name="rooted_warn_heat_other_full">%1$s 运行期间手机会发热并自行降频。未充电且电量低于 30%% 或机身已偏热时将拒绝启动。</string>
+    <string name="rooted_warn_tested_title">已测试机型</string>
+    <string name="rooted_warn_tested_short">主要在 Galaxy S25 Ultra 上进行了充分测试。</string>
+    <string name="rooted_warn_tested_full">主要在 Galaxy S25 Ultra 上进行了充分测试。其他机型机主的反馈见已测试机型列表。</string>
+
+    <string name="rooted_root_title">Root 权限</string>
+    <string name="rooted_root_intro_body">你的 Root 管理器现在会询问一次授权。</string>
+    <string name="rooted_root_details_body">应用会以 root 身份运行一条命令（查询用户 id）以确认已获授权；此后仅运行自身存放于 /data/adb/asoft-ios 且经 SHA-256 校验的脚本。</string>
+    <string name="rooted_root_ask_again_button">重新请求</string>
+    <string name="rooted_root_allow_button">允许 Root</string>
+    <string name="rooted_read_warnings_again_link">重新阅读警告说明</string>
+
+    <string name="rooted_back_to_android_button">返回 Android</string>
+    <string name="rooted_state_session_open_word">会话已开启</string>
+    <!-- %1$s: the guest's short name (iOS or macOS) -->
+    <string name="rooted_state_session_open_rest">\u0020· %1$s 正在运行，或有会话未返回</string>
+    <string name="rooted_state_session_open_body">同时按住音量加减键 3 秒，或在此点按返回。</string>
+    <string name="rooted_state_ready_word">已就绪</string>
+    <string name="rooted_state_ready_rest">\u0020· Root 模式</string>
+    <string name="rooted_state_ready_body">镜像集与运行时均已就位，运行前检查已通过。</string>
+    <string name="rooted_state_not_ready_word">未就绪</string>
+    <string name="rooted_state_not_set_up_body">尚未配置。</string>
+
+    <!-- %1$s: the guest's short name (iOS or macOS) -->
+    <string name="rooted_details_fallback_body">Root 模式（实验性）：%1$s 直接运行在本机自身的内核上，而非模拟器中。</string>
+    <string name="rooted_send_report_row">运行情况如何？发送报告</string>
+    <!-- %1$s: the system's name (such as iOS 27 or macOS) -->
+    <string name="rooted_when_starts_section">启动 %1$s 时</string>
+    <string name="rooted_screen_sub">2x 以更小分辨率绘制：GPU 负载约减半，手机更凉快</string>
+    <string name="rooted_screen_fast_value">2x（更快）</string>
+    <string name="rooted_screen_full_value">全分辨率</string>
+    <string name="rooted_frame_rate_row">帧率</string>
+    <string name="rooted_frame_counter_row">帧率计数</string>
+    <string name="rooted_frame_counter_sub">在会话日志中每秒记录一行，附带最慢一帧耗时</string>
+    <string name="rooted_mobile_network_row">移动网络</string>
+    <!-- %1$s: the guest's short name (iOS or macOS) -->
+    <string name="rooted_mobile_network_sub">将本机基带与 SIM 卡交给 %1$s 使用；不影响 Wi-Fi</string>
+    <string name="rooted_ram_lock_row">防止内存换出到交换空间</string>
+    <!-- %1$s: the guest's short name (iOS or macOS) -->
+    <string name="rooted_ram_lock_sub">内存充裕时更流畅；若 %1$s 因内存不足被关闭，请关闭此项</string>
+    <string name="rooted_display_sub">使用外屏启动前请先折叠手机。触摸会自动跟随所选屏幕</string>
+    <string name="rooted_display_cover_value">外屏</string>
+    <string name="rooted_display_inner_value">内屏</string>
+    <!-- %1$s: the guest's short name (iOS or macOS) -->
+    <string name="rooted_next_start_running_note">将在下次启动起生效：%1$s 当前正在运行。</string>
+    <string name="rooted_next_start_note">将在下次启动起生效。</string>
+
+    <string name="rooted_mac_keyboard_row">屏幕键盘</string>
+    <string name="rooted_mac_keyboard_sub">屏幕右侧边缘的圆形按钮可打开 Mac 键盘</string>
+    <string name="rooted_mac_trackpad_row">触控板</string>
+    <string name="rooted_mac_trackpad_sub">将屏幕当作触控板：轻点点击，双指滚动</string>
+    <string name="rooted_mac_keyboard_look_row">键盘外观</string>
+    <!-- %1$s: keyboard look name, as MacKeyboardLook.name() gives it -->
+    <string name="rooted_mac_keyboard_look_desc">%1$s 键盘</string>
+    <string name="rooted_mac_pointer_speed_desc">触控板指针速度</string>
+
+    <string name="rooted_on_this_phone_section">本机信息</string>
+    <string name="rooted_phone_row">手机</string>
+    <string name="rooted_root_row">Root</string>
+    <string name="rooted_root_allowed_value">已允许</string>
+    <string name="rooted_port_row">机型适配</string>
+    <string name="rooted_port_from_row">适配来源</string>
+    <string name="rooted_port_from_phone_value">根据本机自动生成</string>
+    <!-- %1$s: fetch date, as StartChoice.fetchedDate() gives it; %2$d: port file revision number -->
+    <string name="rooted_port_from_github_value">GitHub，%1$s，修订版 %2$d</string>
+    <string name="rooted_port_from_app_value">本应用内置</string>
+    <!-- %1$s: OS family name (iOS or macOS) -->
+    <string name="rooted_image_set_row">%1$s 镜像集</string>
+    <!-- %1$s: the system's name (such as iOS 27 or macOS) -->
+    <string name="rooted_image_set_missing_sub">由 %1$s 面板中的安装步骤生成：请先运行该安装</string>
+    <string name="rooted_runtime_row">运行时（xnuhost）</string>
+    <string name="rooted_runtime_missing_sub">随本应用附带；配置时由 root 复制到位</string>
+    <string name="rooted_runtime_missing_value">尚未复制</string>
+    <string name="rooted_session_row">会话</string>
+    <!-- %1$s: the session's state string -->
+    <string name="rooted_session_open_state_value">进行中（%1$s）</string>
+    <string name="rooted_session_none_value">无</string>
+
+    <string name="rooted_dev_section">开发调试</string>
+    <string name="rooted_dev_preflight_row">使用当前构建的脚本运行预检</string>
+    <string name="rooted_dev_run_value">运行</string>
+    <string name="rooted_dev_boot_screen_row">单独测试引导画面</string>
+    <string name="rooted_last_session_section">最近一次会话</string>
+    <string name="rooted_session_logs_row">会话日志</string>
+    <string name="rooted_session_logs_read_value">查看</string>
+    <string name="rooted_log_empty_body">（空）</string>
+
+    <string name="rooted_dev_setup_title">将当前构建的脚本放入工作目录？</string>
+    <!-- %1$s: the stage directory path (RootedLauncher.STAGE); %2$s: the system's name -->
+    <string name="rooted_dev_setup_message">如果工作目录 %1$s 不存在，将会自动创建。若其中的会话脚本或引导画面路径与本应用自带的不同，将会被覆盖。Root 还会把本应用自带的运行时复制到工作目录，并重新索引 %2$s 镜像集（需几分钟）。镜像集和数据存储仍保留在应用原位置。\n\n随后将运行预检：仅读取信息，Android 会继续运行。</string>
+    <string name="rooted_dev_setup_button">配置并检查</string>
+    <string name="rooted_dev_boot_title">显示引导画面？</string>
+    <!-- %1$d: duration in seconds (RootedDev.BOOT_SECONDS) -->
+    <string name="rooted_dev_boot_message">画面将覆盖屏幕 %1$d 秒后自动消失，不会停止任何 Android 服务。</string>
+    <!-- %1$s: the system's name -->
+    <string name="rooted_low_memory_title">内存不足，无法启动 %1$s</string>
+    <!-- %1$s: the system's name -->
+    <string name="rooted_start_title">启动 %1$s？</string>
+    <string name="rooted_start_message">Android 框架将立即停止。通话、短信、闹钟和通知（包括紧急呼叫）都会随之停止，Android 应用会在未保存状态下被关闭。\n\n屏幕会显示引导画面一分钟或更久（若无法绘制则会黑屏）。返回方式：同时按住音量加减键 3 秒；如果 Android 无法原地恢复，手机会自动重启。\n\n实验性功能，手机会发热。主要在 Galaxy S25 Ultra 上测试。</string>
+    <!-- %1$d: delay in seconds (RootedDev.RETURN_FIRST); %2$s: the system's name -->
+    <string name="rooted_dev_auto_return_checkbox">若 %2$s 未起来，启动 %1$d 秒后自动返回（首次切换测试）</string>
+    <string name="rooted_back_title">返回 Android？</string>
+    <string name="rooted_back_message">将通知会话脚本立即恢复 Android。若 Android 无法原地恢复，手机将自动重启。</string>
+    <string name="rooted_back_button">返回</string>
+
+    <string name="rooted_report_intro_body">请说明本机上各部分的运行情况。未尝试的项目请保留“Did not test”。下一步会预览报告内容，并在 GitHub 上打开一个 Issue，由你查看并自行提交；应用不会自动发送任何内容。</string>
+    <string name="rooted_report_note_hint">还有其他补充吗？简短写一行</string>
+    <string name="rooted_report_title">运行情况如何？</string>
+    <string name="rooted_report_next_button">下一步</string>
+    <string name="rooted_report_preview_title">报告内容如下</string>
+    <!-- %1$s: the prefilled GitHub issue title; %2$s: the prefilled GitHub issue body -->
+    <string name="rooted_report_preview_message">它会在 GitHub 上打开一个新 Issue，你可以自行查看并决定是否提交；应用不会自动发送任何内容。\n\n%1$s\n\n%2$s</string>
+    <!-- %1$s: the prefilled GitHub issue title; %2$s: the prefilled GitHub issue body -->
+    <string name="rooted_report_preview_left_out_message">它会在 GitHub 上打开一个新 Issue，你可以自行查看并决定是否提交；应用不会自动发送任何内容。\n\n你填写的备注已被略去：它看起来包含序列号、地址或电话号码。\n\n%1$s\n\n%2$s</string>
+
+    <string name="made_up_no_display_error">无法读取其屏幕信息</string>
+    <!-- %1$s: why a made-up port could not be built -->
+    <string name="made_up_build_failed_message">本机暂无现成适配，且未能根据本机自动生成：%1$s。未做任何更改。</string>
+    <!-- %1$s: the error message -->
+    <string name="made_up_read_failed_message">无法读取本机信息（%1$s）。未做任何更改。</string>
+
+    <!-- First-run onboarding screen (OnboardingView, OnboardingProbe) -->
+    <string name="onboarding_plant_button">种下种子</string>
+    <string name="onboarding_plant_note">这将检测你的手机，目前不会下载任何内容。</string>
+    <string name="onboarding_checking_title">正在检测本机</string>
+    <string name="onboarding_shake_body">摇一摇手机：本机可运行的系统会落下来。</string>
+    <string name="onboarding_shake_button">摇一摇树</string>
+    <string name="onboarding_tap_body">点按苹果即可打开。</string>
+    <string name="onboarding_tap_green_body">点按苹果即可打开。绿色的无法在本机运行。</string>
+    <string name="onboarding_tap_why_body">点按苹果查看原因。</string>
+    <string name="onboarding_skip_link">跳过</string>
+    <string name="onboarding_back_button">返回苹果树</string>
+    <string name="onboarding_other_systems_link">查看其他系统</string>
+    <string name="onboarding_row_checking_status">检测中</string>
+    <!-- %1$s: the experimental system's name -->
+    <string name="onboarding_apple_experiment_desc">%1$s，实验性系统</string>
+    <!-- %1$s: the system's name -->
+    <string name="onboarding_apple_runs_desc">%1$s，可在本机运行</string>
+    <!-- %1$s: the system's name; %2$s: why it does not run here -->
+    <string name="onboarding_apple_status_desc">%1$s，%2$s</string>
+    <!-- %1$s: the system's name (such as iOS 27 or macOS) -->
+    <string name="onboarding_get_button">获取 %1$s</string>
+
+    <string name="onboarding_probe_chip_label">芯片</string>
+    <string name="onboarding_probe_memory_label">内存</string>
+    <string name="onboarding_probe_ios27_label">iOS 27 检测</string>
+    <!-- %1$d: number of CPU cores -->
+    <plurals name="onboarding_probe_cores_value">
+        <item quantity="other">%1$d 核</item>
+    </plurals>
+    <!-- %1$s: SoC model name; %2$d: number of CPU cores -->
+    <plurals name="onboarding_probe_soc_cores_value">
+        <item quantity="other">%1$s，%2$d 核</item>
+    </plurals>
+    <!-- %1$s: total phone RAM in GB (such as 12.0) -->
+    <string name="onboarding_probe_ram_gb_value">%1$s GB</string>
+    <string name="onboarding_probe_not_in_build_status">此构建未包含</string>
+    <string name="onboarding_probe_fits_root_status">支持 Root 模式运行</string>
+    <string name="onboarding_probe_does_not_fit_status">不适合本机</string>
+    <string name="onboarding_probe_fits_status">适合本机</string>
+    <string name="onboarding_probe_fits_untried_status">配置满足，但尚未在此机型实测</string>
+    <string name="onboarding_probe_offline_status">离线，已跳过</string>
+    <string name="onboarding_probe_listed_status">该芯片在兼容列表中</string>
+    <string name="onboarding_probe_unlisted_status">该芯片暂无测试报告</string>
+
+    <!-- Background services, notifications, and runtime hints -->
+    <!-- %1$s: the running system's name (such as iOS 27 or macOS) -->
+    <string name="hosted_service_stop_action">停止 %1$s</string>
+    <!-- %1$s: the current installer step; %2$d: progress percentage (0 to 100) -->
+    <string name="hosted_service_ipa_progress_text">%1$s（%2$d%%）</string>
+    <!-- %1$s: the app's name -->
+    <string name="hosted_service_ipa_installing_title">正在 iOS 27 中安装 %1$s</string>
+    <string name="hosted_service_ipa_installed_title">已在 iOS 27 中安装应用</string>
+    <string name="hosted_service_ipa_failed_title">未能将应用安装到 iOS 27</string>
+    <!-- %1$s: the system's name -->
+    <string name="hosted_service_turned_off_title">已关闭 %1$s</string>
+    <!-- %1$s: the system's name -->
+    <string name="hosted_service_stopping_status">正在停止 %1$s</string>
+    <!-- %1$s: the system's name -->
+    <string name="hosted_service_running_status">%1$s 正在运行</string>
+    <string name="hosted_service_not_started_status">未启动</string>
+    <!-- %1$s: the system's name -->
+    <string name="hosted_service_starting_status">正在启动 %1$s</string>
+    <!-- %1$s: which two systems cannot run at once, as HostedRules.onlyOne() gives it -->
+    <string name="hosted_service_refusal_setup_running">%1$s：正在进行安装</string>
+    <string name="hosted_service_vision_plugin_missing">visionOS 的镜像集中缺少所列出的 GPU 插件，而 visionOS 仅能通过该插件绘制画面。请打开安装页面并点按“继续”，即可重新获取该插件。</string>
+    <string name="hosted_service_vision_plugin_missing_short">visionOS 镜像集中缺少 GPU 插件（kernel.kc.gpuaddon）。</string>
+    <!-- %1$s: the error message -->
+    <string name="hosted_service_addon_failed">未能将本版本的 GPU 插件放到内核旁：%1$s</string>
+    <!-- %1$s: free space in GB (such as 1.2); %2$s: required free space in GB (such as 2.0) -->
+    <string name="hosted_service_no_room_for_store">空间不足，无法创建数据存储：当前可用 %1$s GB，需要 %2$s GB</string>
+    <!-- %1$s: the system's name; %2$s: why it did not start -->
+    <string name="hosted_service_did_not_start">%1$s 未能启动：%2$s</string>
+    <!-- %1$s: the system's name -->
+    <string name="hosted_service_did_not_start_process">%1$s 未能启动：无法创建进程</string>
+    <!-- %1$s: the system's name -->
+    <string name="hosted_service_turning_off_out_of_room">正在关闭 %1$s：手机存储空间不足</string>
+
+    <string name="setup_service_channel_name">安装</string>
+    <!-- %1$s: current setup step description -->
+    <string name="setup_service_pausing_status">正在暂停：%1$s</string>
+    <string name="setup_service_waiting_network_status">正在等待网络</string>
+    <!-- %1$s: the exception message -->
+    <string name="setup_service_app_error">安装因应用内部错误而停止（%1$s）。点按“继续”可重试；请分享日志以帮助排查。</string>
+    <string name="setup_service_cancelled_status">已取消</string>
+    <string name="setup_service_stopped_status">已停止</string>
+    <!-- %1$s: why the setup stopped -->
+    <string name="setup_service_stopped_error">已停止：%1$s</string>
+    <!-- %1$s: downloaded size in GB; %2$s: total size in GB -->
+    <string name="setup_service_downloading_status">正在从 Apple 下载：%1$s / %2$s GB</string>
+    <!-- %1$s: gigabytes read; %2$s: gigabytes in all -->
+    <string name="setup_service_reading_file_status">正在读取你的 IPSW 文件：%1$s / %2$s GB</string>
+    <string name="setup_service_apple_server_fallback">Apple 服务器</string>
+    <!-- %1$s: hostname that failed DNS lookup (or "Apple's server") -->
+    <string name="setup_service_dns_error">手机无法解析 %1$s：可能未联网，或私人 DNS、VPN、广告拦截器未对其响应。恢复可访问后请点按“继续”。</string>
+    <string name="setup_service_timeout_error">Apple 服务器停止了响应。点按“继续”可从中断处接着下载。</string>
+    <string name="setup_service_http_gone_error">Apple 已不再提供此 iOS 文件。</string>
+    <!-- %1$d: HTTP status code -->
+    <string name="setup_service_http_refused_error">Apple 服务器拒绝了下载请求（HTTP %1$d）。</string>
+    <string name="setup_service_disk_full_error">手机存储空间已满。请清理部分空间后再点按“继续”。</string>
+    <string name="setup_service_damaged_error">某个文件已损坏；点按“继续”将重新下载该部分。</string>
+
+    <string name="wadb_pair_timeout_status">配对已停止：十分钟内未收到配对码。请从应用内重新发起。</string>
+    <string name="wadb_pair_channel_name">无线调试配对</string>
+    <string name="wadb_pair_title_suffix">配对</string>
+    <string name="wadb_pair_enter_code_action">输入配对码</string>
+    <string name="wadb_pair_searching_status">打开“设置 &gt; 开发者选项 &gt; 无线调试”，然后点按“使用配对码配对设备”。停留在那个界面：此通知随后会提示你输入配对码。</string>
+    <string name="wadb_pair_dialog_open_status">配对对话框已打开：请在此输入其中的六位数字（点“输入配对码”）。</string>
+    <string name="wadb_pair_six_digits_status">配对码为六位数字。请重新输入（点“输入配对码”）。</string>
+    <string name="wadb_pair_no_dialog_status">未找到配对对话框。请输入配对码、一个空格，以及对话框中冒号后面的端口（如 123456 37215）。</string>
+    <string name="wadb_pair_connected_status">已配对并连接。现在应用会在 iOS 运行时自动释放内存。</string>
+    <!-- %1$s: Wireless debugging connection status, as WirelessAdb.status() gives it -->
+    <string name="wadb_pair_paired_status">已配对。连接尚未建立（%1$s）；iOS 运行时应用会再次尝试。</string>
+    <string name="wadb_pair_wrong_code_status">配对码不匹配。系统设置现在会生成新配对码：请重新点按“使用配对码配对设备”并在此输入新配对码。</string>
+    <!-- %1$s: the error message -->
+    <string name="wadb_pair_failed_status">配对失败（%1$s）。请重新打开配对对话框并在此输入配对码。</string>
+
+    <string name="vision_walk_too_dark_toast">行走模式：环境太暗，位置已保持不动</string>
+    <string name="vision_walk_too_little_toast">行走模式：摄像头画面特征过少（如白墙或镜头被遮挡），位置已保持不动</string>
+    <string name="vision_walk_too_fast_toast">行走模式：移动过快，位置已保持不动</string>
+    <string name="vision_walk_camera_busy_toast">行走模式：其他应用正在使用摄像头，位置已保持不动</string>
+    <string name="vision_walk_camera_unavailable_toast">行走模式已停止：摄像头不可用（可能正被其他应用占用）。暂以坐姿模式运行。</string>
+    <!-- %1$s: ARCore UnavailableException class name -->
+    <string name="vision_walk_ar_unavailable_toast">行走模式无法在本机运行（Google Play Services for AR：%1$s）。暂以坐姿模式运行。</string>
+    <!-- %1$s: the error message -->
+    <string name="vision_walk_stopped_toast">行走模式已停止：%1$s。暂以坐姿模式运行。</string>
+
+    <string name="vision_camera_no_back_error">没有可用的后置摄像头</string>
+    <string name="vision_camera_taken_error">其他应用占用了摄像头</string>
+    <!-- %1$d: Android CameraDevice error code -->
+    <string name="vision_camera_error">摄像头错误 %1$d</string>
+    <!-- %1$s: the exception -->
+    <string name="vision_camera_not_opened_error">未能打开：%1$s</string>
+    <string name="vision_camera_stream_refused_error">画面流被拒绝</string>
+    <!-- %1$s: the exception -->
+    <string name="vision_camera_no_session_error">无会话：%1$s</string>
+    <!-- %1$s: the exception -->
+    <string name="vision_camera_no_pictures_error">无画面输出：%1$s</string>
+
+    <!-- Crash report dialog shell, iOS 27 log share, port request flow, unseen record notice, and remaining UI additions -->
+    <string name="crash_report_already_opened_title">今天已打开过</string>
+    <string name="crash_report_already_opened_message">你今天已为此问题打开过一次报告，再次提交只会重复。还要再打开吗？</string>
+    <string name="crash_report_open_again_button">再次打开</string>
+    <string name="crash_report_share_log_label">分享日志</string>
+    <!-- %1$s: the I/O error message -->
+    <string name="crash_report_write_failed_toast">未能写入文件：%1$s</string>
+    <string name="crash_report_share_file_chooser">以文件形式分享日志</string>
+    <string name="crash_report_none_toast">没有记录到崩溃</string>
+    <string name="crash_report_explain_body">应用不会自动发送任何内容。点按“在 GitHub 上打开”会用这里的文本预填一个新 Issue（需要 GitHub 账号），由你查看并自行提交。应用内路径已缩短，不包含任何个人信息。</string>
+    <!-- %1$s: the record's one-line summary -->
+    <string name="crash_report_title">报告：%1$s</string>
+    <string name="crash_report_copy_button">复制</string>
+    <string name="crash_report_copied_toast">已复制</string>
+
+    <string name="ios_log_share_title">分享 iOS 27 自身日志</string>
+    <string name="ios_log_share_menu_row">分享 iOS 27 自身日志…</string>
+    <string name="ios_log_share_confirm_message">此操作会从 iPhone 数据中读取 iOS 27 上次启动时留下的日志，并打包成一个可附加到 GitHub Issue 的 .zip 文件。操作期间 iOS 27 必须处于关闭状态。仅读取数据，不会做任何修改。\n\n该日志可能包含此 iPhone 上的应用名称、Wi-Fi 网络和账户信息：公开提交前请先检查。</string>
+    <string name="ios_log_share_reading_message">正在从 iPhone 数据中读取 iOS 27 日志… 这可能需要一两分钟。</string>
+    <!-- %1$s: the error message -->
+    <string name="ios_log_share_read_failed_error">未能读取日志：%1$s</string>
+    <!-- %1$s: the app name (Brand.NAME) -->
+    <string name="ios_log_share_subject">%1$s：iOS 27 日志</string>
+    <string name="ios_log_share_chooser">分享 iOS 27 日志</string>
+
+    <string name="port_request_flow_collecting_title">正在收集手机信息</string>
+    <string name="port_request_flow_collecting_message">只读操作，只需几秒钟。</string>
+    <string name="port_request_flow_read_failed_title">无法读取本机信息</string>
+    <!-- %1$s: the error message -->
+    <string name="port_request_flow_read_failed_message">读取失败（%1$s）。未发送任何内容。</string>
+
+    <string name="record_notice_ask_body">如果出现了问题，请分享这份日志。</string>
+    <string name="record_notice_share_link">分享日志</string>
+    <string name="record_notice_dismiss_link">忽略</string>
+    <!-- %1$d: how many other unseen records are in Logs -->
+    <plurals name="record_notice_more_body">
+        <item quantity="other">日志中还有 %1$d 条</item>
+    </plurals>
+
+    <string name="logs_ios_log_body">来自 iPhone 数据，打包为 .zip 供 GitHub Issue 使用。iOS 27 必须处于关闭状态。</string>
+    <string name="logs_full_log_button">完整日志</string>
+    <string name="logs_zip_app_log_label">应用日志</string>
+    <!-- %1$s: the filtered system's name -->
+    <string name="logs_zip_app_log_system_label">与 %1$s 运行和安装相关的应用日志</string>
+    <!-- %1$s: the rooted session log's heading -->
+    <string name="logs_zip_rooted_log_label">Root 模式：%1$s（末尾部分）</string>
+    <string name="logs_zip_rooted_port_label">Root 模式：本机适配文件</string>
+    <string name="logs_zip_report_desc">手机信息、应用信息和你的描述</string>
+    <!-- %1$s: entry file name inside the zip; %2$s: total size; %3$s: cap size that goes into the zip -->
+    <string name="logs_zip_item_cut_sub">%1$s \u0020·\u0020 %2$s（仅含最后 %3$s）</string>
+
+    <string name="setup_wifi_only_label">仅在 Wi-Fi 下下载</string>
+    <string name="setup_wifi_only_on_note">关闭后下载也会使用移动数据。仅 iOS 27 就约需 11.4 GB。</string>
+    <string name="setup_wifi_only_off_note">没有 Wi-Fi 时，下载也会使用移动数据。</string>
+
+    <string name="hosted_screen_home_opening_toast">正在打开主页</string>
+
+    <string name="memory_cleaner_not_paired_status">无线调试未配对：无法列出应用（在 Android 13 及更早版本上，清理仍会结束本应用自身的后台进程）。</string>
+    <!-- %1$s: the error message -->
+    <string name="memory_cleaner_list_failed_status">未能列出应用：%1$s</string>
+
+    <string name="wadb_status_needs_android_11">需要 Android 11 或更高版本</string>
+    <string name="wadb_status_key_refused">已配对，但手机不再接受该密钥：请重新配对</string>
+    <string name="wadb_status_connected">已配对并连接</string>
+    <string name="wadb_status_off">已配对；无线调试当前已关闭</string>
+    <!-- %1$s: the last connection error -->
+    <string name="wadb_status_not_connected">已配对；未连接：%1$s</string>
+</resources>
