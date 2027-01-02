@@ -327,8 +327,7 @@ public class MainActivity extends Activity {
         s.row(getString(R.string.settings_free_memory_title), can ? MemoryCleaner.enabled(this) ? on : off
                 : getString(R.string.settings_free_memory_pair_first), this::toggleFreeRam);
         s.row(getString(R.string.settings_keep_screen_title), SetupService.keepScreen(this) ? on : off, this::toggleSetupScreen);
-        // (HoldRule.SWITCH_LABEL is a shared label, not this screen's: it stays as it is)
-        s.row(HoldRule.SWITCH_LABEL, SetupService.heatWait(this) ? on : off, this::toggleHeatWait);
+        s.row(HoldRule.switchLabel(), SetupService.heatWait(this) ? on : off, this::toggleHeatWait);
         if (WirelessAdb.supported()) {
             String pairing = WadbPairService.state;
             s.row(getString(R.string.settings_wadb_title), pairing != null ? getString(R.string.settings_wadb_pairing)
@@ -339,7 +338,6 @@ public class MainActivity extends Activity {
         }
         // (a system's own settings are in its Details; the setup's are here)
         if (android.os.Build.VERSION.SDK_INT >= 26 && getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_PICTURE_IN_PICTURE)) {
-            // (SmallWindow.label is shared with each system's own panel: it stays as it is)
             s.row(getString(R.string.settings_setup_window_title), SmallWindow.label(SetupService.smallWindow(this)), this::toggleSetupWindow);
         }
         s.row(getString(R.string.settings_updates_title), UpdateCheck.enabled(this) ? on : off, () -> {

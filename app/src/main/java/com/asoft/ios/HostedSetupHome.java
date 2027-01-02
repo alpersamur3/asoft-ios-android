@@ -48,20 +48,25 @@ final class HostedSetupHome {
     /** How the card colours the state's dot. */
     enum Tone { PLAIN, WORKING, BAD }
 
+    /** Which button the card shows, so callers inspect a state rather than comparing translated button words. */
+    enum Button { NONE, SET_UP, RESUME, OPEN, CHECK_AGAIN }
+
     /** The card's setup line: the state in a few words, what is to know after it, the one button. */
     static final class Line {
         final String status, detail, button;
         final Tone tone;
         final Action action;
+        final Button buttonKind;
         /** The button takes a tap. */
         final boolean buttonOn;
 
-        Line(String status, String detail, Tone tone, String button, Action action, boolean buttonOn) {
+        Line(String status, String detail, Tone tone, String button, Action action, Button buttonKind, boolean buttonOn) {
             this.status = status;
             this.detail = detail;
             this.tone = tone;
             this.button = button;
             this.action = action;
+            this.buttonKind = buttonKind;
             this.buttonOn = buttonOn;
         }
 
@@ -75,33 +80,53 @@ final class HostedSetupHome {
         }
     }
 
-    static final String NOT_SET_UP = "Not set up on this phone";
-    static final String SET_UP = "Set up", RESUME = "Resume", OPEN = "Open", CHECK_AGAIN = "Check again";
+    static String notSetUp() {
+        return Texts.get(R.string.home_setup_not_set_up_status);
+    }
+
+    static String setUp() {
+        return Texts.get(R.string.setup_title);
+    }
+
+    static String resume() {
+        return Texts.get(R.string.setup_hosted_resume_button);
+    }
+
+    static String open() {
+        return Texts.get(R.string.hosted_panel_open_button);
+    }
+
+    static String checkAgain() {
+        return Texts.get(R.string.hosted_limit_check_again_button);
+    }
 
     /** The setup's line for @f, or null when the card's own states apply (the set is whole, or a set is there that setup did not make). */
     static Line line(Facts f) {
         if (f.running) {
-            String what = (f.updating ? "Updating " : "Setting up ") + f.system.name + (f.paused ? ", paused" : "");
-            return new Line(what, f.progress != null && !f.updating ? f.progress : "", Tone.WORKING, OPEN, Action.OPEN_SETUP, true);
+            int id = f.updating
+                    ? (f.paused ? R.string.home_setup_updating_paused_status : R.string.home_setup_updating_status)
+                    : (f.paused ? R.string.home_setup_setting_up_paused_status : R.string.home_setup_setting_up_status);
+            String what = Texts.get(id, f.system.name);
+            return new Line(what, f.progress != null && !f.updating ? f.progress : "", Tone.WORKING, open(), Action.OPEN_SETUP, Button.OPEN, true);
         }
         if (f.checking || f.setWhole) {
             return null;
         }
         if (f.error != null && f.started) {
-            return new Line("The setup stopped", HostedCard.first(f.error), Tone.BAD, OPEN, Action.OPEN_SETUP, true);
+            return new Line(Texts.get(R.string.home_setup_stopped_status), HostedCard.first(f.error), Tone.BAD, open(), Action.OPEN_SETUP, Button.OPEN, true);
         }
         if (f.started) {
-            return new Line("The setup is not finished", "", Tone.PLAIN, RESUME, Action.OPEN_SETUP, true);
+            return new Line(Texts.get(R.string.home_setup_unfinished_status), "", Tone.PLAIN, resume(), Action.OPEN_SETUP, Button.RESUME, true);
         }
         if (f.noPlan) {
-            return new Line(HostedSetupWords.noSetup(f.system), "", Tone.PLAIN, "", Action.NONE, false);
+            return new Line(HostedSetupWords.noSetup(f.system), "", Tone.PLAIN, "", Action.NONE, Button.NONE, false);
         }
         if (f.gate != null) {
             // the phone cannot run it: the gate's words, as the system's own card says them, and a way to ask again
-            return new Line("Not ready", HostedCard.first(f.gate), Tone.PLAIN, CHECK_AGAIN, Action.CHECK, true);
+            return new Line(Texts.get(R.string.rooted_state_not_ready_word), HostedCard.first(f.gate), Tone.PLAIN, checkAgain(), Action.CHECK, Button.CHECK_AGAIN, true);
         }
         if (f.imageProblem.startsWith(HostedSetupText.NOTHING)) {
-            return new Line(NOT_SET_UP, "", Tone.PLAIN, SET_UP, Action.OPEN_SETUP, true);
+            return new Line(notSetUp(), "", Tone.PLAIN, setUp(), Action.OPEN_SETUP, Button.SET_UP, true);
         }
         // something is in the image folder that is not a whole set and not a setup's: the card's old words say where it goes
         return null;

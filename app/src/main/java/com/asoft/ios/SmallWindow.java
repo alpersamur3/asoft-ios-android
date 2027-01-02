@@ -79,17 +79,17 @@ final class SmallWindow {
     static String coverText(int cover, boolean small, HostedSystem s) {
         HostedSystem sys = s == null ? HostedSystem.IOS27 : s;
         if (cover == COVER_OFF) {
-            return small ? sys.shortName + "'s screen\nis off" : sys.shortName + "'s screen is off\n\ntap to wake";
+            return Texts.get(small ? R.string.small_window_cover_off_small : R.string.small_window_cover_off_full, sys.shortName);
         }
         if (!sys.ios27()) {
-            return small ? "starting\n" + sys.name : "starting " + sys.name + "\n\nthe first picture comes when it has booted";
+            return Texts.get(small ? R.string.small_window_cover_starting_small : R.string.small_window_cover_starting_full, sys.name);
         }
         return "";
     }
 
     /** What the cover says right after a tap or the side button woke the system's display. */
     static String wakingText(HostedSystem s) {
-        return "waking " + (s == null ? HostedSystem.IOS27 : s).shortName + "…";
+        return Texts.get(R.string.small_window_waking_status, (s == null ? HostedSystem.IOS27 : s).shortName);
     }
 
     /** A cover's text size (sp) in the small window (about 135 dp wide on the S25 Ultra) for one of @full sp on the full screen. */
@@ -124,44 +124,29 @@ final class SmallWindow {
 
     /** "On" / "Off". */
     static String label(boolean on) {
-        return on ? "On" : "Off";
+        return Texts.get(on ? R.string.settings_toggle_on : R.string.settings_toggle_off);
     }
 
     /** The line in a system's menu. */
     static String menuItem(boolean on) {
-        return "Small window: " + label(on);
+        return Texts.get(R.string.small_window_menu_item, label(on));
     }
 
     /** The sheet of a system's setting; @name is "iOS 27", "iOS 26", "iOS 16" or "watchOS". */
     static String explain(String name) {
-        return "When you leave " + name + "'s screen (Home, or another app from Recents), it stays on the display as a small "
-                + "window (Android's picture-in-picture).\n\n"
-                + "Android gives an app with a window on the display all of the phone's cores. With no window " + name
-                + " gets half of them at a low clock and runs several times slower (measured with iOS 27 on a Galaxy S25 "
-                + "Ultra: a start took 5 minutes instead of 41 seconds).\n\n"
-                + "The small window only shows: touches do not reach it. Tap it and choose full screen to come back, "
-                + "or drag it to the bottom edge to close it; " + name + " then keeps running at the slow speed. With the "
-                + "phone's display off the window does not help. At full speed the phone uses more power and gets warmer, "
-                + "as with " + name + " in front.";
+        return Texts.get(R.string.small_window_explain_body, name);
     }
 
     /** Said once per system, the first time its small window appears. */
     static String firstTimeToast(String name) {
-        return name + " stays in a small window, so it keeps its speed. Turn this off in " + name + "'s menu (⋯) on the app's home screen.";
+        return Texts.get(R.string.small_window_first_time_toast, name);
     }
 
     // -- the setup page
 
     /** The sheet of the setup's setting. */
     static String setupExplain() {
-        return "When you leave the setup page while a setup runs (Home, or another app from Recents), it stays on the "
-                + "display as a small window that shows how far the setup is (Android's picture-in-picture).\n\n"
-                + "Android gives an app with a window on the display all of the phone's cores. With no window the setup "
-                + "gets half of them at a low clock, and its long steps (the disk, the first start) take several times "
-                + "longer.\n\n"
-                + "Tap the window and choose full screen to come back, or drag it to the bottom edge to close it; the "
-                + "setup goes on either way. With the phone's display off the window does not help: \"Keep screen on "
-                + "during setup\" is for that.";
+        return Texts.get(R.string.small_window_setup_explain_body, Texts.get(R.string.settings_keep_screen_title));
     }
 
     /**
@@ -171,26 +156,26 @@ final class SmallWindow {
     static String setupDetail(boolean running, boolean finished, String error, boolean paused, boolean held,
             boolean waitingForWifi, boolean waitingForNetwork, String progress, int pct) {
         if (error != null) {
-            return "stopped: open to see why";
+            return Texts.get(R.string.small_window_setup_stopped_status);
         }
         if (!running) {
-            return finished ? "done" : "not running";
+            return Texts.get(finished ? R.string.small_window_setup_done_status : R.string.small_window_setup_not_running_status);
         }
         if (waitingForWifi) {
-            return "waits for Wi-Fi";
+            return Texts.get(R.string.small_window_setup_waiting_wifi_status);
         }
         if (waitingForNetwork) {
-            return "waits for the network";
+            return Texts.get(R.string.small_window_setup_waiting_network_status);
         }
         if (paused) {
-            return "paused";
+            return Texts.get(R.string.small_window_setup_paused_status);
         }
         if (held) {
-            return "waits: heat or battery";
+            return Texts.get(R.string.small_window_setup_held_status);
         }
         if (progress != null && !progress.isEmpty()) {
             return progress;
         }
-        return pct >= 0 ? pct + "%" : "working";
+        return pct >= 0 ? Texts.get(R.string.controller_percent_value, pct) : Texts.get(R.string.small_window_setup_working_status);
     }
 }

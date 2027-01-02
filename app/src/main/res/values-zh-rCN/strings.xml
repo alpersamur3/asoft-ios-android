@@ -1116,4 +1116,69 @@
     <string name="wadb_status_off">已配对；无线调试当前已关闭</string>
     <!-- %1$s: the last connection error -->
     <string name="wadb_status_not_connected">已配对；未连接：%1$s</string>
+
+    <!-- Home screen state line & setup card states (SystemLine, HostedSetupHome) -->
+    <string name="home_state_not_there">尚未安装到本机</string>
+    <string name="home_state_starting_word">正在启动…</string>
+    <string name="home_state_running_word">运行中</string>
+    <string name="home_state_stopping_word">正在关闭…</string>
+    <string name="home_state_stopped_word">已停止。</string>
+    <string name="home_state_start_again_button">重新启动</string>
+    <string name="home_state_what_happened_link">查看原因</string>
+    <string name="home_state_failed_word">未能启动。</string>
+    <string name="home_state_update_word">需要更新</string>
+    <string name="home_state_leftover_body">先前的运行尚未结束</string>
+    <string name="home_run_under_minute">不到一分钟</string>
+    <!-- %1$d: elapsed minutes (1 to 59) -->
+    <string name="home_run_minutes">%1$d 分钟</string>
+    <!-- %1$d: elapsed hours; %2$d: elapsed minutes -->
+    <string name="home_run_hours_minutes">%1$d 小时 %2$d 分钟</string>
+
+    <string name="home_setup_not_set_up_status">本机尚未安装</string>
+    <!-- %1$s: the system's name (such as macOS or iOS 16) -->
+    <string name="home_setup_setting_up_status">正在安装 %1$s</string>
+    <!-- %1$s: the system's name -->
+    <string name="home_setup_setting_up_paused_status">正在安装 %1$s（已暂停）</string>
+    <!-- %1$s: the system's name -->
+    <string name="home_setup_updating_status">正在更新 %1$s</string>
+    <!-- %1$s: the system's name -->
+    <string name="home_setup_updating_paused_status">正在更新 %1$s（已暂停）</string>
+    <string name="home_setup_stopped_status">安装已停止</string>
+    <string name="home_setup_unfinished_status">安装尚未完成</string>
+
+    <!-- Settings heat wait row & hold notes (HoldRule) -->
+    <string name="settings_heat_wait_title">手机发热时暂停安装</string>
+    <!-- %1$s: the Pause setup when hot setting title -->
+    <string name="hold_rule_switch_hint">在“设置 &gt; %1$s”中可关闭此等待。</string>
+    <string name="hold_rule_battery_note">已暂停：电量较低且未充电。接通充电器后会自动继续。</string>
+    <!-- %1$s: Android thermal status name (such as severe or critical); %2$s: the switch hint (hold_rule_switch_hint) -->
+    <string name="hold_rule_hot_note">已暂停：手机发热（Android 报告：%1$s）。降温后会自动继续。%2$s</string>
+
+    <!-- Small window setting, dialogs, covers and setup PiP status (SmallWindow) -->
+    <!-- %1$s: On or Off -->
+    <string name="small_window_menu_item">小窗：%1$s</string>
+    <!-- %1$s: the system's name (such as iOS 27 or iOS 16) -->
+    <string name="small_window_explain_body">当你离开 %1$s 界面（回到桌面或切换到其他应用）时，它会以小窗（Android 画中画）形式留在屏幕上。\n\nAndroid 会把手机的全部核心分配给屏幕上有窗口的应用。如果没有窗口，%1$s 只能用到一半低频核心，运行速度会慢好几倍（在 Galaxy S25 Ultra 上实测 iOS 27：启动需要 5 分钟，而有小窗时只需 41 秒）。\n\n小窗仅用于显示：触摸不会传给它。点按小窗并选择全屏可返回，或将其拖到屏幕底部边缘关闭；关闭后 %1$s 会继续以低速运行。熄屏时小窗不起作用。全速运行时手机耗电和发热会增加，与 %1$s 在前台运行时相同。</string>
+    <!-- %1$s: the system's name -->
+    <string name="small_window_first_time_toast">%1$s 会保持在小窗中运行以维持速度。可在应用首页的 %1$s 菜单（⋯）中关闭此项。</string>
+    <!-- %1$s: the Keep screen on during setup setting title -->
+    <string name="small_window_setup_explain_body">安装进行期间，当你离开安装页面（回到桌面或切换到其他应用）时，它会以小窗（Android 画中画）形式留在屏幕上显示安装进度。\n\nAndroid 会把手机的全部核心分配给屏幕上有窗口的应用。如果没有窗口，安装只能用到一半低频核心，耗时较长的步骤（构建磁盘、首次启动）会慢好几倍。\n\n点按小窗并选择全屏可返回，或将其拖到屏幕底部边缘关闭；无论哪种方式安装都会继续。熄屏时小窗不起作用，请使用“%1$s”。</string>
+    <!-- %1$s: the system's short name (such as iOS or macOS) -->
+    <string name="small_window_cover_off_small">%1$s 屏幕\n已关闭</string>
+    <!-- %1$s: the system's short name -->
+    <string name="small_window_cover_off_full">%1$s 屏幕已关闭\n\n点按唤醒</string>
+    <!-- %1$s: the system's name -->
+    <string name="small_window_cover_starting_small">正在启动\n%1$s</string>
+    <!-- %1$s: the system's name -->
+    <string name="small_window_cover_starting_full">正在启动 %1$s\n\n引导完成后将显示首个画面</string>
+    <!-- %1$s: the system's short name -->
+    <string name="small_window_waking_status">正在唤醒 %1$s…</string>
+    <string name="small_window_setup_stopped_status">已停止：打开查看原因</string>
+    <string name="small_window_setup_done_status">已完成</string>
+    <string name="small_window_setup_not_running_status">未在运行</string>
+    <string name="small_window_setup_waiting_wifi_status">等待 Wi-Fi</string>
+    <string name="small_window_setup_waiting_network_status">等待网络</string>
+    <string name="small_window_setup_paused_status">已暂停</string>
+    <string name="small_window_setup_held_status">暂停中：发热或电量</string>
+    <string name="small_window_setup_working_status">进行中</string>
 </resources>

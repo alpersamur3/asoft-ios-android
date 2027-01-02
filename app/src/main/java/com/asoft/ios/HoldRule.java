@@ -49,10 +49,9 @@ final class HoldRule {
                 return null;
             }
             if (why == Why.BATTERY) {
-                return "Paused: the battery is low and the phone is not charging. Plug in the charger and it goes on.";
+                return Texts.get(R.string.hold_rule_battery_note);
             }
-            return "Paused: the phone is hot (Android says: " + thermalName(thermal) + "). It goes on by itself when it cools down. "
-                    + SWITCH_HINT;
+            return Texts.get(R.string.hold_rule_hot_note, thermalName(thermal), switchHint());
         }
 
         /** The same for the app's log. */
@@ -62,8 +61,13 @@ final class HoldRule {
     }
 
     /** The settings row that switches the wait for heat off (MainActivity), and what a hold for heat says about it. */
-    static final String SWITCH_LABEL = "Pause setup when hot";
-    static final String SWITCH_HINT = "Settings > " + SWITCH_LABEL + " turns this wait off.";
+    static String switchLabel() {
+        return Texts.get(R.string.settings_heat_wait_title);
+    }
+
+    static String switchHint() {
+        return Texts.get(R.string.hold_rule_switch_hint, switchLabel());
+    }
 
     /**
      * The status a rule decides on. With the wait for heat switched off (@heatWait false), severe and everything

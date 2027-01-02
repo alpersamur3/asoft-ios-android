@@ -86,8 +86,8 @@ final class HostedHomeState {
         String line = "";
         /** The Details paragraph; "" while it says no more than the line. */
         String full = "";
-        /** The button's old word ("Start", "Set up", "Open", "Show", "Resume", "Check again"). */
-        String button = "Start";
+        /** The button's label (localized via strings.xml). */
+        String button = "";
         Action action = Action.NONE;
         /** A Turn off link is there (a run is up and not going down). */
         boolean turnOff;
@@ -149,7 +149,7 @@ final class HostedHomeState {
             // (a run that is up keeps its size in Details: the page's line is the time it has run)
             s.line = f.stopping || f.starting ? line : low != null ? low : "";
             s.full = more(all, s.line);
-            s.button = "Open";
+            s.button = Texts.get(R.string.hosted_panel_open_button);
             s.action = Action.OPEN_SCREEN;
             s.turnOff = !f.stopping;
             s.present = true;
@@ -161,7 +161,7 @@ final class HostedHomeState {
         }
         if (!f.checked) {
             s.kind = SystemLine.Kind.CHECKING;
-            s.button = "Start";
+            s.button = Texts.get(R.string.memory_before_start_button);
             s.action = Action.NONE;
             s.present = f.hadPicture;
             return s;
@@ -215,7 +215,7 @@ final class HostedHomeState {
         }
         s.line = line;
         s.full = more(all, line);
-        s.button = s.ready ? "Start" : "Check again";
+        s.button = s.ready ? Texts.get(R.string.memory_before_start_button) : Texts.get(R.string.hosted_limit_check_again_button);
         s.action = s.ready ? Action.START : Action.RECHECK;
         return s;
     }
@@ -229,7 +229,7 @@ final class HostedHomeState {
             s.kind = SystemLine.Kind.NOT_READY;
             s.line = l.detail;
             s.full = more(f.gate != null ? f.gate : l.detail, s.line);
-            s.button = HostedSetupHome.CHECK_AGAIN;
+            s.button = HostedSetupHome.checkAgain();
             s.action = Action.RECHECK;
         } else if (l.action == HostedSetupHome.Action.NONE) {
             // this build has no setup for it (a build question; the entry only holds its place)
@@ -238,19 +238,19 @@ final class HostedHomeState {
             s.full = l.status;
             s.button = "";
             s.action = Action.NONE;
-        } else if (HostedSetupHome.SET_UP.equals(l.button)) {
+        } else if (l.buttonKind == HostedSetupHome.Button.SET_UP) {
             s.kind = SystemLine.Kind.NOT_THERE;
             // (how long iOS 7's setup takes is not said: it was not timed on a phone)
             s.line = f.system.ios7() ? HostedCard.GET_HINT_FROM : HostedCard.GET_HINT;
             s.full = f.system.ios7() ? HostedGuestFacts.IOS7 : "";
-            s.button = "Set up";
+            s.button = HostedSetupHome.setUp();
             s.action = Action.OPEN_SETUP;
         } else {
             // a setup runs, is paused, stopped with an error, or was begun and not finished: its page has all of it
             s.kind = SystemLine.Kind.SETTING_UP;
             s.line = l.text();
             s.full = "";
-            s.button = HostedSetupHome.RESUME.equals(l.button) ? l.button : "Show";
+            s.button = l.buttonKind == HostedSetupHome.Button.RESUME ? l.button : Texts.get(R.string.hosted_panel_show_button);
             s.action = Action.OPEN_SETUP;
         }
         return s;
