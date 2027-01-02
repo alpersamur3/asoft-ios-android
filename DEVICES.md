@@ -130,7 +130,7 @@ Since 0.2.0 it runs as a program of the app, like iOS 27, and the phone's GPU dr
 </details>
 
 <details>
-<summary><b>iOS 7 (experimental)</b>: 3 chips, 3 phones</summary>
+<summary><b>iOS 7 (experimental)</b>: 4 chips, 4 phones</summary>
 
 New in 0.2.0. It runs inside the app, without root.
 
@@ -139,6 +139,7 @@ New in 0.2.0. It runs inside the app, without root.
 | Samsung SM-S938B | SM8750 | Adreno 830 | One report: the project's own Galaxy S25 Ultra; Safari has opened a page; there is no sound yet. |
 | Motorola moto g05 | MT6769V/CB |  | One report: iOS 7 ran 14 min on Android 15 with 2 GB; first picture after 43 s; free memory went down to 209 MB. |
 | Samsung SM-A075M | MT6789 |  | One report: iOS 7 ran 18 min on Android 17 with 2 GB; first picture after 52 s; the phone reached thermal status severe; free memory went down to 367 MB. |
+| Xiaomi 22081212UG | SM8475 |  | One report: iOS 7 ran 25 min on Android 15 with 2 GB; first picture after 55 s; free memory went down to 1175 MB. |
 
 </details>
 
@@ -165,7 +166,7 @@ New in 0.2.0. It runs inside the app, without root.
 </details>
 
 <details>
-<summary><b>Works reports from earlier versions</b> (the QEMU time: 0.1.9.3 and before): 98 rows</summary>
+<summary><b>Works reports from earlier versions</b> (the QEMU time: 0.1.9.3 and before): 99 rows</summary>
 
 In 0.1.9.3 and before, iOS 16, iOS 26 and watchOS ran in QEMU. Version 0.2.0 has no QEMU and no iOS 26, and its iOS 16 and watchOS run another way, so these rows say nothing about 0.2.0. They are kept as the record of what people saw then; no new row is added here.
 
@@ -198,7 +199,7 @@ In 0.1.9.3 and before, iOS 16, iOS 26 and watchOS ran in QEMU. Version 0.2.0 has
 | Samsung SM-S938B | SM8750 | Adreno 830 | Galaxy S25 Ultra. |
 | Samsung SM-S931B | SM8750 | Adreno 830 | One report: watchOS ran 10 min, up to 56 fps; the setup took 13 min 33 s. |
 
-**iOS 16**: 81 chips. Did not use the GPU, so a row is about the chip alone.
+**iOS 16**: 82 chips. Did not use the GPU, so a row is about the chip alone.
 
 | Phone | SoC | What the reports say |
 | --- | --- | --- |
@@ -260,7 +261,7 @@ In 0.1.9.3 and before, iOS 16, iOS 26 and watchOS ran in QEMU. Version 0.2.0 has
 | Xiaomi 2506BPN68G | MT6991 | Two reports: iOS 16 ran 10 min on Android 17 at 4 GB, up to 24 fps; the setup took 1 h 44 min (Download from Apple 2 min 20 s, Kernel with the iPhone's device tree 15 s, Build the iOS disk 56 min 30 s, Pack the disk 2 min 6 s, Set it up in the app 0 s, First start of iOS (once, about 40 min) 42 min 57 s); free memory went down to 2026 MB. Another Xiaomi 2506BPN68G: ran 25 min on Android 17 at 4 GB, up to 35 fps; free memory went down to 2264 MB; the reporter calls it pretty slow. |
 | OPPO CPH2249 | MT6893 | Two reports: iOS 16 ran 55 min on Android 13 at 4 GB, up to 22 fps; the setup took 9 h 41 min (Download from Apple 21 min 12 s, Kernel with the iPhone's device tree 1 min 30 s, Build the iOS disk 7 h 4 min, Pack the disk 21 min 23 s, Set it up in the app 0 s, First start of iOS (once, about 40 min) 1 h 52 min); free memory went down to 3184 MB. An OPPO CPH2359: ran 45 min on Android 14 at 7 GB, up to 1 fps; free memory went down to 1341 MB. |
 | Sony SOG04 | SM6350 | One report: iOS 16 ran 25 min on Android 13 at 2 GB, up to 6 fps; the setup took 10 h 49 min (Build the iOS disk 4 h 40 min, Pack the disk 20 min 25 s, Set it up in the app 0 s, First start of iOS (once, about 40 min) 5 h 47 min); the phone reached thermal status severe; free memory went down to 343 MB; the reporter calls the performance not great. |
-| Xiaomi 24095PCADG | MT6878 | Three reports: iOS 16 ran 25 min on Android 16 at 2 GB, up to 17 fps; free memory went down to 2086 MB. A Xiaomi 25080RABDG: ran 25 min on Android 17 at 4 GB, up to 16 fps; the setup took 5 h 13 min; free memory went down to 2254 MB. A Motorola edge 60 fusion: ran 30 min on Android 17 at 4 GB, up to 21 fps; the setup took 4 h 49 min; the phone reached thermal status severe; free memory went down to 1368 MB. |
+| Xiaomi 24095PCADG | MT6878 | Four reports: iOS 16 ran 25 min on Android 16 at 2 GB, up to 17 fps; free memory went down to 2086 MB. A Xiaomi 25080RABDG: ran 25 min on Android 17 at 4 GB, up to 16 fps; the setup took 5 h 13 min; free memory went down to 2254 MB. A Motorola edge 60 fusion: ran 30 min on Android 17 at 4 GB, up to 21 fps; the setup took 4 h 49 min; the phone reached thermal status severe; free memory went down to 1368 MB. Another edge 60 fusion: ran 15 min on Android 17 at 7 GB, up to 35 fps; the phone reached thermal status severe; free memory went down to 572 MB. |
 | INFINIX Infinix X1101B | MT8781V/CA | One report: iOS 16 ran 10 min on Android 14 at 2 GB, up to 14 fps; the setup took 5 h 30 min (Download from Apple 12 min 27 s, Kernel with the iPhone's device tree 59 s, Build the iOS disk 3 h 25 min, Pack the disk 5 min 36 s, Set it up in the app 0 s, First start of iOS (once, about 40 min) 1 h 46 min); free memory went down to 1631 MB. |
 | Motorola motorola edge 20 pro | SM8250 | Two reports: iOS 16 ran 10 min on Android 17 at 4 GB, up to 14 fps; the setup took 2 h 59 min (Download from Apple 19 min 27 s, Kernel with the iPhone's device tree 42 s, Build the iOS disk 1 h 30 min, Pack the disk 2 min 33 s, Set it up in the app 0 s, First start of iOS (once, about 40 min) 1 h 6 min); free memory went down to 3231 MB. A Samsung Galaxy S20 FE on a ported ROM: ran 25 min on Android 17 at 4 GB, up to 39 fps; the setup took 2 h 53 min; the phone reached thermal status critical; free memory went down to 939 MB. |
 | Samsung SM-A146B | s5e8535 | One report: iOS 16 ran 55 min on Android 15 at 2 GB, up to 46 fps; the phone reached thermal status critical; free memory went down to 251 MB. |
@@ -283,6 +284,7 @@ In 0.1.9.3 and before, iOS 16, iOS 26 and watchOS ran in QEMU. Version 0.2.0 has
 | OPPO CPH2061 | qcom | One report: iOS 16 ran 1 h 25 min on Android 11 at 2 GB, up to 3 fps; the phone reached thermal status severe; free memory went down to 609 MB. |
 | Motorola razr fold 2026 | SM8845 | One report: iOS 16 ran 11 h 55 min on Android 17 at 4 GB, up to 9 fps; the setup took 1 h 3 min; the phone reached thermal status severe; free memory went down to 944 MB. |
 | OPPO CPH2195 | SM4350 | One report: iOS 16 ran 11 h 25 min on Android 13 at 2 GB, up to 6 fps; free memory went down to 140 MB. |
+| OPPO CPH2219 | SM4250 | One report: iOS 16 ran 30 min on Android 13 at 2 GB, up to 1 fps; the phone reached thermal status severe; free memory went down to 420 MB. |
 
 **Not supported then**: 3 GPU families. A row without a SoC is a GPU family and covers every phone whose GPU name contains it.
 

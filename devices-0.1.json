@@ -631,7 +631,7 @@
       "os": ["ios16"],
       "state": "works",
       "phone": "Xiaomi 24095PCADG",
-      "note": "three reports: iOS 16 ran 25 min on Android 16 at 2 GB, up to 17 fps; free memory went down to 2086 MB. A Xiaomi 25080RABDG: ran 25 min on Android 17 at 4 GB, up to 16 fps; the setup took 5 h 13 min; free memory went down to 2254 MB. A Motorola edge 60 fusion: ran 30 min on Android 17 at 4 GB, up to 21 fps; the setup took 4 h 49 min; the phone reached thermal status severe; free memory went down to 1368 MB"
+      "note": "four reports: iOS 16 ran 25 min on Android 16 at 2 GB, up to 17 fps; free memory went down to 2086 MB. A Xiaomi 25080RABDG: ran 25 min on Android 17 at 4 GB, up to 16 fps; the setup took 5 h 13 min; free memory went down to 2254 MB. A Motorola edge 60 fusion: ran 30 min on Android 17 at 4 GB, up to 21 fps; the setup took 4 h 49 min; the phone reached thermal status severe; free memory went down to 1368 MB. Another edge 60 fusion: ran 15 min on Android 17 at 7 GB, up to 35 fps; the phone reached thermal status severe; free memory went down to 572 MB"
     },
     {
       "soc": "MT8781V/CA",
@@ -808,6 +808,14 @@
       "state": "works",
       "phone": "OPPO CPH2195",
       "note": "one report: iOS 16 ran 11 h 25 min on Android 13 at 2 GB, up to 6 fps; free memory went down to 140 MB"
+    },
+    {
+      "soc": "SM4250",
+      "gpu": "",
+      "os": ["ios16"],
+      "state": "works",
+      "phone": "OPPO CPH2219",
+      "note": "one report: iOS 16 ran 30 min on Android 13 at 2 GB, up to 1 fps; the phone reached thermal status severe; free memory went down to 420 MB"
     }
   ]
 }

@@ -245,6 +245,15 @@
       "note": "one report: iOS 7 ran 18 min on Android 17 with 2 GB; first picture after 52 s; the phone reached thermal status severe; free memory went down to 367 MB"
     },
     {
+      "soc": "SM8475",
+      "gpu": "",
+      "os": ["ios7"],
+      "state": "works",
+      "phone": "Xiaomi 22081212UG",
+      "phones": ["22081212UG"],
+      "note": "one report: iOS 7 ran 25 min on Android 15 with 2 GB; first picture after 55 s; free memory went down to 1175 MB"
+    },
+    {
       "soc": "SM8750",
       "gpu": "Turnip Adreno (TM) 830",
       "os": ["visionos"],
