@@ -1,7 +1,5 @@
 package com.asoft.ios;
 
-import java.util.Locale;
-
 /**
  * What a home page says under a system's device, in the design's one pattern (DESIGN.md "Home B, four states"): one state
  * line whose first word may be green or red, ONE primary button, and at most one text link. Each system works out its
@@ -87,42 +85,49 @@ final class SystemLine {
     static SystemLine of(Kind kind, String name, String text, String primary, long runMs, boolean details, boolean turnOff) {
         String t = text == null ? "" : text.trim();
         String p = primary == null ? "" : primary;
-        String start = "Start".equals(p) ? "Start " + name : p;
+        String start = Texts.get(R.string.mac_home_start_title, name);
+        String detailsText = Texts.get(R.string.setup_details_link);
+        String turnOffText = Texts.get(R.string.common_turn_off);
         Link det = details ? Link.DETAILS : Link.NONE;
         switch (kind) {
             case UNAVAILABLE:
-                return new SystemLine(kind, "", Tone.PLAIN, "Not on this phone yet", "", false, false, Link.NONE, "", false);
+                return new SystemLine(kind, "", Tone.PLAIN, Texts.get(R.string.home_state_not_there), "", false, false, Link.NONE, "", false);
             case NOT_THERE:
                 // the hint under the button ("from Apple · about an hour") is a plain line; a tap on it opens Details
-                return new SystemLine(kind, "", Tone.PLAIN, "Not on this phone yet", "Set up".equals(p) ? "Get " + name : p, true, true,
-                        t.isEmpty() ? det : details ? Link.DETAILS : Link.NONE, t.isEmpty() ? "Details" : t, false);
+                return new SystemLine(kind, "", Tone.PLAIN, Texts.get(R.string.home_state_not_there),
+                        Texts.get(R.string.onboarding_get_button, name), true, true,
+                        t.isEmpty() ? det : details ? Link.DETAILS : Link.NONE, t.isEmpty() ? detailsText : t, false);
             case SETTING_UP:
-                return new SystemLine(kind, "", Tone.PLAIN, t.isEmpty() ? "Setting up" : t, p, true, true, det, "Details", false);
+                return new SystemLine(kind, "", Tone.PLAIN, t.isEmpty() ? Texts.get(R.string.hosted_panel_setting_up_status) : t, p, true, true, det, detailsText, false);
             case READY:
-                return new SystemLine(kind, "Ready", Tone.GOOD, t.isEmpty() ? "" : " · " + t, start, true, true, det, "Details", false);
+                return new SystemLine(kind, Texts.get(R.string.rooted_state_ready_word), Tone.GOOD, t.isEmpty() ? "" : " · " + t, start, true, true, det, detailsText, false);
             case STARTING:
-                return new SystemLine(kind, "Starting…", Tone.PLAIN, t.isEmpty() ? "" : " · " + t, p, true, !p.isEmpty(),
-                        turnOff ? Link.TURN_OFF : det, turnOff ? "Turn off" : "Details", turnOff && details);
+                return new SystemLine(kind, Texts.get(R.string.home_state_starting_word), Tone.PLAIN, t.isEmpty() ? "" : " · " + t, p, true, !p.isEmpty(),
+                        turnOff ? Link.TURN_OFF : det, turnOff ? turnOffText : detailsText, turnOff && details);
             case RUNNING:
-                return new SystemLine(kind, "Running", Tone.GOOD, (runMs > 0 ? " · " + minutes(runMs) : "") + (t.isEmpty() ? "" : " · " + t), "Open", true, true,
-                        turnOff ? Link.TURN_OFF : det, turnOff ? "Turn off" : "Details", turnOff && details);
+                return new SystemLine(kind, Texts.get(R.string.home_state_running_word), Tone.GOOD, (runMs > 0 ? " · " + minutes(runMs) : "") + (t.isEmpty() ? "" : " · " + t),
+                        Texts.get(R.string.hosted_panel_open_button), true, true,
+                        turnOff ? Link.TURN_OFF : det, turnOff ? turnOffText : detailsText, turnOff && details);
             case STOPPING:
-                return new SystemLine(kind, "Turning off…", Tone.PLAIN, t.isEmpty() ? "" : " · " + t, "Open", true, true, det, "Details", false);
+                return new SystemLine(kind, Texts.get(R.string.home_state_stopping_word), Tone.PLAIN, t.isEmpty() ? "" : " · " + t,
+                        Texts.get(R.string.hosted_panel_open_button), true, true, det, detailsText, false);
             case STOPPED:
-                return new SystemLine(kind, "Stopped.", Tone.BAD, t.isEmpty() ? "" : " " + t, "Start again", true, true,
-                        Link.WHAT_HAPPENED, "What happened", details);
+                return new SystemLine(kind, Texts.get(R.string.home_state_stopped_word), Tone.BAD, t.isEmpty() ? "" : " " + t,
+                        Texts.get(R.string.home_state_start_again_button), true, true,
+                        Link.WHAT_HAPPENED, Texts.get(R.string.home_state_what_happened_link), details);
             case FAILED:
-                return new SystemLine(kind, "Did not start.", Tone.BAD, t.isEmpty() ? "" : " " + t, "Start again", true, true,
-                        Link.WHAT_HAPPENED, "What happened", false);
+                return new SystemLine(kind, Texts.get(R.string.home_state_failed_word), Tone.BAD, t.isEmpty() ? "" : " " + t,
+                        Texts.get(R.string.home_state_start_again_button), true, true,
+                        Link.WHAT_HAPPENED, Texts.get(R.string.home_state_what_happened_link), false);
             case UPDATE:
-                return new SystemLine(kind, "Update needed", Tone.PLAIN, t.isEmpty() ? "" : " · " + t, p, true, true, det, "Details", false);
+                return new SystemLine(kind, Texts.get(R.string.home_state_update_word), Tone.PLAIN, t.isEmpty() ? "" : " · " + t, p, true, true, det, detailsText, false);
             case NOT_READY:
-                return new SystemLine(kind, "Not ready", Tone.PLAIN, t.isEmpty() ? "" : " · " + t, p, true, true, det, "Details", false);
+                return new SystemLine(kind, Texts.get(R.string.rooted_state_not_ready_word), Tone.PLAIN, t.isEmpty() ? "" : " · " + t, p, true, true, det, detailsText, false);
             case LEFTOVER:
-                return new SystemLine(kind, "", Tone.PLAIN, t.isEmpty() ? "An earlier run is still on" : t, start, true, true,
-                        Link.STOP, "Stop", details);
+                return new SystemLine(kind, "", Tone.PLAIN, t.isEmpty() ? Texts.get(R.string.home_state_leftover_body) : t, start, true, true,
+                        Link.STOP, Texts.get(R.string.ipa27_stop_button), details);
             default:        // CHECKING
-                return new SystemLine(kind, "Checking…", Tone.PLAIN, "", start.isEmpty() ? "Start " + name : start, true, true, det, "Details", false);
+                return new SystemLine(kind, Texts.get(R.string.hosted_limit_checking_status), Tone.PLAIN, "", start, true, true, det, detailsText, false);
         }
     }
 
@@ -130,8 +135,8 @@ final class SystemLine {
     static String minutes(long ms) {
         long m = ms / 60_000;
         if (m < 1) {
-            return "under a minute";
+            return Texts.get(R.string.home_run_under_minute);
         }
-        return m < 60 ? m + " min" : String.format(Locale.ROOT, "%d h %d min", m / 60, m % 60);
+        return m < 60 ? Texts.get(R.string.home_run_minutes, m) : Texts.get(R.string.home_run_hours_minutes, m / 60, m % 60);
     }
 }

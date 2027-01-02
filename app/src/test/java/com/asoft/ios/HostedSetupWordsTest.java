@@ -153,7 +153,7 @@ public class HostedSetupWordsTest {
         words.add(SetupService.title(SetupService.HOSTEDMAC, false));
         words.add(HostedAccountFields.TITLE + HostedAccountFields.FULL_NAME + HostedAccountFields.ACCOUNT_NAME + HostedAccountFields.PASSWORD
                 + HostedAccountFields.AGAIN + HostedAccountFields.AUTO_LOGIN + HostedAccountFields.PASSWORD_NOTE);
-        words.add(HostedSetupHome.NOT_SET_UP);
+        words.add(HostedSetupHome.notSetUp());
         for (String w : words) {
             assertFalse("macOS's words say iOS: " + w, IOS_WORDS.matcher(w).find());
         }

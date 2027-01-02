@@ -11,6 +11,19 @@ public class AsoftApp extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        // Plain-Java model classes read strings.xml through Texts so English text lives only in strings.xml.
+        Texts.use(new Texts.Source() {
+            @Override
+            public String string(int id, Object... args) {
+                return args.length == 0 ? getString(id) : getString(id, args);
+            }
+
+            @Override
+            public String plural(int id, int quantity, Object... args) {
+                return args.length == 0 ? getResources().getQuantityString(id, quantity)
+                        : getResources().getQuantityString(id, quantity, args);
+            }
+        });
         // the GPU check runs in a process of its own (GpuCheckService): a driver that crashes takes only that one,
         // and its check says so itself
         if (getPackageName().equals(Application.getProcessName())) {

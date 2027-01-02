@@ -153,7 +153,7 @@ public class HostedSetupHomeTest {
         f.noPlan = false;
         f.gate = "No.";
         texts[7] = HostedSetupHome.line(f).text() + HostedSetupHome.line(f).button;
-        texts[8] = HostedSetupHome.SET_UP + HostedSetupHome.RESUME + HostedSetupHome.OPEN + HostedSetupHome.CHECK_AGAIN;
+        texts[8] = HostedSetupHome.setUp() + HostedSetupHome.resume() + HostedSetupHome.open() + HostedSetupHome.checkAgain();
         for (String t : texts) {
             assertFalse(t, HostedSetupWordsTest.IOS_WORDS.matcher(t).find());
         }

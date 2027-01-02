@@ -378,7 +378,7 @@ final class HostedPanel implements HomeSystem {
             problem = "";
             kind = SystemLine.Kind.CHECKING;
             say("", "");
-            primaryLabel = "Start";
+            primaryLabel = activity.getString(R.string.memory_before_start_button);
             stopVisible = false;
             show(shot, shot != null);
         } else {
@@ -447,7 +447,9 @@ final class HostedPanel implements HomeSystem {
             }
             say(line, all);
             // a phone that is out gets "Check again": the engine's check is kept per app version, engine and OS build
-            primaryLabel = needsSet ? "Set up" : needsUpdate ? HostedUpdate.BUTTON : ready ? "Start"
+            primaryLabel = needsSet ? activity.getString(R.string.setup_title)
+                    : needsUpdate ? HostedUpdate.BUTTON
+                    : ready ? activity.getString(R.string.memory_before_start_button)
                     : activity.getString(R.string.hosted_limit_check_again_button);
             stopVisible = false;
             // (the iPhone is there when its set is, whatever the state says about starting it)

@@ -1190,4 +1190,75 @@
     <string name="wadb_status_off">Paired; Wireless debugging is off now</string>
     <!-- %1$s: the last connection error -->
     <string name="wadb_status_not_connected">Paired; not connected: %1$s</string>
+
+    <!-- Home screen state line & setup card states (SystemLine, HostedSetupHome), read via Texts so English stays in
+         strings.xml only while JVM tests read it directly (TestTexts). Reuses onboarding_get_button,
+         mac_home_start_title, setup_details_link, hosted_panel_setting_up_status, rooted_state_ready_word,
+         common_turn_off, hosted_panel_open_button, rooted_state_not_ready_word, ipa27_stop_button,
+         hosted_limit_checking_status, setup_title, setup_hosted_resume_button, hosted_limit_check_again_button,
+         hosted_panel_show_button and memory_before_start_button. -->
+    <string name="home_state_not_there">Not on this phone yet</string>
+    <string name="home_state_starting_word">Starting…</string>
+    <string name="home_state_running_word">Running</string>
+    <string name="home_state_stopping_word">Turning off…</string>
+    <string name="home_state_stopped_word">Stopped.</string>
+    <string name="home_state_start_again_button">Start again</string>
+    <string name="home_state_what_happened_link">What happened</string>
+    <string name="home_state_failed_word">Did not start.</string>
+    <string name="home_state_update_word">Update needed</string>
+    <string name="home_state_leftover_body">An earlier run is still on</string>
+    <string name="home_run_under_minute">under a minute</string>
+    <!-- %1$d: elapsed minutes (1 to 59) -->
+    <string name="home_run_minutes">%1$d min</string>
+    <!-- %1$d: elapsed hours; %2$d: elapsed minutes -->
+    <string name="home_run_hours_minutes">%1$d h %2$d min</string>
+
+    <string name="home_setup_not_set_up_status">Not set up on this phone</string>
+    <!-- %1$s: the system's name (such as macOS or iOS 16) -->
+    <string name="home_setup_setting_up_status">Setting up %1$s</string>
+    <!-- %1$s: the system's name -->
+    <string name="home_setup_setting_up_paused_status">Setting up %1$s, paused</string>
+    <!-- %1$s: the system's name -->
+    <string name="home_setup_updating_status">Updating %1$s</string>
+    <!-- %1$s: the system's name -->
+    <string name="home_setup_updating_paused_status">Updating %1$s, paused</string>
+    <string name="home_setup_stopped_status">The setup stopped</string>
+    <string name="home_setup_unfinished_status">The setup is not finished</string>
+
+    <!-- Settings heat wait row & hold notes (HoldRule). -->
+    <string name="settings_heat_wait_title">Pause setup when hot</string>
+    <!-- %1$s: the Pause setup when hot setting title -->
+    <string name="hold_rule_switch_hint">Settings &gt; %1$s turns this wait off.</string>
+    <string name="hold_rule_battery_note">Paused: the battery is low and the phone is not charging. Plug in the charger and it goes on.</string>
+    <!-- %1$s: Android thermal status name (such as severe or critical); %2$s: the switch hint (hold_rule_switch_hint) -->
+    <string name="hold_rule_hot_note">Paused: the phone is hot (Android says: %1$s). It goes on by itself when it cools down. %2$s</string>
+
+    <!-- Small window setting, dialogs, covers and setup PiP status (SmallWindow). Reuses settings_toggle_on,
+         settings_toggle_off, settings_keep_screen_title and controller_percent_value. -->
+    <!-- %1$s: On or Off -->
+    <string name="small_window_menu_item">Small window: %1$s</string>
+    <!-- %1$s: the system's name (such as iOS 27 or iOS 16) -->
+    <string name="small_window_explain_body">When you leave %1$s\'s screen (Home, or another app from Recents), it stays on the display as a small window (Android\'s picture-in-picture).\n\nAndroid gives an app with a window on the display all of the phone\'s cores. With no window %1$s gets half of them at a low clock and runs several times slower (measured with iOS 27 on a Galaxy S25 Ultra: a start took 5 minutes instead of 41 seconds).\n\nThe small window only shows: touches do not reach it. Tap it and choose full screen to come back, or drag it to the bottom edge to close it; %1$s then keeps running at the slow speed. With the phone\'s display off the window does not help. At full speed the phone uses more power and gets warmer, as with %1$s in front.</string>
+    <!-- %1$s: the system's name -->
+    <string name="small_window_first_time_toast">%1$s stays in a small window, so it keeps its speed. Turn this off in %1$s\'s menu (⋯) on the app\'s home screen.</string>
+    <!-- %1$s: the Keep screen on during setup setting title -->
+    <string name="small_window_setup_explain_body">When you leave the setup page while a setup runs (Home, or another app from Recents), it stays on the display as a small window that shows how far the setup is (Android\'s picture-in-picture).\n\nAndroid gives an app with a window on the display all of the phone\'s cores. With no window the setup gets half of them at a low clock, and its long steps (the disk, the first start) take several times longer.\n\nTap the window and choose full screen to come back, or drag it to the bottom edge to close it; the setup goes on either way. With the phone\'s display off the window does not help: \"%1$s\" is for that.</string>
+    <!-- %1$s: the system's short name (such as iOS or macOS) -->
+    <string name="small_window_cover_off_small">%1$s\'s screen\nis off</string>
+    <!-- %1$s: the system's short name -->
+    <string name="small_window_cover_off_full">%1$s\'s screen is off\n\ntap to wake</string>
+    <!-- %1$s: the system's name -->
+    <string name="small_window_cover_starting_small">starting\n%1$s</string>
+    <!-- %1$s: the system's name -->
+    <string name="small_window_cover_starting_full">starting %1$s\n\nthe first picture comes when it has booted</string>
+    <!-- %1$s: the system's short name -->
+    <string name="small_window_waking_status">waking %1$s…</string>
+    <string name="small_window_setup_stopped_status">stopped: open to see why</string>
+    <string name="small_window_setup_done_status">done</string>
+    <string name="small_window_setup_not_running_status">not running</string>
+    <string name="small_window_setup_waiting_wifi_status">waits for Wi-Fi</string>
+    <string name="small_window_setup_waiting_network_status">waits for the network</string>
+    <string name="small_window_setup_paused_status">paused</string>
+    <string name="small_window_setup_held_status">waits: heat or battery</string>
+    <string name="small_window_setup_working_status">working</string>
 </resources>
